@@ -3,6 +3,15 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 
+const Document = require('./models/Document');
+const Chunk = require('./models/Chunk');
+const Entity = require('./models/Entity');
+const Relationship = require('./models/Relationship');
+const Incident = require('./models/Incident');
+const Alert = require('./models/Alert');
+const Query = require('./models/Query');
+const uploadRoutes = require('./routes/upload');
+
 dotenv.config();
 
 const app = express();
@@ -16,12 +25,22 @@ if (!mongoUri) {
   process.exit(1);
 }
 
+mongoose.model('Document', Document.schema);
+mongoose.model('Chunk', Chunk.schema);
+mongoose.model('Entity', Entity.schema);
+mongoose.model('Relationship', Relationship.schema);
+mongoose.model('Incident', Incident.schema);
+mongoose.model('Alert', Alert.schema);
+mongoose.model('Query', Query.schema);
+
 mongoose.connect(mongoUri)
   .then(() => console.log('MongoDB connected'))
   .catch(err => {
     console.error('MongoDB connection failed:', err.message);
     process.exit(1);
   });
+
+app.use('/api', uploadRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'PlantIQ backend running' });

@@ -1,0 +1,21 @@
+const mongoose = require('mongoose');
+
+const documentSchema = new mongoose.Schema({
+  filename: { type: String, required: true },
+  originalName: { type: String, required: true },
+  fileType: { type: String, required: true },
+  fileSize: { type: Number, default: 0 },
+  fileUrl: { type: String },
+  extractedText: { type: String, default: '' },
+  documentType: {
+    type: String,
+    enum: ['maintenance', 'safety', 'inspection', 'equipment', 'regulation'],
+    default: 'inspection'
+  },
+  hash: { type: String },
+  blockchainTx: { type: String },
+  uploadDate: { type: Date, default: Date.now },
+  status: { type: String, default: 'uploaded' }
+});
+
+module.exports = mongoose.model('Document', documentSchema);
