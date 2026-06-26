@@ -6,6 +6,7 @@ const fs = require('fs');
 const Document = require('../models/Document');
 const { extractText } = require('../middleware/textExtractor');
 const { chunkAndEmbed } = require('../middleware/embedder');
+const { buildKnowledgeGraph } = require('../middleware/graphBuilder');
 
 const router = express.Router();
 
@@ -82,7 +83,14 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 
     process.nextTick(() => {
       chunkAndEmbed(updatedDocument._id, extractedText || '')
-        .then((count) => console.log(`Embedded ${count} chunks for document ${updatedDocument._id}`))
+        .then((count) => {
+          console.log(`Embedded ${count} chunks for document ${updatedDocument._id}`);
+          setImmediate(() => {
+            buildKnowledgeGraph(updatedDocument._id, extractedText || '', updatedDocument.documentType)
+              .then((graphStats) => console.log(`Knowledge graph built for document ${updatedDocument._id}:`, graphStats))
+              .catch((err) => console.error('Knowledge graph build failed:', err.message));
+          });
+        })
         .catch((err) => console.error('Embedding failed:', err.message));
     });
 
