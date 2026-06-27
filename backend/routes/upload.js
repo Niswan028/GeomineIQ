@@ -7,6 +7,7 @@ const Document = require('../models/Document');
 const { extractText } = require('../middleware/textExtractor');
 const { chunkAndEmbed } = require('../middleware/embedder');
 const { buildKnowledgeGraph } = require('../middleware/graphBuilder');
+const { registerDocument } = require('../middleware/blockchain');
 
 const router = express.Router();
 
@@ -87,8 +88,18 @@ router.post('/upload', upload.single('file'), async (req, res) => {
           console.log(`Embedded ${count} chunks for document ${updatedDocument._id}`);
           setImmediate(() => {
             buildKnowledgeGraph(updatedDocument._id, extractedText || '', updatedDocument.documentType)
-              .then((graphStats) => console.log(`Knowledge graph built for document ${updatedDocument._id}:`, graphStats))
-              .catch((err) => console.error('Knowledge graph build failed:', err.message));
+              .then((graphStats) => {
+                console.log(`Knowledge graph built for document ${updatedDocument._id}:`, graphStats);
+                return registerDocument(updatedDocument.hash, updatedDocument.originalName);
+              })
+              .then((txHash) => {
+                return Document.findByIdAndUpdate(updatedDocument._id, {
+                  blockchainTx: txHash,
+                  status: 'verified'
+                });
+              })
+              .then(() => console.log(`Document ${updatedDocument._id} registered on blockchain`))
+              .catch((err) => console.error('Post-embedding pipeline failed:', err.message));
           });
         })
         .catch((err) => console.error('Embedding failed:', err.message));
