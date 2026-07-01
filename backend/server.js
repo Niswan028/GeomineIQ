@@ -12,6 +12,7 @@ const Alert = require('./models/Alert');
 const Query = require('./models/Query');
 const uploadRoutes = require('./routes/upload');
 const chatRoutes = require('./routes/chat');
+const statsRoutes = require('./routes/stats');
 
 dotenv.config();
 
@@ -43,6 +44,7 @@ mongoose.connect(mongoUri)
 
 app.use('/api', uploadRoutes);
 app.use('/api', chatRoutes);
+app.use('/api', statsRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'PlantIQ backend running' });
