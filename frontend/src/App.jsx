@@ -4,9 +4,9 @@ import Dashboard from './pages/Dashboard';
 import Upload from './pages/Upload';
 import Chat from './pages/Chat';
 import Graph from './pages/Graph';
-import Equipment from './pages/Equipment';
-import Compliance from './pages/Compliance';
-import Incidents from './pages/Incidents';
+import EquipmentProfile from './pages/EquipmentProfile';
+import ComplianceChecker from './pages/ComplianceChecker';
+import IncidentIntelligence from './pages/IncidentIntelligence';
 import Blockchain from './pages/Blockchain';
 
 function App() {
@@ -17,9 +17,9 @@ function App() {
         <Route path="/upload" element={<Upload />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/graph" element={<Graph />} />
-        <Route path="/equipment" element={<Equipment />} />
-        <Route path="/compliance" element={<Compliance />} />
-        <Route path="/incidents" element={<Incidents />} />
+        <Route path="/equipment" element={<EquipmentProfile />} />
+        <Route path="/compliance" element={<ComplianceChecker />} />
+        <Route path="/incidents" element={<IncidentIntelligence />} />
         <Route path="/blockchain" element={<Blockchain />} />
       </Route>
     </Routes>

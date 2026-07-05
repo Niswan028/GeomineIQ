@@ -10,9 +10,11 @@ const Relationship = require('./models/Relationship');
 const Incident = require('./models/Incident');
 const Alert = require('./models/Alert');
 const Query = require('./models/Query');
+const ComplianceGap = require('./models/ComplianceGap');
 const uploadRoutes = require('./routes/upload');
 const chatRoutes = require('./routes/chat');
 const statsRoutes = require('./routes/stats');
+const graphRoutes = require('./routes/graph');
 
 dotenv.config();
 
@@ -34,6 +36,7 @@ mongoose.model('Relationship', Relationship.schema);
 mongoose.model('Incident', Incident.schema);
 mongoose.model('Alert', Alert.schema);
 mongoose.model('Query', Query.schema);
+mongoose.model('ComplianceGap', ComplianceGap.schema);
 
 mongoose.connect(mongoUri)
   .then(() => console.log('MongoDB connected'))
@@ -45,6 +48,10 @@ mongoose.connect(mongoUri)
 app.use('/api', uploadRoutes);
 app.use('/api', chatRoutes);
 app.use('/api', statsRoutes);
+app.use('/api', require('./routes/graph'));
+app.use('/api', require('./routes/equipment'));
+app.use('/api', require('./routes/compliance'));
+app.use('/api', require('./routes/incidents'));
 
 app.get('/', (req, res) => {
   res.json({ message: 'PlantIQ backend running' });

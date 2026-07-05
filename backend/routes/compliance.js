@@ -1,0 +1,118 @@
+const express = require('express');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { extractText } = require('../middleware/textExtractor');
+const Chunk = require('../models/Chunk');
+const Document = require('../models/Document');
+const ComplianceGap = require('../models/ComplianceGap');
+
+const router = express.Router();
+
+const upload = multer({
+  dest: path.join(__dirname, '..', 'uploads'),
+  limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['.pdf', '.docx', '.png', '.jpg', '.jpeg', '.xlsx'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    allowed.includes(ext) ? cb(null, true) : cb(new Error('Unsupported file type'));
+  }
+});
+
+function cosineSimilarity(a, b) {
+  let dot = 0, magA = 0, magB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    magA += a[i] * a[i];
+    magB += b[i] * b[i];
+  }
+  return magA && magB ? dot / (Math.sqrt(magA) * Math.sqrt(magB)) : 0;
+}
+
+router.post('/compliance/check', upload.single('file'), async (req, res) => {
+  const filePath = req.file ? path.join(__dirname, '..', 'uploads', req.file.filename) : null;
+
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === 'your_gemini_api_key') {
+      return res.status(500).json({ error: 'GEMINI_API_KEY not configured' });
+    }
+
+    const extractedText = await extractText(filePath, req.file.mimetype);
+    if (!extractedText.trim()) return res.status(400).json({ error: 'Could not extract text from file' });
+
+    // Fetch regulation/safety docs and their chunks
+    const regDocs = await Document.find({ documentType: { $in: ['regulation', 'safety'] } });
+    const regDocIds = regDocs.map(d => d._id);
+    const regulationChunks = await Chunk.find({ documentId: { $in: regDocIds } }).limit(20);
+
+    // Embed uploaded text and rank regulation chunks by similarity
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const embedModel = genAI.getGenerativeModel({ model: 'text-embedding-004' });
+
+    let topChunks = regulationChunks;
+    if (regulationChunks.some(c => c.embedding?.length > 0)) {
+      const embedRes = await embedModel.embedContent(extractedText.substring(0, 1000));
+      const queryEmbedding = embedRes.embedding?.values || [];
+      topChunks = regulationChunks
+        .filter(c => c.embedding?.length > 0)
+        .map(c => ({ c, score: cosineSimilarity(queryEmbedding, c.embedding) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10)
+        .map(s => s.c);
+    }
+
+    const prompt = `You are an industrial safety compliance expert for Indian heavy industry.
+
+Compare this procedure document against the provided regulatory standards and identify compliance gaps.
+
+Procedure document:
+${extractedText.substring(0, 2000)}
+
+Regulatory standards context:
+${topChunks.map(c => c.chunkText).join('\n')}
+
+Return ONLY a valid JSON object:
+{
+  "complianceScore": 0-100,
+  "gaps": [
+    {
+      "description": "what is missing",
+      "regulation": "which regulation it violates",
+      "severity": "critical|high|medium|low",
+      "suggestion": "how to fix it"
+    }
+  ],
+  "summary": "overall compliance summary in 2 sentences"
+}`;
+
+    const chatModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const result = await chatModel.generateContent(prompt);
+    const raw = result.response.text().replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(raw);
+
+    await ComplianceGap.create({
+      documentName: req.file.originalname,
+      complianceScore: parsed.complianceScore,
+      summary: parsed.summary,
+      gaps: parsed.gaps
+    });
+
+    res.json({
+      documentName: req.file.originalname,
+      complianceScore: parsed.complianceScore,
+      summary: parsed.summary,
+      gaps: parsed.gaps ?? []
+    });
+  } catch (err) {
+    console.error('Compliance check error:', err.message);
+    res.status(500).json({ error: err.message });
+  } finally {
+    if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  }
+});
+
+module.exports = router;
