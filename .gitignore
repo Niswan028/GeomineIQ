@@ -1,2 +1,6 @@
 backend/.env
 node_modules/
+backend/uploads/
+backend/*.log
+*.log
+sample.pdf
