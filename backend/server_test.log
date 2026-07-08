@@ -1,0 +1,3 @@
+◇ injected env (5) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Server running on port 5000
+MongoDB connected

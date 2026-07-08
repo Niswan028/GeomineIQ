@@ -24,6 +24,12 @@ function getContract() {
 }
 
 async function registerDocument(hash, filename) {
+  const privateKey = process.env.PRIVATE_KEY;
+  const contractAddress = process.env.CONTRACT_ADDRESS;
+  if (!privateKey || !contractAddress) {
+    console.log('Blockchain skipped: PRIVATE_KEY or CONTRACT_ADDRESS not configured');
+    return null;
+  }
   const contract = getContract();
   const tx = await contract.registerDocument(hash, filename);
   const receipt = await tx.wait();

@@ -9,23 +9,13 @@ const Query = require('../models/Query');
 
 const router = express.Router();
 
-function dotProduct(a, b) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i += 1) {
-    sum += a[i] * b[i];
-  }
-  return sum;
-}
-
-function magnitude(v) {
-  return Math.sqrt(dotProduct(v, v));
-}
-
 function cosineSimilarity(a, b) {
-  const magA = magnitude(a);
-  const magB = magnitude(b);
-  if (magA === 0 || magB === 0) return 0;
-  return dotProduct(a, b) / (magA * magB);
+  if (!a || !b || a.length !== b.length) return 0;
+  const dotProduct = a.reduce((sum, val, i) => sum + val * b[i], 0);
+  const magnitudeA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
+  const magnitudeB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
+  if (magnitudeA === 0 || magnitudeB === 0) return 0;
+  return dotProduct / (magnitudeA * magnitudeB);
 }
 
 function escapeRegex(str) {
@@ -33,15 +23,13 @@ function escapeRegex(str) {
 }
 
 function extractKeywords(question) {
-  return question
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((w) => w.length > 2);
+  return question.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
 }
 
 router.post('/chat', async (req, res) => {
   try {
     const { question, language = 'en' } = req.body;
+    console.log('Question received: ' + question);
 
     if (!question || typeof question !== 'string' || !question.trim()) {
       return res.status(400).json({ error: 'question is required' });
@@ -52,12 +40,26 @@ router.post('/chat', async (req, res) => {
       return res.status(500).json({ error: 'GEMINI_API_KEY not configured' });
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const embedModel = genAI.getGenerativeModel({ model: 'text-embedding-004' });
-    const embedResponse = await embedModel.embedContent(question);
-    const questionEmbedding = embedResponse.embedding?.values || [];
-
+    // Step 1 — Check chunks exist before doing anything with embeddings
     const allChunks = await Chunk.find();
+    console.log('Chunks found: ' + allChunks.length);
+
+    if (allChunks.length === 0) {
+      return res.json({
+        answer: 'No documents uploaded yet. Please upload some documents first.',
+        sources: [],
+        relatedIncidents: []
+      });
+    }
+
+    // Step 2 — Generate question embedding
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    const embeddingModel = genAI.getGenerativeModel({ model: 'embedding-001' });
+    const result = await embeddingModel.embedContent(question);
+    const questionEmbedding = result.embedding.values;
+    console.log('Question embedding generated');
+
+    // Step 3 — Cosine similarity ranking
     const topChunks = allChunks
       .filter((c) => c.embedding && c.embedding.length > 0)
       .map((c) => ({
@@ -67,7 +69,9 @@ router.post('/chat', async (req, res) => {
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
       .map((s) => s.chunk);
+    console.log('Top chunks selected: ' + topChunks.length);
 
+    // Step 4 — Resolve source document names
     const documentIds = [...new Set(topChunks.map((c) => c.documentId.toString()))];
     const documents = await Document.find({ _id: { $in: documentIds } });
     const docNameMap = Object.fromEntries(
@@ -77,6 +81,7 @@ router.post('/chat', async (req, res) => {
       topChunks.map((c) => docNameMap[c.documentId.toString()] || 'Unknown')
     )];
 
+    // Step 5 — Related incidents via keyword match
     const keywords = extractKeywords(question);
     let relatedIncidents = [];
 
@@ -99,6 +104,7 @@ router.post('/chat', async (req, res) => {
         .map((s) => s.inc);
     }
 
+    // Step 6 — Related entities
     const allEntities = await Entity.find();
     const questionLower = question.toLowerCase();
     const matchedEntities = allEntities.filter((e) =>
@@ -119,8 +125,7 @@ router.post('/chat', async (req, res) => {
 
     const relatedEntities = matchedEntities.map((entity) => {
       const entityRels = relationships.filter(
-        (r) =>
-          r.fromEntity._id.equals(entity._id) || r.toEntity._id.equals(entity._id)
+        (r) => r.fromEntity._id.equals(entity._id) || r.toEntity._id.equals(entity._id)
       );
       return {
         entity,
@@ -132,6 +137,7 @@ router.post('/chat', async (req, res) => {
       };
     });
 
+    // Step 7 — Generate answer with Gemini
     const languageName =
       language === 'hi' ? 'Hindi' : language === 'kn' ? 'Kannada' : 'English';
 
@@ -148,9 +154,11 @@ Question: ${question}
 Answer in ${languageName}.`;
 
     const chatModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await chatModel.generateContent(prompt);
-    const answer = result.response.text();
+    const response = await chatModel.generateContent(prompt);
+    const answer = response.response.text();
+    console.log('Answer generated');
 
+    // Step 8 — Save query log
     await Query.create({
       question,
       answer,
@@ -158,15 +166,10 @@ Answer in ${languageName}.`;
       relatedIncidents: relatedIncidents.map((i) => i.title)
     });
 
-    res.json({
-      answer,
-      sources,
-      relatedIncidents,
-      relatedEntities
-    });
-  } catch (error) {
-    console.error('Chat error:', error.message);
-    res.status(500).json({ error: error.message });
+    res.json({ answer, sources, relatedIncidents, relatedEntities });
+  } catch (err) {
+    console.error('Chat error:', err.message);
+    res.status(500).json({ error: err.message });
   }
 });
 

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import axios from 'axios';
 import { HiOutlineMicrophone, HiOutlinePaperAirplane, HiOutlineExclamationTriangle } from 'react-icons/hi2';
+import api from '../api/client';
 
 const languageOptions = [
-  { value: 'English', label: 'English' },
-  { value: 'Hindi', label: 'Hindi' },
-  { value: 'Kannada', label: 'Kannada' }
+  { value: 'en', label: 'English' },
+  { value: 'hi', label: 'Hindi' },
+  { value: 'kn', label: 'Kannada' }
 ];
 
 function TypingDots() {
@@ -76,7 +76,7 @@ export default function Chat() {
     setRecordingError('');
 
     try {
-      const response = await axios.post('http://localhost:5000/api/chat', {
+      const response = await api.post('/chat', {
         question: trimmed,
         language: selectedLanguage
       });

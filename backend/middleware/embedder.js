@@ -30,7 +30,7 @@ async function chunkAndEmbed(documentId, extractedText) {
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'text-embedding-004' });
+  const model = genAI.getGenerativeModel({ model: 'embedding-001' });
 
   for (let index = 0; index < chunks.length; index += 1) {
     const chunkText = chunks[index];

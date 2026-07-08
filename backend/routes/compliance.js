@@ -51,7 +51,7 @@ router.post('/compliance/check', upload.single('file'), async (req, res) => {
 
     // Embed uploaded text and rank regulation chunks by similarity
     const genAI = new GoogleGenerativeAI(apiKey);
-    const embedModel = genAI.getGenerativeModel({ model: 'text-embedding-004' });
+    const embedModel = genAI.getGenerativeModel({ model: 'embedding-001' });
 
     let topChunks = regulationChunks;
     if (regulationChunks.some(c => c.embedding?.length > 0)) {

@@ -52,6 +52,7 @@ app.use('/api', require('./routes/graph'));
 app.use('/api', require('./routes/equipment'));
 app.use('/api', require('./routes/compliance'));
 app.use('/api', require('./routes/incidents'));
+app.use('/api', require('./routes/blockchain'));
 
 app.get('/', (req, res) => {
   res.json({ message: 'PlantIQ backend running' });

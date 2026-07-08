@@ -9,8 +9,8 @@ const documentSchema = new mongoose.Schema({
   extractedText: { type: String, default: '' },
   documentType: {
     type: String,
-    enum: ['maintenance', 'safety', 'inspection', 'equipment', 'regulation'],
-    default: 'inspection'
+    enum: ['maintenance', 'safety', 'inspection', 'equipment', 'regulation', 'general'],
+    default: 'general'
   },
   hash: { type: String },
   blockchainTx: { type: String },

@@ -7,7 +7,7 @@ import Graph from './pages/Graph';
 import EquipmentProfile from './pages/EquipmentProfile';
 import ComplianceChecker from './pages/ComplianceChecker';
 import IncidentIntelligence from './pages/IncidentIntelligence';
-import Blockchain from './pages/Blockchain';
+import BlockchainAudit from './pages/BlockchainAudit';
 
 function App() {
   return (
@@ -20,7 +20,7 @@ function App() {
         <Route path="/equipment" element={<EquipmentProfile />} />
         <Route path="/compliance" element={<ComplianceChecker />} />
         <Route path="/incidents" element={<IncidentIntelligence />} />
-        <Route path="/blockchain" element={<Blockchain />} />
+        <Route path="/blockchain" element={<BlockchainAudit />} />
       </Route>
     </Routes>
   );
