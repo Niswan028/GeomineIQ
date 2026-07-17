@@ -1,5 +1,5 @@
 const express = require('express');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const Groq = require('groq-sdk');
 const Incident = require('../models/Incident');
 
 const router = express.Router();
@@ -27,9 +27,9 @@ router.post('/incidents/ingest', async (req, res) => {
 
 router.get('/incidents/patterns', async (req, res) => {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey || apiKey === 'your_gemini_api_key')
-      return res.status(500).json({ error: 'GEMINI_API_KEY not configured' });
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey || apiKey === 'your_groq_api_key')
+      return res.status(500).json({ error: 'GROQ_API_KEY not configured' });
 
     const allIncidents = await Incident.find();
     if (allIncidents.length === 0)
@@ -52,10 +52,13 @@ Return ONLY valid JSON:
   ]
 }`;
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await model.generateContent(prompt);
-    const raw = result.response.text().replace(/```json|```/g, '').trim();
+    const groq = new Groq({ apiKey });
+    const completion = await groq.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 1024
+    });
+    const raw = completion.choices[0].message.content.replace(/```json|```/g, '').trim();
     const parsed = JSON.parse(raw);
 
     res.json(parsed);

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
@@ -10,19 +11,61 @@ import IncidentIntelligence from './pages/IncidentIntelligence';
 import BlockchainAudit from './pages/BlockchainAudit';
 
 function App() {
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [showInstall, setShowInstall] = useState(false);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setShowInstall(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) {
+      return;
+    }
+
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    setDeferredPrompt(null);
+    setShowInstall(false);
+  };
+
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/upload" element={<Upload />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/graph" element={<Graph />} />
-        <Route path="/equipment" element={<EquipmentProfile />} />
-        <Route path="/compliance" element={<ComplianceChecker />} />
-        <Route path="/incidents" element={<IncidentIntelligence />} />
-        <Route path="/blockchain" element={<BlockchainAudit />} />
-      </Route>
-    </Routes>
+    <>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/upload" element={<Upload />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/graph" element={<Graph />} />
+          <Route path="/equipment" element={<EquipmentProfile />} />
+          <Route path="/compliance" element={<ComplianceChecker />} />
+          <Route path="/incidents" element={<IncidentIntelligence />} />
+          <Route path="/blockchain" element={<BlockchainAudit />} />
+        </Route>
+      </Routes>
+
+      {showInstall && (
+        <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+          <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-white shadow-lg shadow-emerald-950/30">
+            <span>Install PlantIQ on your device for offline access</span>
+            <button
+              type="button"
+              className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-slate-100"
+              onClick={handleInstall}
+            >
+              Install
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

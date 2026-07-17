@@ -1,172 +1,177 @@
 const express = require('express');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const axios = require('axios');
+const router = express.Router();
+const Groq = require('groq-sdk');
 const Chunk = require('../models/Chunk');
 const Document = require('../models/Document');
 const Incident = require('../models/Incident');
-const Entity = require('../models/Entity');
-const Relationship = require('../models/Relationship');
 const Query = require('../models/Query');
 
-const router = express.Router();
+let groq = null;
+
+function getClients() {
+  if (!groq && process.env.GROQ_API_KEY) {
+    groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  }
+  return { groq };
+}
+
+async function generateEmbedding(text) {
+  try {
+    const response = await axios.post(
+      'https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2',
+      { inputs: text },
+      {
+        headers: {
+          'Authorization': `Bearer ${process.env.HF_API_KEY}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    const embedding = Array.isArray(response.data[0]) ? response.data[0] : response.data;
+    return embedding;
+  } catch (err) {
+    console.error('HF Embedding error:', err.message);
+    return [];
+  }
+}
 
 function cosineSimilarity(a, b) {
-  if (!a || !b || a.length !== b.length) return 0;
-  const dotProduct = a.reduce((sum, val, i) => sum + val * b[i], 0);
-  const magnitudeA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
-  const magnitudeB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
-  if (magnitudeA === 0 || magnitudeB === 0) return 0;
-  return dotProduct / (magnitudeA * magnitudeB);
-}
-
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function extractKeywords(question) {
-  return question.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+  if (!a || !b || a.length === 0 || b.length === 0) return 0;
+  if (a.length !== b.length) return 0;
+  let dot = 0, magA = 0, magB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    magA += a[i] * a[i];
+    magB += b[i] * b[i];
+  }
+  if (magA === 0 || magB === 0) return 0;
+  return dot / (Math.sqrt(magA) * Math.sqrt(magB));
 }
 
 router.post('/chat', async (req, res) => {
   try {
     const { question, language = 'en' } = req.body;
-    console.log('Question received: ' + question);
-
-    if (!question || typeof question !== 'string' || !question.trim()) {
-      return res.status(400).json({ error: 'question is required' });
+    
+    if (!question) {
+      return res.status(400).json({ error: 'Question is required' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey || apiKey === 'your_gemini_api_key') {
-      return res.status(500).json({ error: 'GEMINI_API_KEY not configured' });
+    console.log('Question received:', question);
+
+    const { groq: groqClient } = getClients();
+    if (!groqClient) {
+      return res.status(500).json({ error: 'GROQ_API_KEY is not configured' });
     }
 
-    // Step 1 — Check chunks exist before doing anything with embeddings
-    const allChunks = await Chunk.find();
-    console.log('Chunks found: ' + allChunks.length);
+    // Step 1: Generate question embedding
+    let questionEmbedding = [];
+    try {
+      questionEmbedding = await generateEmbedding(question);
+      console.log('Question embedding generated, length:', questionEmbedding.length);
+    } catch (embErr) {
+      console.error('Embedding error:', embErr.message);
+      return res.status(500).json({ error: 'Embedding failed: ' + embErr.message });
+    }
+
+    // Step 2: Get all chunks from MongoDB
+    const allChunks = await Chunk.find({}).populate('documentId');
+    console.log('Total chunks in database:', allChunks.length);
 
     if (allChunks.length === 0) {
       return res.json({
-        answer: 'No documents uploaded yet. Please upload some documents first.',
+        answer: 'No documents found in the system. Please upload some industrial documents first.',
         sources: [],
         relatedIncidents: []
       });
     }
 
-    // Step 2 — Generate question embedding
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const embeddingModel = genAI.getGenerativeModel({ model: 'embedding-001' });
-    const result = await embeddingModel.embedContent(question);
-    const questionEmbedding = result.embedding.values;
-    console.log('Question embedding generated');
-
-    // Step 3 — Cosine similarity ranking
-    const topChunks = allChunks
-      .filter((c) => c.embedding && c.embedding.length > 0)
-      .map((c) => ({
-        chunk: c,
-        score: cosineSimilarity(questionEmbedding, c.embedding)
+    // Step 3: Calculate similarity and get top 5
+    const scored = allChunks
+      .filter(chunk => chunk.embedding && chunk.embedding.length > 0)
+      .map(chunk => ({
+        chunk,
+        score: cosineSimilarity(questionEmbedding, chunk.embedding)
       }))
       .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
-      .map((s) => s.chunk);
-    console.log('Top chunks selected: ' + topChunks.length);
+      .slice(0, 5);
 
-    // Step 4 — Resolve source document names
-    const documentIds = [...new Set(topChunks.map((c) => c.documentId.toString()))];
-    const documents = await Document.find({ _id: { $in: documentIds } });
-    const docNameMap = Object.fromEntries(
-      documents.map((d) => [d._id.toString(), d.originalName])
-    );
-    const sources = [...new Set(
-      topChunks.map((c) => docNameMap[c.documentId.toString()] || 'Unknown')
-    )];
+    console.log('Top chunk scores:', scored.map(s => s.score.toFixed(3)));
 
-    // Step 5 — Related incidents via keyword match
-    const keywords = extractKeywords(question);
-    let relatedIncidents = [];
+    const topChunks = scored.map(s => s.chunk);
+    const sources = [...new Set(topChunks
+      .filter(c => c.documentId)
+      .map(c => c.documentId.originalName || c.documentId.filename))];
 
-    if (keywords.length > 0) {
-      const incidents = await Incident.find({
-        $or: keywords.flatMap((kw) => [
-          { description: { $regex: escapeRegex(kw), $options: 'i' } },
-          { equipmentTag: { $regex: escapeRegex(kw), $options: 'i' } }
-        ])
-      });
+    // Step 4: Get related incidents
+    const keywords = question.toLowerCase().split(' ').filter(w => w.length > 3);
+    const incidents = await Incident.find({
+      $or: [
+        { description: { $regex: keywords.join('|'), $options: 'i' } },
+        { equipmentTag: { $regex: keywords.join('|'), $options: 'i' } },
+        { title: { $regex: keywords.join('|'), $options: 'i' } }
+      ]
+    }).limit(3);
 
-      relatedIncidents = incidents
-        .map((inc) => {
-          const text = `${inc.description} ${inc.equipmentTag || ''}`.toLowerCase();
-          const score = keywords.filter((kw) => text.includes(kw)).length;
-          return { inc, score };
-        })
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3)
-        .map((s) => s.inc);
-    }
+    console.log('Related incidents found:', incidents.length);
 
-    // Step 6 — Related entities
-    const allEntities = await Entity.find();
-    const questionLower = question.toLowerCase();
-    const matchedEntities = allEntities.filter((e) =>
-      questionLower.includes(e.name.toLowerCase())
-    );
+    // Step 5: Build prompt
+    const contextText = topChunks.map(c => c.chunkText).join('\n\n');
+    const incidentText = incidents.length > 0
+      ? incidents.map(i => `WARNING - ${i.title}: ${i.description}`).join('\n')
+      : 'No related incidents found.';
 
-    const matchedEntityIds = matchedEntities.map((e) => e._id);
-    let relationships = [];
+    const languageInstruction = language === 'hi' ? 'Answer in Hindi.' 
+      : language === 'kn' ? 'Answer in Kannada.' 
+      : 'Answer in English.';
 
-    if (matchedEntityIds.length > 0) {
-      relationships = await Relationship.find({
-        $or: [
-          { fromEntity: { $in: matchedEntityIds } },
-          { toEntity: { $in: matchedEntityIds } }
-        ]
-      }).populate('fromEntity').populate('toEntity');
-    }
+    const prompt = `You are PlantIQ, an industrial safety and knowledge intelligence assistant for Indian heavy industry.
 
-    const relatedEntities = matchedEntities.map((entity) => {
-      const entityRels = relationships.filter(
-        (r) => r.fromEntity._id.equals(entity._id) || r.toEntity._id.equals(entity._id)
-      );
-      return {
-        entity,
-        relationships: entityRels.map((r) => ({
-          from: r.fromEntity.name,
-          to: r.toEntity.name,
-          relationshipType: r.relationshipType
-        }))
-      };
-    });
+Answer the following question using ONLY the context provided below.
+Always cite your sources by mentioning the document name.
+If you find related incidents, mention them as warnings.
+Be concise, accurate, and safety-focused.
+${languageInstruction}
 
-    // Step 7 — Generate answer with Gemini
-    const languageName =
-      language === 'hi' ? 'Hindi' : language === 'kn' ? 'Kannada' : 'English';
-
-    const prompt = `You are PlantIQ, an industrial safety and knowledge intelligence assistant for Indian heavy industry. Answer using ONLY the context below. Cite sources by document name. Mention related incidents as warnings. Be concise and safety-focused.
-
-Context:
-${topChunks.map((c) => c.chunkText).join('\n\n')}
+Context from documents:
+${contextText}
 
 Related incidents:
-${relatedIncidents.map((i) => `${i.title}: ${i.description}`).join('\n')}
+${incidentText}
 
 Question: ${question}
 
-Answer in ${languageName}.`;
+Answer:`;
 
-    const chatModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const response = await chatModel.generateContent(prompt);
-    const answer = response.response.text();
-    console.log('Answer generated');
+    // Step 6: Generate answer using Groq
+    console.log('Sending to Groq...');
+    const completion = await groqClient.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 1024,
+      temperature: 0.3
+    });
 
-    // Step 8 — Save query log
+    const answer = completion.choices[0].message.content;
+    console.log('Answer generated, length:', answer.length);
+
+    // Step 7: Save query to MongoDB
     await Query.create({
       question,
       answer,
       sources,
-      relatedIncidents: relatedIncidents.map((i) => i.title)
+      relatedIncidents: incidents.map(i => i.title),
+      timestamp: new Date()
     });
 
-    res.json({ answer, sources, relatedIncidents, relatedEntities });
+    // Step 8: Return response
+    res.json({
+      answer,
+      sources,
+      relatedIncidents: incidents,
+      topChunks: topChunks.map(c => ({ text: c.chunkText.substring(0, 100), score: scored.find(s => s.chunk._id.equals(c._id))?.score }))
+    });
+
   } catch (err) {
     console.error('Chat error:', err.message);
     res.status(500).json({ error: err.message });

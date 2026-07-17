@@ -14,6 +14,7 @@ const documentSchema = new mongoose.Schema({
   },
   hash: { type: String },
   blockchainTx: { type: String },
+  errorMessage: { type: String, default: '' },
   uploadDate: { type: Date, default: Date.now },
   status: { type: String, default: 'uploaded' }
 });

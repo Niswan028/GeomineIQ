@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const Groq = require('groq-sdk');
 const { extractText } = require('../middleware/textExtractor');
 const Chunk = require('../models/Chunk');
 const Document = require('../models/Document');
@@ -36,9 +37,9 @@ router.post('/compliance/check', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey || apiKey === 'your_gemini_api_key') {
-      return res.status(500).json({ error: 'GEMINI_API_KEY not configured' });
+    const groqApiKey = process.env.GROQ_API_KEY;
+    if (!groqApiKey || groqApiKey === 'your_groq_api_key') {
+      return res.status(500).json({ error: 'GROQ_API_KEY not configured' });
     }
 
     const extractedText = await extractText(filePath, req.file.mimetype);
@@ -50,11 +51,15 @@ router.post('/compliance/check', upload.single('file'), async (req, res) => {
     const regulationChunks = await Chunk.find({ documentId: { $in: regDocIds } }).limit(20);
 
     // Embed uploaded text and rank regulation chunks by similarity
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const embedModel = genAI.getGenerativeModel({ model: 'embedding-001' });
+    const geminiApiKey = process.env.GEMINI_API_KEY;
+    let embedModel = null;
+    if (geminiApiKey && geminiApiKey !== 'your_gemini_api_key') {
+      const genAI = new GoogleGenerativeAI(geminiApiKey);
+      embedModel = genAI.getGenerativeModel({ model: 'text-embedding-004' });
+    }
 
     let topChunks = regulationChunks;
-    if (regulationChunks.some(c => c.embedding?.length > 0)) {
+    if (embedModel && regulationChunks.some(c => c.embedding?.length > 0)) {
       const embedRes = await embedModel.embedContent(extractedText.substring(0, 1000));
       const queryEmbedding = embedRes.embedding?.values || [];
       topChunks = regulationChunks
@@ -89,9 +94,13 @@ Return ONLY a valid JSON object:
   "summary": "overall compliance summary in 2 sentences"
 }`;
 
-    const chatModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await chatModel.generateContent(prompt);
-    const raw = result.response.text().replace(/```json|```/g, '').trim();
+    const groq = new Groq({ apiKey: groqApiKey });
+    const completion = await groq.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 1024
+    });
+    const raw = completion.choices[0].message.content.replace(/```json|```/g, '').trim();
     const parsed = JSON.parse(raw);
 
     await ComplianceGap.create({

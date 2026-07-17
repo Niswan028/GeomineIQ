@@ -1,52 +1,80 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   HiOutlineDocumentText,
   HiOutlineCube,
+  HiOutlineDatabase,
+  HiOutlineChatAlt2,
   HiOutlineBell,
-  HiOutlineChatAlt2
+  HiOutlineExclamationCircle,
+  HiOutlineCheckCircle
 } from 'react-icons/hi';
+import {
+  PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid
+} from 'recharts';
 import api from '../api/client';
 
-const statConfig = [
-  {
-    key: 'totalDocuments',
-    label: 'Total Documents',
-    icon: HiOutlineDocumentText,
-    color: 'text-green-400',
-    bg: 'bg-green-500/10'
-  },
-  {
-    key: 'totalEntities',
-    label: 'Total Entities',
-    icon: HiOutlineCube,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/10'
-  },
-  {
-    key: 'activeAlerts',
-    label: 'Active Alerts',
-    icon: HiOutlineBell,
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10'
-  },
-  {
-    key: 'queriesToday',
-    label: 'Queries Today',
-    icon: HiOutlineChatAlt2,
-    color: 'text-sky-400',
-    bg: 'bg-sky-500/10'
-  }
+const STAT_CONFIG = [
+  { key: 'totalDocuments',  label: 'Total Documents',        icon: HiOutlineDocumentText,    color: 'text-blue-400',   bg: 'bg-blue-500/10' },
+  { key: 'totalEntities',   label: 'Entities Extracted',     icon: HiOutlineCube,            color: 'text-purple-400', bg: 'bg-purple-500/10' },
+  { key: 'totalChunks',     label: 'Knowledge Chunks',       icon: HiOutlineDatabase,        color: 'text-green-400',  bg: 'bg-green-500/10' },
+  { key: 'totalQueries',    label: 'Queries Answered',       icon: HiOutlineChatAlt2,        color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
+  { key: 'activeAlerts',    label: 'Active Alerts',          icon: HiOutlineBell,            color: 'text-red-400',    bg: 'bg-red-500/10',   pulse: true },
+  { key: 'totalIncidents',  label: 'Total Incidents',        icon: HiOutlineExclamationCircle, color: 'text-orange-400', bg: 'bg-orange-500/10' }
 ];
 
-function StatCard({ label, value, icon: Icon, color, bg, loading }) {
+const SEVERITY_BADGE = {
+  critical: 'bg-red-500/20 text-red-400 border border-red-500/30',
+  high:     'bg-orange-500/20 text-orange-400 border border-orange-500/30',
+  medium:   'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30',
+  low:      'bg-green-500/20 text-green-400 border border-green-500/30'
+};
+
+const PIE_COLORS = {
+  maintenance: '#3b82f6',
+  safety:      '#22c55e',
+  inspection:  '#a855f7',
+  equipment:   '#f59e0b',
+  regulation:  '#ef4444',
+  general:     '#64748b'
+};
+
+const WEEKLY_SAMPLE = [
+  { day: 'Mon', queries: 4 },
+  { day: 'Tue', queries: 7 },
+  { day: 'Wed', queries: 5 },
+  { day: 'Thu', queries: 9 },
+  { day: 'Fri', queries: 6 },
+  { day: 'Sat', queries: 2 },
+  { day: 'Sun', queries: 3 }
+];
+
+const STATUS_BADGE = {
+  verified:  'bg-green-500/20 text-green-400',
+  embedded:  'bg-yellow-500/20 text-yellow-400',
+  extracted: 'bg-blue-500/20 text-blue-400',
+  uploaded:  'bg-blue-500/20 text-blue-400',
+  processed: 'bg-blue-500/20 text-blue-400'
+};
+
+function Skeleton({ className }) {
+  return <div className={`animate-pulse rounded bg-slate-700/60 ${className}`} />;
+}
+
+function StatCard({ label, value, icon: Icon, color, bg, loading, pulse, criticalCount }) {
+  const showPulse = pulse && criticalCount > 0;
   return (
-    <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg backdrop-blur transition hover:border-green-500/30">
+    <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg transition hover:border-green-500/30">
       <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-400">{label}</p>
-          <p className="mt-2 text-3xl font-bold text-white">
-            {loading ? '—' : value?.toLocaleString() ?? '0'}
-          </p>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-medium text-slate-400">{label}</p>
+            {showPulse && <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />}
+          </div>
+          {loading
+            ? <Skeleton className="mt-3 h-8 w-16" />
+            : <p className="mt-2 text-3xl font-bold text-white">{value?.toLocaleString() ?? '0'}</p>
+          }
         </div>
         <div className={`rounded-lg p-3 ${bg}`}>
           <Icon className={`text-2xl ${color}`} />
@@ -56,29 +84,65 @@ function StatCard({ label, value, icon: Icon, color, bg, loading }) {
   );
 }
 
+const CustomTooltip = ({ active, payload }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs text-slate-200 shadow-lg">
+      <p className="capitalize">{payload[0].name}: <span className="font-bold">{payload[0].value}</span></p>
+    </div>
+  );
+};
+
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [alerts, setAlerts] = useState([]);
+  const [resolvingId, setResolvingId] = useState(null);
 
-  useEffect(() => {
-    api
-      .get('/stats')
-      .then((res) => setStats(res.data))
-      .catch((err) => setError(err.message))
+  const fetchStats = useCallback(() => {
+    api.get('/dashboard/stats')
+      .then(res => { setStats(res.data); setError(null); })
+      .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
+  const fetchAlerts = useCallback(() => {
+    api.get('/alerts/active')
+      .then(res => setAlerts(res.data))
+      .catch(() => {});
+  }, []);
+
+  const handleResolve = async (id) => {
+    setResolvingId(id);
+    try {
+      await api.post(`/alerts/resolve/${id}`);
+      setAlerts(prev => prev.filter(a => a._id !== id));
+      fetchStats();
+    } catch {}
+    finally { setResolvingId(null); }
+  };
+
+  useEffect(() => {
+    fetchStats();
+    fetchAlerts();
+    const interval = setInterval(() => { fetchStats(); fetchAlerts(); }, 30000);
+    return () => clearInterval(interval);
+  }, [fetchStats, fetchAlerts]);
+
+  const criticalCount = alerts.filter(a => a.severity === 'critical').length;
+
+  const pieData = (stats?.documentsByType ?? []).map(d => ({
+    name: d.type,
+    value: d.count
+  }));
+
   return (
     <div className="mx-auto max-w-7xl">
+      {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">
-          Welcome to PlantIQ
-        </h1>
-        <p className="mt-2 max-w-2xl text-slate-400">
-          Industrial safety and knowledge intelligence for Indian heavy industry.
-          Monitor documents, entities, alerts, and AI queries from one dashboard.
-        </p>
+        <h1 className="text-2xl font-bold text-white sm:text-3xl">Welcome to PlantIQ</h1>
+        <p className="mt-2 text-slate-400">Industrial Knowledge Intelligence Platform</p>
       </div>
 
       {error && (
@@ -87,18 +151,176 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {statConfig.map(({ key, label, icon, color, bg }) => (
-          <StatCard
-            key={key}
-            label={label}
-            value={stats?.[key]}
-            icon={icon}
-            color={color}
-            bg={bg}
-            loading={loading}
-          />
+      {/* Stat Cards */}
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {STAT_CONFIG.map(({ key, label, icon, color, bg, pulse }) => (
+          <StatCard key={key} label={label} value={stats?.[key]} icon={icon} color={color} bg={bg} loading={loading} pulse={pulse} criticalCount={criticalCount} />
         ))}
+      </div>
+
+      {/* Charts */}
+      <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Pie — Documents by Type */}
+        <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg">
+          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">Documents by Type</h2>
+          {loading ? (
+            <Skeleton className="h-52 w-full" />
+          ) : pieData.length === 0 ? (
+            <div className="flex h-52 items-center justify-center text-sm text-slate-500">No documents yet</div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
+                  {pieData.map((entry) => (
+                    <Cell key={entry.name} fill={PIE_COLORS[entry.name] ?? '#64748b'} />
+                  ))}
+                </Pie>
+                <Tooltip content={<CustomTooltip />} />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
+          {!loading && pieData.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {pieData.map(d => (
+                <span key={d.name} className="flex items-center gap-1.5 text-xs text-slate-400">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: PIE_COLORS[d.name] ?? '#64748b' }} />
+                  <span className="capitalize">{d.name}</span>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Bar — Weekly Query Volume */}
+        <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg">
+          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">Weekly Query Volume</h2>
+          {loading ? (
+            <Skeleton className="h-52 w-full" />
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={WEEKLY_SAMPLE} barSize={28}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <XAxis dataKey="day" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                <Bar dataKey="queries" fill="#22c55e" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+
+      {/* Live Alerts Panel */}
+      <div className="mb-8 rounded-xl border border-slate-700/60 bg-slate-800/40 shadow-lg">
+        <div className="flex items-center justify-between border-b border-slate-700/60 px-5 py-4">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
+            <HiOutlineBell className="text-red-400" />
+            Active Alerts
+            {criticalCount > 0 && <span className="ml-1 animate-pulse rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">{criticalCount} critical</span>}
+          </h2>
+        </div>
+        {alerts.length === 0 ? (
+          <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
+            <HiOutlineCheckCircle className="text-green-400 text-lg" /> No active alerts
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-700/40">
+            {alerts.map(alert => (
+              <li key={alert._id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 hover:bg-slate-700/20">
+                <div className="flex-1">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${SEVERITY_BADGE[alert.severity]}`}>
+                      {alert.severity}
+                    </span>
+                    <span className="text-sm font-semibold text-white">{alert.alertType}</span>
+                    <span className="text-xs text-slate-500">⚙ {alert.equipmentTag}</span>
+                  </div>
+                  <p className="text-xs text-slate-400">{alert.description}</p>
+                </div>
+                <button
+                  onClick={() => handleResolve(alert._id)}
+                  disabled={resolvingId === alert._id}
+                  className="shrink-0 rounded-lg border border-slate-600 bg-slate-700/40 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-green-500/40 hover:text-green-400 disabled:opacity-50"
+                >
+                  {resolvingId === alert._id ? 'Resolving…' : 'Resolve'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* Bottom Tables */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Recent Documents */}
+        <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 shadow-lg">
+          <div className="border-b border-slate-700/60 px-5 py-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">Recent Documents</h2>
+          </div>
+          {loading ? (
+            <div className="flex flex-col gap-3 p-5">
+              {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
+            </div>
+          ) : !stats?.recentDocuments?.length ? (
+            <p className="px-5 py-8 text-center text-sm text-slate-500">No documents uploaded yet</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-700/40 text-left text-xs uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-3">Filename</th>
+                  <th className="px-5 py-3">Type</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.recentDocuments.map(doc => (
+                  <tr key={doc._id} className="border-b border-slate-700/40 hover:bg-slate-700/20">
+                    <td className="px-5 py-3 text-slate-200">
+                      {doc.originalName?.length > 22 ? doc.originalName.substring(0, 22) + '…' : doc.originalName}
+                    </td>
+                    <td className="px-5 py-3 capitalize text-slate-400">{doc.documentType}</td>
+                    <td className="px-5 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${STATUS_BADGE[doc.status] ?? STATUS_BADGE.uploaded}`}>
+                        {doc.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-slate-400">
+                      {new Date(doc.uploadDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {/* Recent Queries */}
+        <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 shadow-lg">
+          <div className="border-b border-slate-700/60 px-5 py-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">Recent Queries</h2>
+          </div>
+          {loading ? (
+            <div className="flex flex-col gap-3 p-5">
+              {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
+            </div>
+          ) : !stats?.recentQueries?.length ? (
+            <p className="px-5 py-8 text-center text-sm text-slate-500">No queries yet</p>
+          ) : (
+            <ul className="divide-y divide-slate-700/40">
+              {stats.recentQueries.map(q => (
+                <li key={q._id} className="flex items-start justify-between gap-4 px-5 py-3 hover:bg-slate-700/20">
+                  <p className="text-sm text-slate-300">
+                    {q.question?.length > 50 ? q.question.substring(0, 50) + '…' : q.question}
+                  </p>
+                  <p className="shrink-0 text-xs text-slate-500">
+                    {new Date(q.timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );

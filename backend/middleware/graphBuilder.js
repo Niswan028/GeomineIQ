@@ -1,4 +1,4 @@
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const Groq = require('groq-sdk');
 const Entity = require('../models/Entity');
 const Relationship = require('../models/Relationship');
 const Document = require('../models/Document');
@@ -9,8 +9,8 @@ async function buildKnowledgeGraph(documentId, extractedText, documentType) {
     return { entitiesCreated: 0, relationshipsCreated: 0 };
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'your_gemini_api_key') {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey || apiKey === 'your_groq_api_key') {
     await Document.findByIdAndUpdate(documentId, { status: 'processed' });
     return { entitiesCreated: 0, relationshipsCreated: 0 };
   }
@@ -33,10 +33,13 @@ Document text: ${extractedText.substring(0, 3000)}
 `;
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await model.generateContent(prompt);
-    const responseText = result.response?.text?.() || '';
+    const groq = new Groq({ apiKey });
+    const completion = await groq.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 1024
+    });
+    const responseText = completion.choices[0]?.message?.content || '';
 
     let parsed;
     try {

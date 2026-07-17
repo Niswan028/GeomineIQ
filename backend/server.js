@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -15,8 +16,13 @@ const uploadRoutes = require('./routes/upload');
 const chatRoutes = require('./routes/chat');
 const statsRoutes = require('./routes/stats');
 const graphRoutes = require('./routes/graph');
+const { detectRisks } = require('./middleware/riskDetector');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '.env') });
+
+console.log('GEMINI_API_KEY:', process.env.GEMINI_API_KEY ? 'loaded' : 'MISSING');
+console.log('GROQ_API_KEY:', process.env.GROQ_API_KEY ? 'loaded' : 'MISSING');
+console.log('HF_API_KEY:', process.env.HF_API_KEY ? 'loaded' : 'MISSING');
 
 const app = express();
 app.use(cors());
@@ -46,17 +52,25 @@ mongoose.connect(mongoUri)
   });
 
 app.use('/api', uploadRoutes);
-app.use('/api', chatRoutes);
+app.use('/api', require('./routes/chat'));
 app.use('/api', statsRoutes);
 app.use('/api', require('./routes/graph'));
 app.use('/api', require('./routes/equipment'));
 app.use('/api', require('./routes/compliance'));
 app.use('/api', require('./routes/incidents'));
 app.use('/api', require('./routes/blockchain'));
+app.use('/api', require('./routes/dashboard'));
+app.use('/api', require('./routes/alerts'));
 
 app.get('/', (req, res) => {
   res.json({ message: 'PlantIQ backend running' });
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  detectRisks().catch(err => console.error('Initial risk detection failed:', err.message));
+  setInterval(() => {
+    detectRisks().catch(err => console.error('Scheduled risk detection failed:', err.message));
+  }, 60 * 60 * 1000);
+});

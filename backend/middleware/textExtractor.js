@@ -1,63 +1,80 @@
 const fs = require('fs');
-const pdf = require('pdf-parse');
+const path = require('path');
+const pdfParse = require('pdf-parse');
+const Tesseract = require('tesseract.js');
 const mammoth = require('mammoth');
 const xlsx = require('xlsx');
-const { createWorker } = require('tesseract.js');
 
-function cleanText(text) {
-  if (!text) return '';
+const PDFParse = pdfParse.PDFParse || pdfParse;
 
-  const cleaned = text
-    .replace(/\s+/g, ' ')
-    .replace(/[^\w\s.,;:!?()\-'/"@#%&+=]/g, '')
-    .trim();
+async function parsePdfBuffer(fileBuffer) {
+  if (typeof PDFParse === 'function' && PDFParse.prototype && typeof PDFParse.prototype.getText === 'function') {
+    const parser = new PDFParse({ data: fileBuffer });
+    try {
+      const result = await parser.getText();
+      return result?.text || '';
+    } finally {
+      await parser.destroy().catch(() => {});
+    }
+  }
 
-  return cleaned;
+  const data = await PDFParse(fileBuffer);
+  return data?.text || '';
 }
 
 async function extractText(filePath, fileType) {
   try {
-    const buffer = fs.readFileSync(filePath);
+    const fileBuffer = fs.readFileSync(filePath);
+    let text = '';
 
     if (fileType === 'application/pdf') {
-      const data = await pdf(buffer);
-      return cleanText(data.text || '');
+      console.log('Extracting text from PDF...');
+      text = await parsePdfBuffer(fileBuffer);
+      console.log('PDF text extracted, length:', text.length);
     }
-
-    if (fileType === 'image/png' || fileType === 'image/jpeg') {
-      const worker = await createWorker('eng');
-      const { data } = await worker.recognize(buffer);
-      await worker.terminate();
-      return cleanText(data.text || '');
+    else if (fileType === 'image/png' || fileType === 'image/jpeg' || fileType === 'image/jpg') {
+      console.log('Running OCR on image...');
+      const result = await Tesseract.recognize(filePath, 'eng');
+      text = result.data.text;
+      console.log('OCR complete, length:', text.length);
     }
-
-    if (fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-      const result = await mammoth.extractRawText({ buffer });
-      return cleanText(result.value || '');
+    else if (fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      console.log('Extracting text from DOCX...');
+      const result = await mammoth.extractRawText({ buffer: fileBuffer });
+      text = result.value;
+      console.log('DOCX text extracted, length:', text.length);
     }
-
-    if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-      const workbook = xlsx.read(buffer, { type: 'buffer' });
-      const textParts = [];
-
-      workbook.SheetNames.forEach((sheetName) => {
+    else if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+      console.log('Extracting text from XLSX...');
+      const workbook = xlsx.read(fileBuffer, { type: 'buffer' });
+      const texts = [];
+      workbook.SheetNames.forEach(sheetName => {
         const sheet = workbook.Sheets[sheetName];
-        const rows = xlsx.utils.sheet_to_json(sheet, { defval: '' });
-        rows.forEach((row) => {
-          Object.values(row).forEach((value) => {
-            if (value !== null && value !== undefined && value !== '') {
-              textParts.push(String(value));
-            }
-          });
-        });
+        const csv = xlsx.utils.sheet_to_csv(sheet);
+        texts.push(csv);
       });
-
-      return cleanText(textParts.join(' '));
+      text = texts.join('\n');
+      console.log('XLSX text extracted, length:', text.length);
+    }
+    else {
+      console.log('Unknown file type:', fileType, '- trying PDF parse');
+      try {
+        text = await parsePdfBuffer(fileBuffer);
+      } catch(e) {
+        text = fileBuffer.toString('utf8');
+      }
     }
 
-    return '';
-  } catch (error) {
-    console.error('Text extraction failed:', error.message);
+    // Clean text
+    text = text
+      .replace(/\s+/g, ' ')
+      .replace(/[^\x20-\x7E\n]/g, '')
+      .trim();
+
+    return text;
+
+  } catch (err) {
+    console.error('Text extraction error:', err.message);
     return '';
   }
 }
