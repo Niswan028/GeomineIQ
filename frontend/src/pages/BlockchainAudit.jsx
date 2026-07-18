@@ -47,7 +47,7 @@ export default function BlockchainAudit() {
     setError(null);
     try {
       const res = await api.get('/blockchain/logs');
-      setDocs(res.data);
+      setDocs(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -75,7 +75,8 @@ export default function BlockchainAudit() {
     }
   };
 
-  const verifiedCount = docs.filter(d => d.blockchainTx).length;
+  const safeDocs = Array.isArray(docs) ? docs : [];
+  const verifiedCount = safeDocs.filter(d => d.blockchainTx).length;
   const contractDisplay = CONTRACT_ADDRESS
     ? CONTRACT_ADDRESS.substring(0, 10) + '…'
     : 'Pending Deployment';
@@ -177,7 +178,7 @@ export default function BlockchainAudit() {
       <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 shadow-lg">
         <div className="flex items-center justify-between border-b border-slate-700/60 px-5 py-4">
           <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
-            <HiOutlineLink className="text-green-400" /> Document Registry ({docs.length})
+            <HiOutlineLink className="text-green-400" /> Document Registry ({safeDocs.length})
           </h2>
           <button
             onClick={fetchLogs}
@@ -196,7 +197,7 @@ export default function BlockchainAudit() {
             </svg>
             Loading documents…
           </div>
-        ) : docs.length === 0 ? (
+        ) : safeDocs.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
             <HiOutlineLink className="mb-3 text-5xl text-slate-600" />
             <p className="font-semibold text-slate-300">No documents uploaded yet</p>
@@ -216,7 +217,7 @@ export default function BlockchainAudit() {
                 </tr>
               </thead>
               <tbody>
-                {docs.map(doc => (
+                {safeDocs.map(doc => (
                   <tr key={doc._id} className="border-b border-slate-700/40 transition hover:bg-slate-700/20">
                     <td className="px-5 py-3 font-medium text-slate-200">{trunc(doc.originalName, 30)}</td>
                     <td className="px-5 py-3 font-mono text-xs text-slate-400">{trunc(doc.hash, 16)}</td>

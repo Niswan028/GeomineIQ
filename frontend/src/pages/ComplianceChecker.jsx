@@ -57,14 +57,15 @@ function ScoreGauge({ score }) {
 }
 
 function downloadReport(result) {
+  const gaps = Array.isArray(result?.gaps) ? result.gaps : [];
   const lines = [
     `PlantIQ Compliance Report`,
     `Document: ${result.documentName}`,
     `Score: ${result.complianceScore}/100`,
     `Summary: ${result.summary}`,
     '',
-    `Gaps (${result.gaps.length} total):`,
-    ...result.gaps.map((g, i) =>
+    `Gaps (${gaps.length} total):`,
+    ...gaps.map((g, i) =>
       `\n[${i + 1}] Severity: ${g.severity.toUpperCase()}\n  Issue: ${g.description}\n  Regulation: ${g.regulation}\n  Fix: ${g.suggestion}`
     )
   ];
@@ -117,9 +118,10 @@ export default function ComplianceChecker() {
     }
   };
 
+  const safeGaps = Array.isArray(result?.gaps) ? result.gaps : [];
   const gapCounts = result
     ? SEVERITY_ORDER.reduce((acc, s) => {
-        acc[s] = result.gaps.filter(g => g.severity === s).length;
+        acc[s] = safeGaps.filter(g => g.severity === s).length;
         return acc;
       }, {})
     : null;
@@ -210,7 +212,7 @@ export default function ComplianceChecker() {
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
                 <HiOutlineExclamationCircle className="text-green-400" />
-                Compliance Gaps ({result.gaps.length})
+                Compliance Gaps ({safeGaps.length})
               </h2>
               <button
                 onClick={() => downloadReport(result)}
@@ -220,11 +222,11 @@ export default function ComplianceChecker() {
               </button>
             </div>
 
-            {result.gaps.length === 0 ? (
+            {safeGaps.length === 0 ? (
               <p className="text-sm text-slate-500">No compliance gaps found.</p>
             ) : (
               <ul className="flex flex-col gap-3">
-                {result.gaps.map((gap, i) => (
+                {safeGaps.map((gap, i) => (
                   <li key={i} className="rounded-lg border border-slate-700/40 bg-slate-700/20 p-4">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <SeverityBadge severity={gap.severity} />

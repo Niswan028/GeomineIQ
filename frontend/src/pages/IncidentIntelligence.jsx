@@ -101,7 +101,7 @@ export default function IncidentIntelligence() {
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [ingestLoading, setIngestLoading] = useState(false);
-  const [patterns, setPatterns] = useState(null);
+  const [patterns, setPatterns] = useState([]);
   const [patternLoading, setPatternLoading] = useState(false);
   const [error, setError] = useState(null);
   const [filterSeverity, setFilterSeverity] = useState('all');
@@ -112,7 +112,7 @@ export default function IncidentIntelligence() {
     setError(null);
     try {
       const res = await api.get('/incidents');
-      setIncidents(res.data);
+      setIncidents(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -140,7 +140,7 @@ export default function IncidentIntelligence() {
     setError(null);
     try {
       const res = await api.get('/incidents/patterns');
-      setPatterns(res.data.patterns ?? []);
+      setPatterns(Array.isArray(res.data?.patterns) ? res.data.patterns : []);
     } catch (err) {
       setError(err.response?.data?.error ?? err.message);
     } finally {
@@ -148,31 +148,35 @@ export default function IncidentIntelligence() {
     }
   };
 
+  const safeIncidents = Array.isArray(incidents) ? incidents : [];
+
   // Stats
-  const totalIncidents = incidents.length;
-  const criticalCount = incidents.filter(i => i.severity === 'critical').length;
+  const totalIncidents = safeIncidents.length;
+  const criticalCount = safeIncidents.filter(i => i.severity === 'critical').length;
 
   const mostAffectedEquipment = useMemo(() => {
     const freq = {};
-    incidents.forEach(i => { if (i.equipmentTag) freq[i.equipmentTag] = (freq[i.equipmentTag] || 0) + 1; });
+    safeIncidents.forEach(i => { if (i.equipmentTag) freq[i.equipmentTag] = (freq[i.equipmentTag] || 0) + 1; });
     return Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'N/A';
-  }, [incidents]);
+  }, [safeIncidents]);
 
   const mostViolatedReg = useMemo(() => {
     const freq = {};
-    incidents.forEach(i => { if (i.regulationViolated) freq[i.regulationViolated] = (freq[i.regulationViolated] || 0) + 1; });
+    safeIncidents.forEach(i => { if (i.regulationViolated) freq[i.regulationViolated] = (freq[i.regulationViolated] || 0) + 1; });
     const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'N/A';
     return top.length > 30 ? top.substring(0, 30) + '…' : top;
-  }, [incidents]);
+  }, [safeIncidents]);
 
   // Filters
-  const filtered = useMemo(() => incidents.filter(i => {
+  const filtered = useMemo(() => safeIncidents.filter(i => {
     const bySeverity = filterSeverity === 'all' || i.severity === filterSeverity;
     const byTag = !filterTag.trim() || (i.equipmentTag ?? '').toLowerCase().includes(filterTag.toLowerCase());
     return bySeverity && byTag;
-  }), [incidents, filterSeverity, filterTag]);
+  }), [safeIncidents, filterSeverity, filterTag]);
 
-  const uniqueTags = useMemo(() => [...new Set(incidents.map(i => i.equipmentTag).filter(Boolean))], [incidents]);
+  const uniqueTags = useMemo(() => [...new Set(safeIncidents.map(i => i.equipmentTag).filter(Boolean))], [safeIncidents]);
+  const safeFiltered = Array.isArray(filtered) ? filtered : [];
+  const safePatterns = Array.isArray(patterns) ? patterns : [];
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -243,7 +247,7 @@ export default function IncidentIntelligence() {
             Clear filters
           </button>
         )}
-        <span className="ml-auto text-xs text-slate-500">{filtered.length} incident{filtered.length !== 1 ? 's' : ''}</span>
+        <span className="ml-auto text-xs text-slate-500">{safeFiltered.length} incident{safeFiltered.length !== 1 ? 's' : ''}</span>
       </div>
 
       {/* Timeline */}
@@ -260,7 +264,7 @@ export default function IncidentIntelligence() {
             </svg>
             Loading incidents…
           </div>
-        ) : filtered.length === 0 ? (
+        ) : safeFiltered.length === 0 ? (
           <div className="flex flex-col items-center py-12 text-center">
             <HiOutlineExclamationCircle className="mb-3 text-5xl text-slate-600" />
             <p className="text-slate-300 font-semibold">No incidents found</p>
@@ -268,7 +272,7 @@ export default function IncidentIntelligence() {
           </div>
         ) : (
           <ol className="relative border-l border-slate-700 pl-6">
-            {filtered.map(inc => (
+            {safeFiltered.map(inc => (
               <li key={inc._id} className="mb-6 last:mb-0">
                 <span className={`absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-slate-900 ${SEVERITY_DOT[inc.severity] ?? 'bg-slate-500'}`} />
                 <div className="rounded-lg border border-slate-700/40 bg-slate-700/20 p-4 transition hover:border-slate-600/60">
@@ -300,7 +304,7 @@ export default function IncidentIntelligence() {
           </h2>
           <button
             onClick={handlePatterns}
-            disabled={patternLoading || incidents.length === 0}
+            disabled={patternLoading || safeIncidents.length === 0}
             className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-500 disabled:opacity-40"
           >
             {patternLoading ? (
@@ -332,11 +336,11 @@ export default function IncidentIntelligence() {
         )}
 
         {patterns && !patternLoading && (
-          patterns.length === 0 ? (
+          safePatterns.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-500">No patterns identified.</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              {patterns.map((p, i) => (
+              {safePatterns.map((p, i) => (
                 <div key={i} className="rounded-lg border border-slate-700/40 bg-slate-700/20 p-4">
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <p className="text-sm font-semibold text-white">{p.pattern}</p>
@@ -344,9 +348,9 @@ export default function IncidentIntelligence() {
                       ×{p.frequency}
                     </span>
                   </div>
-                  {p.equipmentInvolved?.length > 0 && (
+                  {Array.isArray(p.equipmentInvolved) && p.equipmentInvolved.length > 0 && (
                     <div className="mb-2 flex flex-wrap gap-1.5">
-                      {p.equipmentInvolved.map(eq => (
+                      {(p.equipmentInvolved || []).map(eq => (
                         <span key={eq} className="rounded border border-slate-600 bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
                           {eq}
                         </span>

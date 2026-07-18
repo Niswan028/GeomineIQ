@@ -25,7 +25,10 @@ console.log('GROQ_API_KEY:', process.env.GROQ_API_KEY ? 'loaded' : 'MISSING');
 console.log('HF_API_KEY:', process.env.HF_API_KEY ? 'loaded' : 'MISSING');
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:5173', 'https://plantiqeconomic.netlify.app'],
+  credentials: true
+}));
 app.use(express.json());
 
 const mongoUri = process.env.MONGODB_URI;

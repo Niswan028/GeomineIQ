@@ -59,6 +59,13 @@ export default function EquipmentProfile() {
     }
   };
 
+  const overview = data?.overview || {};
+  const documents = Array.isArray(data?.documents) ? data.documents : [];
+  const procedures = Array.isArray(data?.procedures) ? data.procedures : [];
+  const regulations = Array.isArray(data?.regulations) ? data.regulations : [];
+  const incidents = Array.isArray(data?.incidents) ? data.incidents : [];
+  const alerts = Array.isArray(data?.alerts) ? data.alerts : [];
+
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-8">
@@ -107,20 +114,20 @@ export default function EquipmentProfile() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Equipment</p>
-                <h2 className="mt-1 text-2xl font-bold text-white">{data.overview.name}</h2>
-                <p className="mt-1 capitalize text-slate-400">{data.overview.type}</p>
+                <h2 className="mt-1 text-2xl font-bold text-white">{overview.name}</h2>
+                <p className="mt-1 capitalize text-slate-400">{overview.type}</p>
               </div>
               <div className="flex gap-6 text-center">
                 <div>
-                  <p className="text-2xl font-bold text-white">{data.overview.documentCount}</p>
+                  <p className="text-2xl font-bold text-white">{overview.documentCount}</p>
                   <p className="text-xs text-slate-500">Documents</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-white">{data.alerts.length}</p>
+                  <p className="text-2xl font-bold text-white">{alerts.length}</p>
                   <p className="text-xs text-slate-500">Active Alerts</p>
                 </div>
                 <div>
-                  <div className="mt-1"><SeverityBadge severity={data.overview.riskLevel} /></div>
+                  <div className="mt-1"><SeverityBadge severity={overview.riskLevel} /></div>
                   <p className="mt-1 text-xs text-slate-500">Risk Level</p>
                 </div>
               </div>
@@ -129,7 +136,7 @@ export default function EquipmentProfile() {
 
           {/* Related Documents */}
           <Section icon={HiOutlineDocumentText} title="Related Documents">
-            {data.documents.length === 0 ? (
+            {documents.length === 0 ? (
               <p className="text-sm text-slate-500">No documents found.</p>
             ) : (
               <div className="overflow-x-auto">
@@ -142,7 +149,7 @@ export default function EquipmentProfile() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.documents.map(doc => (
+                    {documents.map(doc => (
                       <tr key={doc._id} className="border-b border-slate-700/40 hover:bg-slate-700/20">
                         <td className="py-2.5 pr-4 text-slate-200">{doc.originalName}</td>
                         <td className="py-2.5 pr-4 capitalize text-slate-400">{doc.documentType}</td>
@@ -157,11 +164,11 @@ export default function EquipmentProfile() {
 
           {/* Safety Procedures */}
           <Section icon={HiOutlineClipboardList} title="Safety Procedures">
-            {data.procedures.length === 0 ? (
+            {procedures.length === 0 ? (
               <p className="text-sm text-slate-500">No procedures linked.</p>
             ) : (
               <ul className="flex flex-col gap-2">
-                {data.procedures.map(p => (
+                {procedures.map(p => (
                   <li key={p._id} className="rounded-lg border border-slate-700/40 bg-slate-700/20 px-4 py-2.5 text-sm text-slate-200">
                     {p.name}
                   </li>
@@ -172,11 +179,11 @@ export default function EquipmentProfile() {
 
           {/* Applicable Regulations */}
           <Section icon={HiOutlineBookOpen} title="Applicable Regulations">
-            {data.regulations.length === 0 ? (
+            {regulations.length === 0 ? (
               <p className="text-sm text-slate-500">No regulations linked.</p>
             ) : (
               <ul className="flex flex-col gap-2">
-                {data.regulations.map(r => (
+                {regulations.map(r => (
                   <li key={r._id} className="rounded-lg border border-slate-700/40 bg-slate-700/20 px-4 py-2.5 text-sm text-slate-200">
                     {r.name}
                   </li>
@@ -187,11 +194,11 @@ export default function EquipmentProfile() {
 
           {/* Incident History */}
           <Section icon={HiOutlineExclamationCircle} title="Incident History">
-            {data.incidents.length === 0 ? (
+            {incidents.length === 0 ? (
               <p className="text-sm text-slate-500">No incidents recorded.</p>
             ) : (
               <ol className="relative border-l border-slate-700 pl-6">
-                {data.incidents.map(inc => (
+                {incidents.map(inc => (
                   <li key={inc._id} className="mb-6 last:mb-0">
                     <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-slate-700 bg-slate-600" />
                     <div className="flex flex-wrap items-center gap-2">
@@ -208,11 +215,11 @@ export default function EquipmentProfile() {
 
           {/* Active Alerts */}
           <Section icon={HiOutlineBell} title="Active Alerts">
-            {data.alerts.length === 0 ? (
+            {alerts.length === 0 ? (
               <p className="text-sm text-slate-500">No active alerts.</p>
             ) : (
               <ul className="flex flex-col gap-3">
-                {data.alerts.map(alert => (
+                {alerts.map(alert => (
                   <li key={alert._id} className="rounded-lg border border-slate-700/40 bg-slate-700/20 px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-white">{alert.alertType}</p>

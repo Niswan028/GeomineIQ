@@ -109,7 +109,7 @@ export default function Dashboard() {
 
   const fetchAlerts = useCallback(() => {
     api.get('/alerts/active')
-      .then(res => setAlerts(res.data))
+      .then(res => setAlerts(Array.isArray(res.data) ? res.data : []))
       .catch(() => {});
   }, []);
 
@@ -117,7 +117,7 @@ export default function Dashboard() {
     setResolvingId(id);
     try {
       await api.post(`/alerts/resolve/${id}`);
-      setAlerts(prev => prev.filter(a => a._id !== id));
+      setAlerts(prev => (prev || []).filter(a => a._id !== id));
       fetchStats();
     } catch {}
     finally { setResolvingId(null); }
@@ -130,7 +130,8 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, [fetchStats, fetchAlerts]);
 
-  const criticalCount = alerts.filter(a => a.severity === 'critical').length;
+  const safeAlerts = Array.isArray(alerts) ? alerts : [];
+  const criticalCount = safeAlerts.filter(a => a.severity === 'critical').length;
 
   const pieData = (stats?.documentsByType ?? []).map(d => ({
     name: d.type,
@@ -219,13 +220,13 @@ export default function Dashboard() {
             {criticalCount > 0 && <span className="ml-1 animate-pulse rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">{criticalCount} critical</span>}
           </h2>
         </div>
-        {alerts.length === 0 ? (
+        {safeAlerts.length === 0 ? (
           <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
             <HiOutlineCheckCircle className="text-green-400 text-lg" /> No active alerts
           </div>
         ) : (
           <ul className="divide-y divide-slate-700/40">
-            {alerts.map(alert => (
+            {safeAlerts.map(alert => (
               <li key={alert._id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 hover:bg-slate-700/20">
                 <div className="flex-1">
                   <div className="mb-1 flex flex-wrap items-center gap-2">

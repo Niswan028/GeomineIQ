@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsFiletypeDoc, BsFiletypePdf, BsFiletypeXlsx } from 'react-icons/bs';
 import { HiOutlineCloudArrowUp, HiOutlineDocument, HiOutlinePhoto, HiOutlineCheckCircle } from 'react-icons/hi2';
-import axios from 'axios';
+import api from '../api/client';
 
 const fileTypes = {
   pdf: { label: 'PDF', icon: BsFiletypePdf, accept: '.pdf' },
@@ -50,11 +50,11 @@ export default function Upload() {
 
   const fetchDocuments = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/documents');
+      const response = await api.get('/documents');
       const docs = Array.isArray(response.data)
         ? response.data
         : response.data.documents || [];
-      setDocuments(docs);
+      setDocuments(Array.isArray(docs) ? docs : []);
     } catch (err) {
       console.error('Fetch documents error', err);
       setError('Unable to load previous uploads.');
@@ -91,7 +91,7 @@ export default function Upload() {
     setError('');
 
     try {
-      const response = await axios.post('http://localhost:5000/api/upload', formData, {
+      const response = await api.post('/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (event) => {
           if (event.total) {
@@ -121,6 +121,7 @@ export default function Upload() {
 
   const selectedMeta = selectedFile ? getFileMeta(selectedFile) : null;
   const SelectedIcon = selectedMeta?.icon;
+  const safeDocuments = Array.isArray(documents) ? documents : [];
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -250,14 +251,14 @@ export default function Upload() {
               </tr>
             </thead>
             <tbody>
-              {documents.length === 0 ? (
+              {safeDocuments.length === 0 ? (
                 <tr>
                   <td colSpan="5" className="px-4 py-8 text-center text-slate-500">
                     No uploaded documents yet.
                   </td>
                 </tr>
               ) : (
-                documents.map((doc, index) => (
+                safeDocuments.map((doc, index) => (
                   <tr key={doc._id || `${doc.filename}-${index}`} className="border-b border-slate-700/50">
                     <td className="px-4 py-4 text-white">{doc.filename || doc.name}</td>
                     <td className="px-4 py-4 text-slate-300">{doc.type || doc.documentType || 'Unknown'}</td>

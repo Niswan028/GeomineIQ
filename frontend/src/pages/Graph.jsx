@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
 import ReactFlow, { Background, Controls, MiniMap, Handle, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
+import api from '../api/client';
 
 const typeColors = {
   equipment: '#3b82f6',
@@ -35,8 +35,8 @@ export default function Graph() {
     const fetchGraph = async () => {
       try {
         const [entitiesRes, relationshipsRes] = await Promise.all([
-          axios.get('http://localhost:5000/api/entities'),
-          axios.get('http://localhost:5000/api/relationships')
+          api.get('/entities'),
+          api.get('/relationships')
         ]);
 
         setEntities(entitiesRes.data || []);
@@ -51,8 +51,11 @@ export default function Graph() {
     fetchGraph();
   }, []);
 
+  const safeEntities = Array.isArray(entities) ? entities : [];
+  const safeRelationships = Array.isArray(relationships) ? relationships : [];
+
   const flowNodes = useMemo(() => {
-    return entities.map((entity, index) => ({
+    return safeEntities.map((entity, index) => ({
       id: entity._id || `${entity.name}-${index}`,
       type: 'customNode',
       position: { x: 120 + (index % 3) * 260, y: 70 + Math.floor(index / 3) * 180 },
@@ -73,7 +76,7 @@ export default function Graph() {
   }, [entities]);
 
   const flowEdges = useMemo(() => {
-    return relationships.map((rel, index) => ({
+    return safeRelationships.map((rel, index) => ({
       id: rel._id || `${rel.fromEntity}-${rel.toEntity}-${index}`,
       source: rel.fromEntity?._id || rel.fromEntity,
       target: rel.toEntity?._id || rel.toEntity,

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Component, useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Upload from './pages/Upload';
@@ -9,6 +9,32 @@ import EquipmentProfile from './pages/EquipmentProfile';
 import ComplianceChecker from './pages/ComplianceChecker';
 import IncidentIntelligence from './pages/IncidentIntelligence';
 import BlockchainAudit from './pages/BlockchainAudit';
+
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ background: '#020817', color: 'white', padding: '2rem', minHeight: '100vh' }}>
+          <h1 style={{ color: '#00ff88' }}>PlantIQ</h1>
+          <p>Something went wrong. Please refresh the page.</p>
+          <pre style={{ color: '#ff4444', fontSize: '12px', marginTop: '1rem' }}>
+            {this.state.error?.message}
+          </pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function App() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -37,35 +63,39 @@ function App() {
   };
 
   return (
-    <>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/upload" element={<Upload />} />
-          <Route path="/chat" element={<Chat />} />
-          <Route path="/graph" element={<Graph />} />
-          <Route path="/equipment" element={<EquipmentProfile />} />
-          <Route path="/compliance" element={<ComplianceChecker />} />
-          <Route path="/incidents" element={<IncidentIntelligence />} />
-          <Route path="/blockchain" element={<BlockchainAudit />} />
-        </Route>
-      </Routes>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/upload" element={<Upload />} />
+              <Route path="/chat" element={<Chat />} />
+              <Route path="/graph" element={<Graph />} />
+              <Route path="/equipment" element={<EquipmentProfile />} />
+              <Route path="/compliance" element={<ComplianceChecker />} />
+              <Route path="/incidents" element={<IncidentIntelligence />} />
+              <Route path="/blockchain" element={<BlockchainAudit />} />
+            </Route>
+          </Routes>
 
-      {showInstall && (
-        <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-          <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-white shadow-lg shadow-emerald-950/30">
-            <span>Install PlantIQ on your device for offline access</span>
-            <button
-              type="button"
-              className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-slate-100"
-              onClick={handleInstall}
-            >
-              Install
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+          {showInstall && (
+            <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+              <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-white shadow-lg shadow-emerald-950/30">
+                <span>Install PlantIQ on your device for offline access</span>
+                <button
+                  type="button"
+                  className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-slate-100"
+                  onClick={handleInstall}
+                >
+                  Install
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

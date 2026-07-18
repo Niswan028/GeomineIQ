@@ -127,6 +127,7 @@ export default function Chat() {
     () => 'Ask me anything about your plant procedures, safety standards, or equipment manuals.',
     []
   );
+  const safeMessages = Array.isArray(messages) ? messages : [];
 
   return (
     <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-6xl flex-col overflow-hidden rounded-3xl border border-slate-700/60 bg-[#1e293b] shadow-2xl shadow-black/20">
@@ -160,7 +161,7 @@ export default function Chat() {
       </header>
 
       <main className="flex-1 overflow-y-auto bg-[#111827] px-4 py-4 sm:px-6">
-        {messages.length === 0 && !isLoading && (
+        {safeMessages.length === 0 && !isLoading && (
           <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center text-center">
             <div className="rounded-3xl border border-slate-700/60 bg-slate-900/70 px-6 py-8">
               <p className="text-lg font-semibold text-white">Welcome to PlantIQ</p>
@@ -170,7 +171,7 @@ export default function Chat() {
         )}
 
         <div className="flex flex-col gap-3">
-          {messages.map((message) => (
+          {safeMessages.map((message) => (
             <div
               key={message.id}
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
