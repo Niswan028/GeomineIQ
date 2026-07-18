@@ -1,4 +1,13 @@
-node_modules
-dist
-.DS_Store
-*.local
+frontend.zip
+backend.zip
+
+node_modules/
+dist/
+build/
+
+.env
+.env.*
+*.log
+
+__pycache__/
+.venv/
