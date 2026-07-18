@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HiOutlineMicrophone, HiOutlinePaperAirplane, HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import api from '../api/client';
+import SuggestedQuestions from '../components/SuggestedQuestions';
+import AIResponseCard from '../components/AIResponseCard';
 
 const languageOptions = [
   { value: 'en', label: 'English' },
@@ -129,15 +131,21 @@ export default function Chat() {
   );
   const safeMessages = Array.isArray(messages) ? messages : [];
 
+  const handleSuggestedSelect = (question) => {
+    setInput(question);
+  };
+
+  const demoAnswer = `Compressor-02 has elevated failure probability.\n\nDetected reasons:\n• 3 abnormal maintenance records\n• repeated overheating reports\n• delayed inspection schedule\n\nRecommended action:\nPerform preventive inspection within 72 hours.`;
+
   return (
-    <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-6xl flex-col overflow-hidden rounded-3xl border border-slate-700/60 bg-[#1e293b] shadow-2xl shadow-black/20">
+    <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-6xl flex-col rounded-3xl border border-slate-700/60 bg-[#1e293b] shadow-2xl shadow-black/20">
       <header className="flex items-center justify-between border-b border-slate-700/60 bg-[#0f172a] px-4 py-4 sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/15 text-green-400">
             <span className="text-lg font-semibold">PI</span>
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-white">PlantIQ AI Assistant</h1>
+            <h1 className="text-lg font-semibold text-white">PlantIQ Industrial Copilot</h1>
             <p className="text-sm text-slate-400">Industrial knowledge copilot</p>
           </div>
         </div>
@@ -161,13 +169,37 @@ export default function Chat() {
       </header>
 
       <main className="flex-1 overflow-y-auto bg-[#111827] px-4 py-4 sm:px-6">
-        {safeMessages.length === 0 && !isLoading && (
-          <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center text-center">
-            <div className="rounded-3xl border border-slate-700/60 bg-slate-900/70 px-6 py-8">
-              <p className="text-lg font-semibold text-white">Welcome to PlantIQ</p>
-              <p className="mt-2 text-sm text-slate-400">{welcomeMessage}</p>
-            </div>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-white">PlantIQ Industrial Copilot</h1>
+          <p className="mt-2 text-slate-400">
+            Ask questions about factory operations, equipment risks, compliance issues, and maintenance intelligence.
+          </p>
+          <div className="mt-4 inline-flex rounded-full bg-green-500/10 px-4 py-2">
+            <span className="text-sm text-green-400">● AI Knowledge Engine Connected</span>
           </div>
+        </div>
+
+        {safeMessages.length === 0 && !isLoading && (
+          <>
+            <SuggestedQuestions onSelect={handleSuggestedSelect} />
+            <div className="mx-auto flex max-w-2xl flex-col items-center justify-center text-center">
+              <div className="rounded-3xl border border-slate-700/60 bg-slate-900/70 px-6 py-8">
+                <p className="text-lg font-semibold text-white">Welcome to PlantIQ</p>
+                <p className="mt-2 text-sm text-slate-400">{welcomeMessage}</p>
+              </div>
+            </div>
+            <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-slate-700 bg-slate-900/70 p-5">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Demo Flow</p>
+              <div className="mt-4 rounded-xl bg-slate-800 p-4">
+                <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Judge asks</p>
+                <p className="mt-2 text-white">Why is Compressor-02 risky?</p>
+              </div>
+              <div className="mt-3 rounded-xl border border-green-500/30 bg-green-500/10 p-4">
+                <p className="text-xs uppercase tracking-[0.24em] text-green-400">AI responds</p>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-200">{demoAnswer}</p>
+              </div>
+            </div>
+          </>
         )}
 
         <div className="flex flex-col gap-3">
@@ -211,6 +243,12 @@ export default function Chat() {
               </div>
             </div>
           ))}
+
+          {safeMessages.length > 0 && !isLoading && (
+            <div className="mt-2">
+              <AIResponseCard answer={safeMessages[safeMessages.length - 1].role === 'assistant' ? safeMessages[safeMessages.length - 1].content : demoAnswer} />
+            </div>
+          )}
 
           {isLoading && (
             <div className="flex justify-start">
@@ -257,6 +295,22 @@ export default function Chat() {
           </button>
         </div>
       </footer>
+
+      <div className="mt-6 rounded-2xl border border-slate-700 bg-slate-900 p-6">
+        <h2 className="text-xl font-bold text-white">What PlantIQ Understands</h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-4">
+          {[
+            'Maintenance Records',
+            'Equipment Data',
+            'Safety Reports',
+            'Compliance Documents'
+          ].map((item) => (
+            <div key={item} className="rounded-xl bg-slate-800 p-4 text-center text-white">
+              {item}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

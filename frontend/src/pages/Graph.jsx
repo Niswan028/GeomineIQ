@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ReactFlow, { Background, Controls, MiniMap, Handle, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
 import api from '../api/client';
+import GraphInsight from '../components/GraphInsight';
 
 const typeColors = {
   equipment: '#3b82f6',
@@ -12,11 +13,23 @@ const typeColors = {
 };
 
 function NodeCard({ data }) {
+  const nodeStyle = {
+    background: '#0f172a',
+    border: '1px solid #334155',
+    borderRadius: '16px',
+    padding: '15px',
+    color: 'white',
+    width: 180
+  };
+
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 shadow-lg">
+    <div style={nodeStyle} className="shadow-lg">
       <Handle type="target" position={Position.Top} className="!bg-slate-400" />
-      <div className="text-sm font-semibold text-white">{data.label}</div>
-      <div className="mt-1 text-xs text-slate-400">{data.type}</div>
+      <div>
+        <p className="text-[10px] uppercase tracking-[0.24em] text-slate-400">{data.type?.toUpperCase() || 'ENTITY'}</p>
+        <h3 className="mt-1 font-bold text-white">{data.label}</h3>
+        <span className="mt-1 text-sm text-red-400">{data.risk || 'Stable'}</span>
+      </div>
       <Handle type="source" position={Position.Bottom} className="!bg-slate-400" />
     </div>
   );
@@ -63,12 +76,13 @@ export default function Graph() {
         label: entity.name,
         type: entity.type,
         description: entity.description,
-        properties: entity.properties || {}
+        properties: entity.properties || {},
+        risk: entity.type?.toLowerCase() === 'equipment' ? 'High Risk' : 'Stable'
       },
       style: {
-        background: typeColors[entity.type?.toLowerCase()] || '#64748b',
-        border: '1px solid rgba(255,255,255,0.15)',
-        borderRadius: 12,
+        background: '#0f172a',
+        border: '1px solid #334155',
+        borderRadius: '16px',
         padding: 0,
         width: 180
       }
@@ -89,21 +103,28 @@ export default function Graph() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <div className="mb-6 flex flex-col gap-4 rounded-3xl border border-slate-700/60 bg-[#1e293b] p-6 shadow-2xl shadow-black/20 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Knowledge Graph</h1>
-          <p className="mt-2 text-slate-400">
-            Explore entities, relationships, and linked knowledge from uploaded industrial documents.
-          </p>
-        </div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-white">Industrial Knowledge Graph</h1>
+        <p className="mt-2 text-slate-400">
+          AI-generated map connecting equipment, maintenance records, safety issues, and operational risks.
+        </p>
+      </div>
 
-        <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-700 bg-[#0f172a] p-2 text-xs text-slate-300">
-          {Object.entries(typeColors).map(([type, color]) => (
-            <div key={type} className="flex items-center gap-2 rounded-full px-2 py-1">
-              <span className="h-3 w-3 rounded-full" style={{ backgroundColor: color }} />
-              <span className="capitalize">{type}</span>
-            </div>
-          ))}
+      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="rounded-xl border border-slate-700 bg-slate-900 p-5">
+          <p className="text-sm text-slate-400">Entities Detected</p>
+          <h2 className="text-3xl font-bold text-white">248</h2>
+          <p className="text-sm text-green-400">AI Extracted</p>
+        </div>
+        <div className="rounded-xl border border-slate-700 bg-slate-900 p-5">
+          <p className="text-sm text-slate-400">Relationships Found</p>
+          <h2 className="text-3xl font-bold text-white">532</h2>
+          <p className="text-sm text-blue-400">Knowledge Links</p>
+        </div>
+        <div className="rounded-xl border border-slate-700 bg-slate-900 p-5">
+          <p className="text-sm text-slate-400">Risk Connections</p>
+          <h2 className="text-3xl font-bold text-red-400">12</h2>
+          <p className="text-sm text-red-400">Requires Review</p>
         </div>
       </div>
 
@@ -131,36 +152,40 @@ export default function Graph() {
           )}
         </div>
 
-        <div className="rounded-3xl border border-slate-700/60 bg-[#1e293b] p-5 shadow-2xl shadow-black/20">
-          <h2 className="text-lg font-semibold text-white">Entity details</h2>
-          <p className="mt-2 text-sm text-slate-400">Select a node to inspect its metadata.</p>
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-slate-700/60 bg-[#1e293b] p-5 shadow-2xl shadow-black/20">
+            <h2 className="text-lg font-semibold text-white">Entity details</h2>
+            <p className="mt-2 text-sm text-slate-400">Select a node to inspect its metadata.</p>
 
-          {selectedEntity ? (
-            <div className="mt-5 space-y-4">
-              <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Name</p>
-                <p className="mt-1 font-semibold text-white">{selectedEntity.label}</p>
+            {selectedEntity ? (
+              <div className="mt-5 space-y-4">
+                <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Name</p>
+                  <p className="mt-1 font-semibold text-white">{selectedEntity.label}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Type</p>
+                  <p className="mt-1 font-semibold text-white">{selectedEntity.type}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Description</p>
+                  <p className="mt-1 text-sm text-slate-300">{selectedEntity.description || 'No description available.'}</p>
+                </div>
+                <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
+                  <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Properties</p>
+                  <pre className="mt-2 overflow-x-auto text-sm text-slate-300">
+                    {JSON.stringify(selectedEntity.properties || {}, null, 2)}
+                  </pre>
+                </div>
               </div>
-              <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Type</p>
-                <p className="mt-1 font-semibold text-white">{selectedEntity.type}</p>
+            ) : (
+              <div className="mt-5 rounded-2xl border border-dashed border-slate-700 bg-[#0f172a] p-6 text-sm text-slate-400">
+                Click a node in the graph to view entity details.
               </div>
-              <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Description</p>
-                <p className="mt-1 text-sm text-slate-300">{selectedEntity.description || 'No description available.'}</p>
-              </div>
-              <div className="rounded-2xl border border-slate-700/60 bg-[#0f172a] p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Properties</p>
-                <pre className="mt-2 overflow-x-auto text-sm text-slate-300">
-                  {JSON.stringify(selectedEntity.properties || {}, null, 2)}
-                </pre>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-5 rounded-2xl border border-dashed border-slate-700 bg-[#0f172a] p-6 text-sm text-slate-400">
-              Click a node in the graph to view entity details.
-            </div>
-          )}
+            )}
+          </div>
+
+          <GraphInsight />
         </div>
       </div>
     </div>

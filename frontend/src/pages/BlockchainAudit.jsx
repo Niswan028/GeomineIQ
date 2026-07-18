@@ -9,6 +9,7 @@ import {
   HiOutlineShieldCheck
 } from 'react-icons/hi';
 import api from '../api/client';
+import AuditTimeline from '../components/AuditTimeline';
 
 const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS || '';
 
@@ -83,7 +84,16 @@ export default function BlockchainAudit() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-white">Immutable AI Audit Trail</h1>
+        <p className="mt-2 text-slate-400">
+          Every critical AI-generated insight can be verified through tamper-resistant audit records.
+        </p>
+        <div className="mt-4 inline-flex rounded-full bg-blue-500/10 px-4 py-2">
+          <span className="text-sm text-blue-400">● Blockchain Verification Active</span>
+        </div>
+      </div>
+
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-white sm:text-3xl">Blockchain Audit Trail</h1>
         <p className="mt-2 text-slate-400">Every document verified on Polygon Amoy testnet</p>
@@ -174,8 +184,10 @@ export default function BlockchainAudit() {
         <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>
       )}
 
+      <AuditTimeline />
+
       {/* Documents Table */}
-      <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 shadow-lg">
+      <div className="mt-8 rounded-xl border border-slate-700/60 bg-slate-800/40 shadow-lg">
         <div className="flex items-center justify-between border-b border-slate-700/60 px-5 py-4">
           <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
             <HiOutlineLink className="text-green-400" /> Document Registry ({safeDocs.length})

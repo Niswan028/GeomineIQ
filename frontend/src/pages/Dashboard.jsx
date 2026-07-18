@@ -13,6 +13,9 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid
 } from 'recharts';
 import api from '../api/client';
+import AIInsightCard from '../components/AIInsightCard';
+import RiskPredictionCard from '../components/RiskPredictionCard';
+import PlantIQLanding from '../components/PlantIQLanding';
 
 const STAT_CONFIG = [
   { key: 'totalDocuments',  label: 'Total Documents',        icon: HiOutlineDocumentText,    color: 'text-blue-400',   bg: 'bg-blue-500/10' },
@@ -140,10 +143,18 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-7xl">
+      <PlantIQLanding />
+
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">Welcome to PlantIQ</h1>
-        <p className="mt-2 text-slate-400">Industrial Knowledge Intelligence Platform</p>
+      <div className="mb-8 mt-8">
+        <h1 className="text-3xl font-bold text-white">
+          PlantIQ Intelligence Center
+        </h1>
+
+        <p className="mt-2 text-slate-400">
+          AI-powered industrial intelligence platform
+          for detecting operational risks before failures occur.
+        </p>
       </div>
 
       {error && (
@@ -151,6 +162,16 @@ export default function Dashboard() {
           Failed to load stats: {error}
         </div>
       )}
+
+      <div className="mb-8">
+        <AIInsightCard stats={{
+          totalDocuments: stats?.totalDocuments || 0,
+          totalEntities: stats?.totalEntities || 0,
+          activeAlerts: safeAlerts.length,
+          criticalAlerts: criticalCount
+        }} />
+        <RiskPredictionCard />
+      </div>
 
       {/* Stat Cards */}
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -208,6 +229,25 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           )}
+        </div>
+      </div>
+
+      <div className="mt-8 rounded-2xl border border-slate-700 bg-slate-800/50 p-6">
+        <h2 className="text-xl font-bold text-white">How PlantIQ Works</h2>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-5">
+          {[
+            'Factory Data',
+            'AI Extraction',
+            'Knowledge Graph',
+            'Risk Detection',
+            'Actionable Insights'
+          ].map((item, index) => (
+            <div key={item} className="rounded-xl bg-slate-900 p-4 text-center">
+              <div className="text-green-400 font-bold">0{index + 1}</div>
+              <p className="mt-2 text-sm text-white">{item}</p>
+            </div>
+          ))}
         </div>
       </div>
 

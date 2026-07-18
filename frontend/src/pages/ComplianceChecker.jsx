@@ -7,6 +7,8 @@ import {
   HiOutlineExclamationCircle
 } from 'react-icons/hi';
 import api from '../api/client';
+import ComplianceScore from '../components/ComplianceScore';
+import ComplianceGapCard from '../components/ComplianceGapCard';
 
 const SEVERITY_BADGE = {
   critical: 'bg-red-500/20 text-red-400 border border-red-500/30',
@@ -129,8 +131,32 @@ export default function ComplianceChecker() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-8">
+        <h1 className="text-3xl font-bold text-white">AI Compliance Intelligence</h1>
+        <p className="mt-2 text-slate-400">
+          Automatically identify regulatory gaps and recommend corrective actions.
+        </p>
+      </div>
+
+      <div className="mb-6 rounded-2xl border border-slate-700 bg-slate-900 p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">Document Intelligence</p>
+            <p className="mt-2 text-slate-300">Regulation Mapping → Gap Detection → Corrective Action</p>
+          </div>
+          <div className="rounded-full border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300">
+            AI workflow active
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-8">
         <h1 className="text-2xl font-bold text-white sm:text-3xl">Compliance Checker</h1>
         <p className="mt-2 text-slate-400">Upload a procedure document to check it against regulatory standards.</p>
+      </div>
+
+      <div className="mb-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <ComplianceScore />
+        <ComplianceGapCard />
       </div>
 
       {/* Upload Zone */}

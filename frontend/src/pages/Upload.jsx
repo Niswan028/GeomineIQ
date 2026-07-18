@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsFiletypeDoc, BsFiletypePdf, BsFiletypeXlsx } from 'react-icons/bs';
 import { HiOutlineCloudArrowUp, HiOutlineDocument, HiOutlinePhoto, HiOutlineCheckCircle } from 'react-icons/hi2';
 import api from '../api/client';
+import ProcessingPipeline from "../components/ProcessingPipeline";
 
 const fileTypes = {
   pdf: { label: 'PDF', icon: BsFiletypePdf, accept: '.pdf' },
@@ -231,45 +232,49 @@ export default function Upload() {
         )}
       </div>
 
-      <div className="rounded-3xl border border-slate-700/60 bg-[#1e293b] p-6 shadow-2xl shadow-black/20">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold text-white">Uploaded documents</h2>
-            <p className="mt-1 text-slate-400">Recent uploads are listed below. The table refreshes after every successful upload.</p>
-          </div>
-        </div>
+      <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <ProcessingPipeline activeStep={uploadResult ? 4 : selectedFile ? 1 : 0} />
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full border-collapse text-left text-sm text-slate-300">
-            <thead>
-              <tr className="border-b border-slate-700/60 text-slate-500">
-                <th className="px-4 py-3">Filename</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Upload date</th>
-                <th className="px-4 py-3">Hash</th>
-              </tr>
-            </thead>
-            <tbody>
-              {safeDocuments.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="px-4 py-8 text-center text-slate-500">
-                    No uploaded documents yet.
-                  </td>
+        <div className="rounded-3xl border border-slate-700/60 bg-[#1e293b] p-6 shadow-2xl shadow-black/20">
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold text-white">Uploaded documents</h2>
+              <p className="mt-1 text-slate-400">Recent uploads are listed below. The table refreshes after every successful upload.</p>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="min-w-full border-collapse text-left text-sm text-slate-300">
+              <thead>
+                <tr className="border-b border-slate-700/60 text-slate-500">
+                  <th className="px-4 py-3">Filename</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Upload date</th>
+                  <th className="px-4 py-3">Hash</th>
                 </tr>
-              ) : (
-                safeDocuments.map((doc, index) => (
-                  <tr key={doc._id || `${doc.filename}-${index}`} className="border-b border-slate-700/50">
-                    <td className="px-4 py-4 text-white">{doc.filename || doc.name}</td>
-                    <td className="px-4 py-4 text-slate-300">{doc.type || doc.documentType || 'Unknown'}</td>
-                    <td className="px-4 py-4 text-slate-300">{doc.status || 'Complete'}</td>
-                    <td className="px-4 py-4 text-slate-300">{doc.createdAt ? new Date(doc.createdAt).toLocaleString() : doc.uploadDate ? new Date(doc.uploadDate).toLocaleString() : '-'}</td>
-                    <td className="px-4 py-4 text-slate-300">{doc.hash ? doc.hash.slice(0, 10) : (doc.sha256 ? doc.sha256.slice(0, 10) : '-')}</td>
+              </thead>
+              <tbody>
+                {safeDocuments.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="px-4 py-8 text-center text-slate-500">
+                      No uploaded documents yet.
+                    </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  safeDocuments.map((doc, index) => (
+                    <tr key={doc._id || `${doc.filename}-${index}`} className="border-b border-slate-700/50">
+                      <td className="px-4 py-4 text-white">{doc.filename || doc.name}</td>
+                      <td className="px-4 py-4 text-slate-300">{doc.type || doc.documentType || 'Unknown'}</td>
+                      <td className="px-4 py-4 text-slate-300">{doc.status || 'Complete'}</td>
+                      <td className="px-4 py-4 text-slate-300">{doc.createdAt ? new Date(doc.createdAt).toLocaleString() : doc.uploadDate ? new Date(doc.uploadDate).toLocaleString() : '-'}</td>
+                      <td className="px-4 py-4 text-slate-300">{doc.hash ? doc.hash.slice(0, 10) : (doc.sha256 ? doc.sha256.slice(0, 10) : '-')}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
