@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsFiletypeDoc, BsFiletypePdf, BsFiletypeXlsx } from 'react-icons/bs';
 import { HiOutlineCloudArrowUp, HiOutlineDocument, HiOutlinePhoto, HiOutlineCheckCircle } from 'react-icons/hi2';
 import api from '../api/client';
-import ProcessingPipeline from "../components/ProcessingPipeline";
+import ProcessingPipeline from '../components/ProcessingPipeline';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 
 const fileTypes = {
   pdf: { label: 'PDF', icon: BsFiletypePdf, accept: '.pdf' },
@@ -126,22 +128,17 @@ export default function Upload() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <div className="mb-8 rounded-3xl border border-slate-700/60 bg-[#1e293b] p-6 shadow-2xl shadow-black/20">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-white sm:text-3xl">Upload Document</h1>
-            <p className="mt-2 max-w-2xl text-slate-400">
-              Drag and drop documents or browse to upload plant manuals, inspection reports, and safety records.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleBrowse}
-            className="inline-flex items-center gap-2 rounded-full bg-green-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-green-400"
-          >
-            <HiOutlineCloudArrowUp className="h-5 w-5" /> Browse files
-          </button>
-        </div>
+      <PageHeader
+        label="Document Upload"
+        title="Feed the AI Knowledge Engine"
+        description="Upload operational procedures, inspection records, and manuals to build PlantIQ’s intelligence base."
+        actions={(
+          <Button type="button" variant="secondary" onClick={handleBrowse}>
+            <HiOutlineCloudArrowUp className="h-4 w-4" />
+            <span>Browse files</span>
+          </Button>
+        )}
+      />
 
         <div
           onDrop={handleDrop}
@@ -230,7 +227,6 @@ export default function Upload() {
             </div>
           </div>
         )}
-      </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <ProcessingPipeline activeStep={uploadResult ? 4 : selectedFile ? 1 : 0} />

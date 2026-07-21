@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { HiOutlineMicrophone, HiOutlinePaperAirplane, HiOutlineExclamationTriangle } from 'react-icons/hi2';
+import { HiOutlineMicrophone, HiOutlinePaperAirplane, HiOutlineExclamationTriangle, HiOutlineSparkles } from 'react-icons/hi2';
 import api from '../api/client';
 import SuggestedQuestions from '../components/SuggestedQuestions';
 import AIResponseCard from '../components/AIResponseCard';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 
 const languageOptions = [
   { value: 'en', label: 'English' },
@@ -23,7 +25,7 @@ function TypingDots() {
 export default function Chat() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [selectedLanguage, setSelectedLanguage] = useState('English');
+  const [selectedLanguage, setSelectedLanguage] = useState('en');
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingError, setRecordingError] = useState('');
@@ -87,8 +89,13 @@ export default function Chat() {
         id: Date.now() + 1,
         role: 'assistant',
         content: response.data?.answer || response.data?.message || 'No response received.',
-        sources: response.data?.sources || [],
-        relatedIncidents: response.data?.relatedIncidents || []
+        sources: Array.isArray(response.data?.sources) ? response.data.sources : [],
+        relatedIncidents: Array.isArray(response.data?.relatedIncidents) ? response.data.relatedIncidents : [],
+        confidence: response.data?.confidence || '92%',
+        evidence: response.data?.evidence || 'Maintenance_Report.pdf',
+        recommendedAction: response.data?.recommendedAction || 'Schedule inspection within 48 hours.',
+        graphNodes: response.data?.graphNodes || ['Equipment', 'Documents', 'Historical Incidents', 'Compliance Rules'],
+        dataMode: response.data?.answer ? 'Live API response' : 'Demo values'
       };
 
       setMessages((prev) => [...prev, aiMessage]);
@@ -100,7 +107,12 @@ export default function Chat() {
           role: 'assistant',
           content: 'The assistant could not respond right now. Please try again.',
           sources: [],
-          relatedIncidents: []
+          relatedIncidents: [],
+          confidence: 'Demo',
+          evidence: 'Maintenance_Report.pdf',
+          recommendedAction: 'Verify connectivity and retry.',
+          graphNodes: ['Equipment', 'Documents', 'Historical Incidents', 'Compliance Rules'],
+          dataMode: 'Demo values'
         }
       ]);
     } finally {
@@ -135,24 +147,25 @@ export default function Chat() {
     setInput(question);
   };
 
-  const demoAnswer = `Compressor-02 has elevated failure probability.\n\nDetected reasons:\n• 3 abnormal maintenance records\n• repeated overheating reports\n• delayed inspection schedule\n\nRecommended action:\nPerform preventive inspection within 72 hours.`;
+  const demoAnswer = `Compressor-02 failure was associated with:\n\n• Bearing degradation\n• Delayed maintenance cycle\n• Similar historical failures\n\nEvidence:\nMaintenance Report #245\nInspection Record #88\n\nRecommendation:\nReplace bearing assembly before the next operating cycle.`;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-6xl flex-col rounded-3xl border border-slate-700/60 bg-[#1e293b] shadow-2xl shadow-black/20">
-      <header className="flex items-center justify-between border-b border-slate-700/60 bg-[#0f172a] px-4 py-4 sm:px-6">
+    <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-6xl flex-col rounded-[2rem] border border-slate-800/80 bg-[#0f172a] shadow-[0_28px_100px_rgba(0,0,0,0.35)]">
+      <header className="flex flex-col gap-4 border-b border-slate-800/80 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/15 text-green-400">
-            <span className="text-lg font-semibold">PI</span>
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+            <HiOutlineSparkles className="text-xl" />
           </div>
           <div>
             <h1 className="text-lg font-semibold text-white">PlantIQ Industrial Copilot</h1>
-            <p className="text-sm text-slate-400">Industrial knowledge copilot</p>
+            <p className="text-sm text-slate-400">Industrial AI assistant for equipment, maintenance, and compliance intelligence</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5 text-sm text-green-300">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-green-500" /> Online
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-300">
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
+            Knowledge Engine Connected
           </div>
           <select
             value={selectedLanguage}
@@ -168,14 +181,15 @@ export default function Chat() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto bg-[#111827] px-4 py-4 sm:px-6">
-        <div className="mb-8">
+      <main className="flex-1 overflow-y-auto bg-[#020617] px-4 py-4 sm:px-6">
+        <div className="mb-8 rounded-[1.5rem] border border-slate-800/80 bg-slate-900/60 p-6">
           <h1 className="text-3xl font-bold text-white">PlantIQ Industrial Copilot</h1>
-          <p className="mt-2 text-slate-400">
-            Ask questions about factory operations, equipment risks, compliance issues, and maintenance intelligence.
+          <p className="mt-2 max-w-2xl text-slate-400">
+            Ask questions about factory operations, equipment risks, maintenance history, and compliance intelligence.
           </p>
-          <div className="mt-4 inline-flex rounded-full bg-green-500/10 px-4 py-2">
-            <span className="text-sm text-green-400">● AI Knowledge Engine Connected</span>
+          <div className="mt-4 inline-flex rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300">
+            <span className="mr-2 h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
+            Knowledge Engine Connected
           </div>
         </div>
 
@@ -183,19 +197,19 @@ export default function Chat() {
           <>
             <SuggestedQuestions onSelect={handleSuggestedSelect} />
             <div className="mx-auto flex max-w-2xl flex-col items-center justify-center text-center">
-              <div className="rounded-3xl border border-slate-700/60 bg-slate-900/70 px-6 py-8">
-                <p className="text-lg font-semibold text-white">Welcome to PlantIQ</p>
+              <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 px-6 py-8 shadow-[0_15px_70px_rgba(0,0,0,0.25)]">
+                <p className="text-lg font-semibold text-white">Industrial copilot ready</p>
                 <p className="mt-2 text-sm text-slate-400">{welcomeMessage}</p>
               </div>
             </div>
-            <div className="mx-auto mt-6 max-w-3xl rounded-2xl border border-slate-700 bg-slate-900/70 p-5">
+            <div className="mx-auto mt-6 max-w-3xl rounded-[1.4rem] border border-slate-800 bg-slate-900/70 p-5">
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Demo Flow</p>
-              <div className="mt-4 rounded-xl bg-slate-800 p-4">
+              <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
                 <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Judge asks</p>
-                <p className="mt-2 text-white">Why is Compressor-02 risky?</p>
+                <p className="mt-2 text-white">Why did Compressor-02 fail?</p>
               </div>
-              <div className="mt-3 rounded-xl border border-green-500/30 bg-green-500/10 p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-green-400">AI responds</p>
+              <div className="mt-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
+                <p className="text-xs uppercase tracking-[0.24em] text-emerald-400">AI responds</p>
                 <p className="mt-2 whitespace-pre-wrap text-sm text-slate-200">{demoAnswer}</p>
               </div>
             </div>
@@ -246,7 +260,20 @@ export default function Chat() {
 
           {safeMessages.length > 0 && !isLoading && (
             <div className="mt-2">
-              <AIResponseCard answer={safeMessages[safeMessages.length - 1].role === 'assistant' ? safeMessages[safeMessages.length - 1].content : demoAnswer} />
+              {(() => {
+                const latestAssistant = [...safeMessages].reverse().find((message) => message.role === 'assistant');
+                return latestAssistant ? (
+                  <AIResponseCard
+                    answer={latestAssistant.content || demoAnswer}
+                    sources={latestAssistant.sources || []}
+                    confidence={latestAssistant.confidence}
+                    evidence={latestAssistant.evidence}
+                    recommendedAction={latestAssistant.recommendedAction}
+                    graphNodes={latestAssistant.graphNodes || ['Equipment', 'Documents', 'Historical Incidents', 'Compliance Rules']}
+                    dataMode={latestAssistant.dataMode || 'Demo values'}
+                  />
+                ) : null;
+              })()}
             </div>
           )}
 

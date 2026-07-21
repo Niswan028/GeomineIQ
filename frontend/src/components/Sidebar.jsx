@@ -9,14 +9,20 @@ import {
   HiOutlineClipboardCheck,
   HiOutlineExclamation,
   HiOutlineLink,
-  HiOutlineX
+  HiOutlineX,
+  HiOutlineChartBar,
+  HiOutlineCamera,
+  HiOutlineMap
 } from 'react-icons/hi';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: HiOutlineViewGrid, end: true },
   { to: '/upload', label: 'Upload', icon: HiOutlineUpload },
-  { to: '/chat', label: 'Chat', icon: HiOutlineChatAlt2 },
+  { to: '/chat', label: 'Industrial Copilot', icon: HiOutlineChatAlt2 },
   { to: '/graph', label: 'Knowledge Graph', icon: HiOutlineShare },
+  { to: '/metrics', label: 'AI Metrics', icon: HiOutlineChartBar },
+  { to: '/vision', label: 'Vision Intelligence', icon: HiOutlineCamera },
+  { to: '/plant-twin', label: 'Digital Plant Twin', icon: HiOutlineMap },
   { to: '/equipment', label: 'Equipment Profile', icon: HiOutlineCog },
   { to: '/compliance', label: 'Compliance Checker', icon: HiOutlineClipboardCheck },
   { to: '/incidents', label: 'Incident Intelligence', icon: HiOutlineExclamation },

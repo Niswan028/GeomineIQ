@@ -10,6 +10,7 @@ import {
   HiOutlineShieldCheck,
   HiOutlineSparkles
 } from 'react-icons/hi2';
+import AIAgentArchitecture from './AIAgentArchitecture';
 
 const problemCards = [
   {
@@ -215,6 +216,8 @@ export default function PlantIQLanding() {
           </div>
         </div>
       </section>
+
+      <AIAgentArchitecture />
 
       <section className="mx-auto max-w-7xl px-2 py-6 sm:px-6 lg:px-8">
         <div className="rounded-[2rem] border border-slate-800/80 bg-slate-900/70 p-6 sm:p-8 lg:p-10">

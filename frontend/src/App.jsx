@@ -9,6 +9,9 @@ import EquipmentProfile from './pages/EquipmentProfile';
 import ComplianceChecker from './pages/ComplianceChecker';
 import IncidentIntelligence from './pages/IncidentIntelligence';
 import BlockchainAudit from './pages/BlockchainAudit';
+import AIMetrics from './pages/AIMetrics';
+import IndustrialVision from './pages/IndustrialVision';
+import PlantTwin from './pages/PlantTwin';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -76,6 +79,9 @@ function App() {
               <Route path="/compliance" element={<ComplianceChecker />} />
               <Route path="/incidents" element={<IncidentIntelligence />} />
               <Route path="/blockchain" element={<BlockchainAudit />} />
+              <Route path="/metrics" element={<AIMetrics />} />
+              <Route path="/vision" element={<IndustrialVision />} />
+              <Route path="/plant-twin" element={<PlantTwin />} />
             </Route>
           </Routes>
 

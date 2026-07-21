@@ -9,6 +9,7 @@ import {
   HiOutlineBell
 } from 'react-icons/hi';
 import api from '../api/client';
+import AIReasoningPanel from '../components/AIReasoningPanel';
 
 const SEVERITY_BADGE = {
   critical: 'bg-red-500/20 text-red-400 border border-red-500/30',
@@ -133,6 +134,20 @@ export default function EquipmentProfile() {
               </div>
             </div>
           </div>
+
+          <AIReasoningPanel
+            prediction={{ equipment: overview.name || 'Equipment', risk: overview.riskLevel || 'HIGH', confidence: '91%' }}
+            reasons={[
+              { type: 'check', title: 'Failure history detected', explanation: 'Historical records indicate repeated disturbances around the same operating window.' },
+              { type: 'alert', title: 'Maintenance interval exceeded', explanation: 'The maintenance window is now outside the recommended service cadence.' },
+              { type: 'shield', title: 'Pattern similarity identified', explanation: 'The current profile maps to prior incidents with similar failure signatures.' },
+              { type: 'document', title: 'Inspection remarks show deviation', explanation: 'Recent inspection notes referenced abnormal operating conditions and risk warnings.' }
+            ]}
+            evidenceSources={documents.length > 0 ? documents.map((doc) => doc.originalName || doc.name || doc.filename).slice(0, 3) : ['Maintenance_Report.pdf', 'Inspection_Record.pdf', 'Incident_History.pdf']}
+            recommendation={{ action: 'Schedule preventive inspection.', priority: 'HIGH', expectedOutcome: 'Reduce probability of unexpected failure.' }}
+            graphNodes={['Equipment', 'Maintenance History', 'Incident Records', 'Compliance Rules']}
+            dataMode={data?.found ? 'Live API data' : 'Demo data'}
+          />
 
           {/* Related Documents */}
           <Section icon={HiOutlineDocumentText} title="Related Documents">

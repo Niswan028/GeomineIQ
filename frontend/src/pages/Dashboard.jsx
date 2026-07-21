@@ -16,6 +16,11 @@ import api from '../api/client';
 import AIInsightCard from '../components/AIInsightCard';
 import RiskPredictionCard from '../components/RiskPredictionCard';
 import PlantIQLanding from '../components/PlantIQLanding';
+import AIInvestigationPanel from '../components/AIInvestigationPanel';
+import AIReasoningPanel from '../components/AIReasoningPanel';
+import AIAgentArchitecture from '../components/AIAgentArchitecture';
+import PageHeader from '../components/ui/PageHeader';
+import Button from '../components/ui/Button';
 
 const STAT_CONFIG = [
   { key: 'totalDocuments',  label: 'Total Documents',        icon: HiOutlineDocumentText,    color: 'text-blue-400',   bg: 'bg-blue-500/10' },
@@ -102,6 +107,7 @@ export default function Dashboard() {
   const [error, setError] = useState(null);
   const [alerts, setAlerts] = useState([]);
   const [resolvingId, setResolvingId] = useState(null);
+  const [showInvestigation, setShowInvestigation] = useState(false);
 
   const fetchStats = useCallback(() => {
     api.get('/dashboard/stats')
@@ -135,6 +141,8 @@ export default function Dashboard() {
 
   const safeAlerts = Array.isArray(alerts) ? alerts : [];
   const criticalCount = safeAlerts.filter(a => a.severity === 'critical').length;
+  const safeRecentDocuments = Array.isArray(stats?.recentDocuments) ? stats.recentDocuments : [];
+  const safeRecentQueries = Array.isArray(stats?.recentQueries) ? stats.recentQueries : [];
 
   const pieData = (stats?.documentsByType ?? []).map(d => ({
     name: d.type,
@@ -145,17 +153,16 @@ export default function Dashboard() {
     <div className="mx-auto max-w-7xl">
       <PlantIQLanding />
 
-      {/* Header */}
-      <div className="mb-8 mt-8">
-        <h1 className="text-3xl font-bold text-white">
-          PlantIQ Intelligence Center
-        </h1>
-
-        <p className="mt-2 text-slate-400">
-          AI-powered industrial intelligence platform
-          for detecting operational risks before failures occur.
-        </p>
-      </div>
+      <PageHeader
+        label="PlantIQ Intelligence Center"
+        title="Industrial AI Command Center"
+        description="AI-powered operational risk detection, knowledge graph intelligence and real-time industrial insights in one unified command surface."
+        actions={(
+          <Button type="button" onClick={() => setShowInvestigation(true)}>
+            Start AI Investigation
+          </Button>
+        )}
+      />
 
       {error && (
         <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -172,6 +179,24 @@ export default function Dashboard() {
         }} />
         <RiskPredictionCard />
       </div>
+
+      <AIReasoningPanel
+        prediction={{ equipment: 'Pump-04', risk: 'HIGH', confidence: '92%' }}
+        reasons={[
+          { type: 'check', title: 'Failure history detected', explanation: 'Three previous failure records were found in the same operating window.' },
+          { type: 'alert', title: 'Maintenance interval exceeded', explanation: 'The asset has exceeded the recommended maintenance interval.' },
+          { type: 'shield', title: 'Pattern similarity identified', explanation: 'The current incident profile mirrors an earlier event linked to the same equipment family.' },
+          { type: 'document', title: 'Inspection remarks show deviation', explanation: 'Recent inspection notes documented abnormal vibration and temperature readings.' }
+        ]}
+        evidenceSources={['Maintenance_Report.pdf', 'Inspection_Record.pdf', 'Incident_History.pdf']}
+        recommendation={{ action: 'Schedule preventive inspection.', priority: 'HIGH', expectedOutcome: 'Reduce probability of unexpected failure.' }}
+        graphNodes={['Equipment', 'Maintenance History', 'Incident Records', 'Compliance Rules']}
+        dataMode={stats ? 'Live API data' : 'Demo data'}
+      />
+
+      <AIAgentArchitecture />
+
+      <AIInvestigationPanel isOpen={showInvestigation} onClose={() => setShowInvestigation(false)} />
 
       {/* Stat Cards */}
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -302,7 +327,7 @@ export default function Dashboard() {
             <div className="flex flex-col gap-3 p-5">
               {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
             </div>
-          ) : !stats?.recentDocuments?.length ? (
+          ) : !safeRecentDocuments.length ? (
             <p className="px-5 py-8 text-center text-sm text-slate-500">No documents uploaded yet</p>
           ) : (
             <table className="w-full text-sm">
@@ -315,7 +340,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {stats.recentDocuments.map(doc => (
+                {safeRecentDocuments.map(doc => (
                   <tr key={doc._id} className="border-b border-slate-700/40 hover:bg-slate-700/20">
                     <td className="px-5 py-3 text-slate-200">
                       {doc.originalName?.length > 22 ? doc.originalName.substring(0, 22) + '…' : doc.originalName}
@@ -345,11 +370,11 @@ export default function Dashboard() {
             <div className="flex flex-col gap-3 p-5">
               {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
             </div>
-          ) : !stats?.recentQueries?.length ? (
+          ) : !safeRecentQueries.length ? (
             <p className="px-5 py-8 text-center text-sm text-slate-500">No queries yet</p>
           ) : (
             <ul className="divide-y divide-slate-700/40">
-              {stats.recentQueries.map(q => (
+              {safeRecentQueries.map(q => (
                 <li key={q._id} className="flex items-start justify-between gap-4 px-5 py-3 hover:bg-slate-700/20">
                   <p className="text-sm text-slate-300">
                     {q.question?.length > 50 ? q.question.substring(0, 50) + '…' : q.question}
