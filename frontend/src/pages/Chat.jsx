@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HiOutlineMicrophone, HiOutlinePaperAirplane, HiOutlineExclamationTriangle, HiOutlineSparkles } from 'react-icons/hi2';
 import api from '../api/client';
-import SuggestedQuestions from '../components/SuggestedQuestions';
 import AIResponseCard from '../components/AIResponseCard';
+import SuggestedQuestions from '../components/SuggestedQuestions';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 
@@ -15,9 +15,9 @@ const languageOptions = [
 function TypingDots() {
   return (
     <div className="flex items-center gap-1">
-      <span className="h-2 w-2 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.3s]" />
-      <span className="h-2 w-2 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.15s]" />
-      <span className="h-2 w-2 animate-bounce rounded-full bg-slate-500" />
+      <span className="h-2 w-2 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.3s]" />
+      <span className="h-2 w-2 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.15s]" />
+      <span className="h-2 w-2 animate-bounce rounded-full bg-zinc-400" />
     </div>
   );
 }
@@ -150,27 +150,27 @@ export default function Chat() {
   const demoAnswer = `Compressor-02 failure was associated with:\n\n• Bearing degradation\n• Delayed maintenance cycle\n• Similar historical failures\n\nEvidence:\nMaintenance Report #245\nInspection Record #88\n\nRecommendation:\nReplace bearing assembly before the next operating cycle.`;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-6xl flex-col rounded-[2rem] border border-slate-800/80 bg-[#0f172a] shadow-[0_28px_100px_rgba(0,0,0,0.35)]">
-      <header className="flex flex-col gap-4 border-b border-slate-800/80 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-6xl flex-col rounded-[2rem] border border-zinc-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.06)]">
+      <header className="flex flex-col gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600">
             <HiOutlineSparkles className="text-xl" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-white">PlantIQ Industrial Copilot</h1>
-            <p className="text-sm text-slate-400">Industrial AI assistant for equipment, maintenance, and compliance intelligence</p>
+            <h1 className="text-lg font-semibold text-zinc-900">PlantIQ Copilot</h1>
+            <p className="text-sm text-zinc-600">A focused AI assistant for equipment, maintenance and compliance questions.</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-300">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
-            Knowledge Engine Connected
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700">
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" />
+            Knowledge engine connected
           </div>
           <select
             value={selectedLanguage}
             onChange={(event) => setSelectedLanguage(event.target.value)}
-            className="rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 outline-none"
+            className="rounded-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-200"
           >
             {languageOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -181,15 +181,15 @@ export default function Chat() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto bg-[#020617] px-4 py-4 sm:px-6">
-        <div className="mb-8 rounded-[1.5rem] border border-slate-800/80 bg-slate-900/60 p-6">
-          <h1 className="text-3xl font-bold text-white">PlantIQ Industrial Copilot</h1>
-          <p className="mt-2 max-w-2xl text-slate-400">
-            Ask questions about factory operations, equipment risks, maintenance history, and compliance intelligence.
+      <main className="flex-1 overflow-y-auto bg-[#fafafa] px-4 py-4 sm:px-6">
+        <div className="mb-8 rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+          <h1 className="text-3xl font-semibold tracking-tight text-zinc-950">Industrial Copilot</h1>
+          <p className="mt-2 max-w-2xl text-zinc-600">
+            Ask questions about factory operations, equipment risks, maintenance history and compliance intelligence.
           </p>
-          <div className="mt-4 inline-flex rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300">
-            <span className="mr-2 h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
-            Knowledge Engine Connected
+          <div className="mt-4 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
+            <span className="mr-2 h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" />
+            Knowledge engine connected
           </div>
         </div>
 
@@ -197,20 +197,20 @@ export default function Chat() {
           <>
             <SuggestedQuestions onSelect={handleSuggestedSelect} />
             <div className="mx-auto flex max-w-2xl flex-col items-center justify-center text-center">
-              <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 px-6 py-8 shadow-[0_15px_70px_rgba(0,0,0,0.25)]">
-                <p className="text-lg font-semibold text-white">Industrial copilot ready</p>
-                <p className="mt-2 text-sm text-slate-400">{welcomeMessage}</p>
+              <div className="rounded-[1.5rem] border border-emerald-200 bg-emerald-50 px-6 py-8 shadow-sm">
+                <p className="text-lg font-semibold text-emerald-900">Industrial Copilot Ready</p>
+                <p className="mt-2 text-sm text-emerald-700">{welcomeMessage}</p>
               </div>
             </div>
-            <div className="mx-auto mt-6 max-w-3xl rounded-[1.4rem] border border-slate-800 bg-slate-900/70 p-5">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Demo Flow</p>
-              <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-slate-500">Judge asks</p>
-                <p className="mt-2 text-white">Why did Compressor-02 fail?</p>
+            <div className="mx-auto mt-6 max-w-3xl rounded-[1.4rem] border border-zinc-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-zinc-700">Demo Flow</p>
+              <div className="mt-4 rounded-2xl border border-zinc-300 bg-zinc-50 p-4">
+                <p className="text-xs uppercase tracking-[0.24em] text-zinc-600">User asks</p>
+                <p className="mt-2 text-zinc-900 font-medium">Why did Compressor-02 fail?</p>
               </div>
-              <div className="mt-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-emerald-400">AI responds</p>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-200">{demoAnswer}</p>
+              <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <p className="text-xs uppercase tracking-[0.24em] text-emerald-700">AI responds</p>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-emerald-800">{demoAnswer}</p>
               </div>
             </div>
           </>
@@ -223,10 +223,10 @@ export default function Chat() {
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-lg ${
+                className={`max-w-[85%] rounded-[1.35rem] px-4 py-3 shadow-sm ${
                   message.role === 'user'
-                    ? 'bg-green-500 text-slate-950'
-                    : 'bg-slate-800 text-slate-100'
+                    ? 'bg-emerald-600 text-white'
+                    : 'border border-zinc-200 bg-white text-zinc-800'
                 }`}
               >
                 <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>
@@ -234,7 +234,7 @@ export default function Chat() {
                 {message.role === 'assistant' && message.sources?.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {message.sources.map((source, index) => (
-                      <span key={`${source}-${index}`} className="rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-300">
+                      <span key={`${source}-${index}`} className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                         {source.documentName || source.name || source}
                       </span>
                     ))}
@@ -244,7 +244,7 @@ export default function Chat() {
                 {message.role === 'assistant' && message.relatedIncidents?.length > 0 && (
                   <div className="mt-3 space-y-2">
                     {message.relatedIncidents.map((incident, index) => (
-                      <div key={`${incident.title}-${index}`} className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-200">
+                      <div key={`${incident.title}-${index}`} className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-amber-700">
                         <div className="flex items-center gap-2">
                           <HiOutlineExclamationTriangle className="h-4 w-4" />
                           <span className="text-sm font-semibold">{incident.title || 'Related incident'}</span>
@@ -279,7 +279,7 @@ export default function Chat() {
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="rounded-2xl bg-slate-800 px-4 py-3 text-slate-200">
+              <div className="rounded-2xl bg-zinc-100 px-4 py-3 text-zinc-800">
                 <TypingDots />
               </div>
             </div>
@@ -288,16 +288,16 @@ export default function Chat() {
         <div ref={messagesEndRef} />
       </main>
 
-      <footer className="border-t border-slate-700/60 bg-[#0f172a] px-4 py-4 sm:px-6">
+      <footer className="border-t border-zinc-200 bg-white px-4 py-4 sm:px-6">
         {recordingError && (
-          <p className="mb-2 text-sm text-red-300">{recordingError}</p>
+          <p className="mb-2 text-sm text-rose-600">{recordingError}</p>
         )}
 
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 p-2">
+        <div className="flex items-center gap-2 rounded-2xl border border-zinc-300 bg-zinc-50 p-2">
           <button
             type="button"
             onClick={toggleRecording}
-            className={`rounded-full p-3 transition ${isRecording ? 'bg-red-500 text-white animate-pulse' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            className={`rounded-full p-3 transition ${isRecording ? 'bg-rose-500 text-white animate-pulse' : 'bg-zinc-200 text-zinc-700 hover:bg-zinc-300'}`}
             aria-label="Toggle voice input"
           >
             <HiOutlineMicrophone className="h-5 w-5" />
@@ -308,14 +308,14 @@ export default function Chat() {
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => event.key === 'Enter' && handleSend()}
             placeholder="Type your question..."
-            className="flex-1 bg-transparent px-3 py-2 text-sm text-white outline-none"
+            className="flex-1 bg-transparent px-3 py-2 text-sm text-zinc-900 outline-none placeholder-zinc-500"
           />
 
           <button
             type="button"
             onClick={handleSend}
             disabled={isLoading || !input.trim()}
-            className="rounded-full bg-green-500 p-3 text-slate-950 transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full bg-emerald-600 p-3 text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
             aria-label="Send message"
           >
             <HiOutlinePaperAirplane className="h-5 w-5" />
@@ -323,8 +323,8 @@ export default function Chat() {
         </div>
       </footer>
 
-      <div className="mt-6 rounded-2xl border border-slate-700 bg-slate-900 p-6">
-        <h2 className="text-xl font-bold text-white">What PlantIQ Understands</h2>
+      <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-6">
+        <h2 className="text-xl font-bold text-zinc-900">What PlantIQ Understands</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-4">
           {[
             'Maintenance Records',
@@ -332,7 +332,7 @@ export default function Chat() {
             'Safety Reports',
             'Compliance Documents'
           ].map((item) => (
-            <div key={item} className="rounded-xl bg-slate-800 p-4 text-center text-white">
+            <div key={item} className="rounded-xl bg-zinc-100 p-4 text-center text-zinc-900 font-medium">
               {item}
             </div>
           ))}

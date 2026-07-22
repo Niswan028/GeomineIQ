@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom';
 import { FaBrain, FaHelmetSafety } from 'react-icons/fa6';
 import {
   HiOutlineViewGrid,
-  HiOutlineUpload,
   HiOutlineChatAlt2,
   HiOutlineShare,
   HiOutlineCog,
@@ -12,75 +11,72 @@ import {
   HiOutlineX,
   HiOutlineChartBar,
   HiOutlineCamera,
-  HiOutlineMap
+  HiOutlineMap,
+  HiOutlineDocumentText
 } from 'react-icons/hi';
 
-const navItems = [
-  { to: '/', label: 'Dashboard', icon: HiOutlineViewGrid, end: true },
-  { to: '/upload', label: 'Upload', icon: HiOutlineUpload },
-  { to: '/chat', label: 'Industrial Copilot', icon: HiOutlineChatAlt2 },
-  { to: '/graph', label: 'Knowledge Graph', icon: HiOutlineShare },
-  { to: '/metrics', label: 'AI Metrics', icon: HiOutlineChartBar },
-  { to: '/vision', label: 'Vision Intelligence', icon: HiOutlineCamera },
-  { to: '/plant-twin', label: 'Digital Plant Twin', icon: HiOutlineMap },
-  { to: '/equipment', label: 'Equipment Profile', icon: HiOutlineCog },
-  { to: '/compliance', label: 'Compliance Checker', icon: HiOutlineClipboardCheck },
-  { to: '/incidents', label: 'Incident Intelligence', icon: HiOutlineExclamation },
-  { to: '/blockchain', label: 'Blockchain Audit', icon: HiOutlineLink }
+const groups = [
+  {
+    title: 'INTELLIGENCE',
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: HiOutlineViewGrid, end: true },
+      { to: '/chat', label: 'Copilot', icon: HiOutlineChatAlt2 },
+      { to: '/graph', label: 'Knowledge Graph', icon: HiOutlineShare }
+    ]
+  },
+  {
+    title: 'ASSETS',
+    items: [
+      { to: '/equipment', label: 'Equipment Intelligence', icon: HiOutlineCog },
+      { to: '/plant-twin', label: 'Plant Intelligence', icon: HiOutlineMap }
+    ]
+  },
+  {
+    title: 'OPERATIONS',
+    items: [
+      { to: '/incidents', label: 'Investigation', icon: HiOutlineExclamation },
+      { to: '/compliance', label: 'Compliance', icon: HiOutlineClipboardCheck },
+      { to: '/blockchain', label: 'Audit', icon: HiOutlineLink },
+      { to: '/metrics', label: 'Metrics', icon: HiOutlineChartBar },
+      { to: '/vision', label: 'Vision', icon: HiOutlineCamera },
+      { to: '/upload', label: 'Documents', icon: HiOutlineDocumentText }
+    ]
+  }
 ];
 
 export default function Sidebar({ mobileOpen, onClose }) {
   const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-      isActive
-        ? 'bg-green-500/15 text-green-400'
-        : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+    `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all ${isActive
+      ? 'bg-emerald-500/10 text-emerald-700 shadow-sm'
+      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
     }`;
 
   return (
     <>
-      {mobileOpen && (
-        <button
-          type="button"
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
-          onClick={onClose}
-          aria-label="Close sidebar"
-        />
-      )}
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-700/60 bg-[#0f172a] p-5 transition-transform duration-200 lg:translate-x-0 ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <button
-          type="button"
-          className="absolute right-3 top-3 rounded-lg p-1 text-slate-400 hover:bg-slate-800 lg:hidden"
-          onClick={onClose}
-          aria-label="Close menu"
-        >
+      <aside className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 flex-col overflow-y-auto border-r border-zinc-200 bg-white p-4 transition-transform duration-200 lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <button type="button" className="absolute right-3 top-3 rounded-xl p-1.5 text-zinc-500 hover:bg-zinc-100 lg:hidden" onClick={onClose} aria-label="Close menu">
           <HiOutlineX className="text-xl" />
         </button>
 
-        <div className="mb-8 flex items-center gap-3 border-b border-slate-700/60 pb-6">
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-green-500/15">
-            <FaBrain className="text-xl text-green-400" />
-            <FaHelmetSafety className="absolute -bottom-1 -right-1 text-sm text-green-300" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-white">PlantIQ</h1>
-            <p className="text-xs text-slate-500">Industrial Intelligence</p>
-          </div>
+        <div className="mb-4 flex h-[40px] items-center rounded-xl px-1 py-2">
+          <h1 className="text-[13px] font-semibold tracking-tight text-zinc-900">PlantIQ</h1>
         </div>
 
-        <nav className="flex flex-col gap-1">
-          {navItems.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={linkClass} onClick={onClose}>
-              <Icon className="shrink-0 text-lg" />
-              <span>{label}</span>
-            </NavLink>
+        <div className="space-y-5">
+          {groups.map((group) => (
+            <div key={group.title}>
+              <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.3em] text-zinc-400">{group.title}</p>
+              <nav className="flex flex-col gap-1">
+                {group.items.map(({ to, label, icon: Icon, end }) => (
+                  <NavLink key={to} to={to} end={end} className={linkClass} onClick={onClose}>
+                    <Icon className="shrink-0 text-lg" />
+                    <span>{label}</span>
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
           ))}
-        </nav>
+        </div>
       </aside>
     </>
   );

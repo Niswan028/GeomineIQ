@@ -1,11 +1,13 @@
 import { Component, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
+import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import Upload from './pages/Upload';
 import Chat from './pages/Chat';
 import Graph from './pages/Graph';
 import EquipmentProfile from './pages/EquipmentProfile';
+import EquipmentIntelligencePage from './pages/EquipmentIntelligence';
 import ComplianceChecker from './pages/ComplianceChecker';
 import IncidentIntelligence from './pages/IncidentIntelligence';
 import BlockchainAudit from './pages/BlockchainAudit';
@@ -26,10 +28,10 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ background: '#020817', color: 'white', padding: '2rem', minHeight: '100vh' }}>
-          <h1 style={{ color: '#00ff88' }}>PlantIQ</h1>
+        <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #f7f7f7 100%)', color: '#111827', padding: '2rem', minHeight: '100vh' }}>
+          <h1 style={{ color: '#10b981' }}>PlantIQ</h1>
           <p>Something went wrong. Please refresh the page.</p>
-          <pre style={{ color: '#ff4444', fontSize: '12px', marginTop: '1rem' }}>
+          <pre style={{ color: '#ef4444', fontSize: '12px', marginTop: '1rem' }}>
             {this.state.error?.message}
           </pre>
         </div>
@@ -70,12 +72,14 @@ function App() {
       <BrowserRouter>
         <>
           <Routes>
+            <Route path="/" element={<Landing />} />
             <Route element={<Layout />}>
-              <Route path="/" element={<Dashboard />} />
+              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/upload" element={<Upload />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="/graph" element={<Graph />} />
               <Route path="/equipment" element={<EquipmentProfile />} />
+              <Route path="/equipment/:id" element={<EquipmentIntelligencePage />} />
               <Route path="/compliance" element={<ComplianceChecker />} />
               <Route path="/incidents" element={<IncidentIntelligence />} />
               <Route path="/blockchain" element={<BlockchainAudit />} />

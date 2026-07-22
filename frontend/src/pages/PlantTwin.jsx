@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { HiOutlineSearch, HiOutlineAdjustments, HiOutlineExclamationCircle, HiOutlineMap, HiOutlineSparkles } from 'react-icons/hi';
 import api from '../api/client';
 import PlantMap from '../components/PlantMap';
@@ -101,6 +102,7 @@ export default function PlantTwin() {
   const [filter, setFilter] = useState('All Equipment');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchEquipment = async () => {
@@ -143,6 +145,11 @@ export default function PlantTwin() {
     fetchEquipment();
   }, []);
 
+  const handleSelectEquipment = (item) => {
+    setSelectedEquipment(item);
+    navigate(`/equipment/${encodeURIComponent(item.name || item.id || 'Pump-04')}`);
+  };
+
   const filteredEquipment = useMemo(() => {
     const term = searchTerm.toLowerCase();
     return equipment.filter((item) => {
@@ -162,19 +169,19 @@ export default function PlantTwin() {
       />
 
       {error && (
-        <div className="rounded-[1rem] border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+        <div className="rounded-[1rem] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
           {error}
         </div>
       )}
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-4">
+        <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-4 shadow-sm">
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-300">
-              <HiOutlineSearch className="text-slate-400" />
+            <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700">
+              <HiOutlineSearch className="text-zinc-500" />
               <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search equipment, asset ID, risk" className="bg-transparent outline-none" />
             </div>
-            <select value={filter} onChange={(event) => setFilter(event.target.value)} className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-200 outline-none">
+            <select value={filter} onChange={(event) => setFilter(event.target.value)} className="rounded-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none">
               <option>All Equipment</option>
               <option>High Risk</option>
               <option>Maintenance Due</option>
@@ -182,38 +189,38 @@ export default function PlantTwin() {
             </select>
           </div>
 
-          <PlantMap equipment={filteredEquipment} selectedEquipment={selectedEquipment} onSelect={setSelectedEquipment} heatmap={demoHeatmap} />
+          <PlantMap equipment={filteredEquipment} selectedEquipment={selectedEquipment} onSelect={handleSelectEquipment} heatmap={demoHeatmap} />
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-            <div className="flex items-center gap-2 text-slate-400">
-              <HiOutlineExclamationCircle className="text-lg text-red-400" />
-              <h2 className="text-lg font-semibold text-white">AI Risk Heatmap</h2>
+          <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+            <div className="flex items-center gap-2 text-zinc-600">
+              <HiOutlineExclamationCircle className="text-lg text-red-600" />
+              <h2 className="text-lg font-semibold text-zinc-900">AI Risk Heatmap</h2>
             </div>
             <div className="mt-5 space-y-3">
               {Object.entries(demoHeatmap).map(([zone, risk]) => (
-                <div key={zone} className="flex items-center justify-between rounded-[1rem] border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm text-slate-300">
+                <div key={zone} className="flex items-center justify-between rounded-[1rem] border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
                   <span>{zone}</span>
-                  <span className={`font-semibold ${risk === 'Critical Risk' ? 'text-red-400' : risk === 'Medium Risk' ? 'text-amber-400' : 'text-emerald-400'}`}>{risk}</span>
+                  <span className={`font-semibold ${risk === 'Critical Risk' ? 'text-red-600' : risk === 'Medium Risk' ? 'text-amber-700' : 'text-emerald-700'}`}>{risk}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-            <div className="flex items-center gap-2 text-slate-400">
-              <HiOutlineSparkles className="text-lg text-purple-400" />
-              <h2 className="text-lg font-semibold text-white">Intelligence Connection</h2>
+          <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+            <div className="flex items-center gap-2 text-zinc-600">
+              <HiOutlineSparkles className="text-lg text-violet-600" />
+              <h2 className="text-lg font-semibold text-zinc-900">Intelligence Connection</h2>
             </div>
-            <div className="mt-5 space-y-3 text-sm text-slate-400">
-              <div className="rounded-[1rem] border border-slate-800 bg-slate-950/60 p-4">Maintenance Records</div>
-              <div className="text-center text-slate-500">↓</div>
-              <div className="rounded-[1rem] border border-slate-800 bg-slate-950/60 p-4">Incident History</div>
-              <div className="text-center text-slate-500">↓</div>
-              <div className="rounded-[1rem] border border-slate-800 bg-slate-950/60 p-4">Compliance Rules</div>
-              <div className="text-center text-slate-500">↓</div>
-              <div className="rounded-[1rem] border border-slate-800 bg-slate-950/60 p-4">AI Recommendation</div>
+            <div className="mt-5 space-y-3 text-sm text-zinc-700">
+              <div className="rounded-[1rem] border border-zinc-200 bg-zinc-50 p-4">Maintenance Records</div>
+              <div className="text-center text-zinc-400">↓</div>
+              <div className="rounded-[1rem] border border-zinc-200 bg-zinc-50 p-4">Incident History</div>
+              <div className="text-center text-zinc-400">↓</div>
+              <div className="rounded-[1rem] border border-zinc-200 bg-zinc-50 p-4">Compliance Rules</div>
+              <div className="text-center text-zinc-400">↓</div>
+              <div className="rounded-[1rem] border border-zinc-200 bg-zinc-50 p-4">AI Recommendation</div>
             </div>
           </div>
 

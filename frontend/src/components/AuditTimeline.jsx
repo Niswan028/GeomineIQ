@@ -1,8 +1,8 @@
 export default function AuditTimeline() {
   const events = [
     {
-      title: 'AI Risk Detected',
-      desc: 'Pump-04 failure risk identified'
+      title: 'Risk Identified',
+      desc: 'Pump-04 abnormal pressure detected'
     },
     {
       title: 'Recommendation Generated',
@@ -10,28 +10,40 @@ export default function AuditTimeline() {
     },
     {
       title: 'Audit Record Created',
-      desc: 'Decision hash stored'
+      desc: 'Decision fingerprint stored securely'
     }
   ];
 
   return (
-    <div className="mt-8 rounded-2xl border border-slate-700 bg-slate-900 p-6">
-      <h2 className="text-xl font-bold text-white">AI Decision History</h2>
-
-      <div className="mt-6 space-y-5">
-        {events.map((e, index) => (
-          <div key={e.title} className="flex gap-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400">
-              {index + 1}
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-white">{e.title}</h3>
-              <p className="text-slate-400">{e.desc}</p>
-            </div>
-          </div>
-        ))}
+    <section className="mt-8 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
+      <div className="mb-5 flex items-center gap-2">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-100">
+          <span className="text-sm font-semibold text-emerald-600">AI</span>
+        </div>
+        <div>
+          <h2 className="text-xl font-semibold text-zinc-900">AI Decision Timeline</h2>
+          <p className="text-sm text-zinc-600">Audit lineage for the latest decision trace</p>
+        </div>
       </div>
-    </div>
+
+      <div className="relative ml-2 pl-6">
+        <div className="absolute left-[14px] top-1 h-[calc(100%-0.5rem)] w-px bg-zinc-200" />
+
+        <div className="space-y-5">
+          {events.map((event, index) => (
+            <div key={event.title} className="relative flex gap-4">
+              <div className="absolute -left-[24px] top-1 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-[11px] font-bold text-white shadow-sm">
+                {String(index + 1).padStart(2, '0')}
+              </div>
+
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">
+                <h3 className="text-sm font-semibold text-zinc-900">{event.title}</h3>
+                <p className="mt-1 text-sm text-zinc-600">{event.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

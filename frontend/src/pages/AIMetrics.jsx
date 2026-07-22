@@ -32,11 +32,11 @@ const coverageData = [
 function ProgressBar({ label, value, color }) {
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between text-sm text-slate-300">
+      <div className="flex items-center justify-between text-sm text-zinc-700">
         <span>{label}</span>
         <span className="font-semibold">{value}%</span>
       </div>
-      <div className="h-2 rounded-full bg-slate-800">
+      <div className="h-2 rounded-full bg-zinc-200">
         <div className={`h-2 rounded-full ${color}`} style={{ width: `${value}%` }} />
       </div>
     </div>
@@ -94,7 +94,7 @@ export default function AIMetrics() {
       />
 
       {error && (
-        <div className="rounded-[1rem] border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+        <div className="rounded-[1rem] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           {error}
         </div>
       )}
@@ -107,34 +107,34 @@ export default function AIMetrics() {
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-          <div className="flex items-center gap-2 text-slate-400">
-            <HiOutlineChartBar className="text-lg text-emerald-400" />
-            <h2 className="text-lg font-semibold text-white">AI Query Performance</h2>
+        <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-zinc-700">
+            <HiOutlineChartBar className="text-lg text-emerald-600" />
+            <h2 className="text-lg font-semibold text-zinc-900">AI Query Performance</h2>
           </div>
           <div className="mt-6 space-y-5">
-            <div className="rounded-[1.1rem] border border-slate-800 bg-slate-950/60 p-4">
-              <p className="text-sm text-slate-500">Questions Answered</p>
-              <p className="mt-2 text-3xl font-semibold text-white">{metrics.questionsAnswered.toLocaleString()}</p>
+            <div className="rounded-[1.1rem] border border-zinc-200 bg-zinc-50 p-4">
+              <p className="text-sm text-zinc-600">Questions Answered</p>
+              <p className="mt-2 text-3xl font-semibold text-zinc-900">{metrics.questionsAnswered.toLocaleString()}</p>
             </div>
             <ProgressBar label="Average Response Confidence" value={metrics.confidence} color="bg-emerald-500" />
             <ProgressBar label="Source Verification" value={metrics.sourceVerification} color="bg-blue-500" />
           </div>
         </div>
 
-        <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-          <div className="flex items-center gap-2 text-slate-400">
-            <HiOutlineCube className="text-lg text-blue-400" />
-            <h2 className="text-lg font-semibold text-white">Knowledge Coverage</h2>
+        <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-zinc-700">
+            <HiOutlineCube className="text-lg text-blue-600" />
+            <h2 className="text-lg font-semibold text-zinc-900">Knowledge Coverage</h2>
           </div>
           <div className="mt-6 h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={coverageData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 12 }} />
+                <YAxis tick={{ fill: '#6b7280', fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#22c55e" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="value" fill="#059669" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -142,33 +142,33 @@ export default function AIMetrics() {
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-        <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-          <div className="flex items-center gap-2 text-slate-400">
-            <HiOutlineExclamationTriangle className="text-lg text-red-400" />
-            <h2 className="text-lg font-semibold text-white">Risk Detection Summary</h2>
+        <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-zinc-700">
+            <HiOutlineExclamationTriangle className="text-lg text-rose-600" />
+            <h2 className="text-lg font-semibold text-zinc-900">Risk Detection Summary</h2>
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <MetricCard title="High Risk" value={metrics.highRisk} description="Identified" accent="red" />
             <MetricCard title="Medium Risk" value={metrics.mediumRisk} description="Monitoring" accent="amber" />
             <MetricCard title="Resolved" value={metrics.resolved} description="Closed" accent="emerald" />
           </div>
-          <div className="mt-6 h-56 rounded-[1.1rem] border border-slate-800 bg-slate-950/60 p-4">
+          <div className="mt-6 h-56 rounded-[1.1rem] border border-zinc-200 bg-zinc-50 p-4">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} domain={[70, 100]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 12 }} />
+                <YAxis tick={{ fill: '#6b7280', fontSize: 12 }} domain={[70, 100]} />
                 <Tooltip />
-                <Line type="monotone" dataKey="score" stroke="#38bdf8" strokeWidth={3} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="score" stroke="#0ea5e9" strokeWidth={3} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-          <div className="flex items-center gap-2 text-slate-400">
-            <HiOutlineShieldCheck className="text-lg text-purple-400" />
-            <h2 className="text-lg font-semibold text-white">Compliance Analysis</h2>
+        <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2 text-zinc-700">
+            <HiOutlineShieldCheck className="text-lg text-purple-600" />
+            <h2 className="text-lg font-semibold text-zinc-900">Compliance Analysis</h2>
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <MetricCard title="Documents Checked" value={metrics.documentsChecked} description="Reviewed" accent="blue" />
@@ -178,36 +178,36 @@ export default function AIMetrics() {
         </div>
       </section>
 
-      <section className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-        <div className="flex items-center gap-2 text-slate-400">
-          <HiOutlineSparkles className="text-lg text-emerald-400" />
-          <h2 className="text-lg font-semibold text-white">How PlantIQ Processes Intelligence</h2>
+      <section className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-2 text-zinc-700">
+          <HiOutlineSparkles className="text-lg text-emerald-600" />
+          <h2 className="text-lg font-semibold text-zinc-900">How PlantIQ Processes Intelligence</h2>
         </div>
         <div className="mt-6 grid gap-3 md:grid-cols-6">
           {['Document Input', 'AI Extraction', 'Entity Recognition', 'Knowledge Graph', 'Risk Analysis', 'Recommendation'].map((step, index) => (
-            <div key={step} className="rounded-[1rem] border border-slate-800 bg-slate-950/60 p-4 text-center text-sm text-slate-300">
-              <div className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-300">{index + 1}</div>
+            <div key={step} className="rounded-[1rem] border border-zinc-200 bg-zinc-50 p-4 text-center text-sm text-zinc-700">
+              <div className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">{index + 1}</div>
               <div>{step}</div>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="rounded-[1.5rem] border border-slate-800/80 bg-slate-900/70 p-6">
-        <div className="flex items-center gap-2 text-slate-400">
-          <HiOutlineChartBar className="text-lg text-emerald-400" />
-          <h2 className="text-lg font-semibold text-white">PlantIQ Intelligence Score</h2>
+      <section className="rounded-[1.5rem] border border-zinc-200 bg-white p-6">
+        <div className="flex items-center gap-2 text-zinc-700">
+          <HiOutlineChartBar className="text-lg text-emerald-600" />
+          <h2 className="text-lg font-semibold text-zinc-900">PlantIQ Intelligence Score</h2>
         </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
-          <div className="rounded-[1.2rem] border border-slate-800 bg-slate-950/60 p-5">
-            <p className="text-sm text-slate-500">Overall AI Readiness Score</p>
-            <p className="mt-3 text-5xl font-semibold text-white">94%</p>
+          <div className="rounded-[1.2rem] border border-zinc-200 bg-zinc-50 p-5">
+            <p className="text-sm text-zinc-600">Overall AI Readiness Score</p>
+            <p className="mt-3 text-5xl font-semibold text-zinc-900">94%</p>
           </div>
           <div className="space-y-4">
-            <ProgressBar label="Document Intelligence" value={95} color="bg-emerald-500" />
-            <ProgressBar label="Knowledge Graph" value={91} color="bg-blue-500" />
-            <ProgressBar label="Risk Analysis" value={93} color="bg-amber-500" />
-            <ProgressBar label="Compliance" value={90} color="bg-purple-500" />
+            <ProgressBar label="Document Intelligence" value={95} color="bg-emerald-600" />
+            <ProgressBar label="Knowledge Graph" value={91} color="bg-blue-600" />
+            <ProgressBar label="Risk Analysis" value={93} color="bg-amber-600" />
+            <ProgressBar label="Compliance" value={90} color="bg-purple-600" />
           </div>
         </div>
       </section>

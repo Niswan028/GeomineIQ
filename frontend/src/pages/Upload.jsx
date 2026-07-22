@@ -132,25 +132,25 @@ export default function Upload() {
         label="Document Upload"
         title="Feed the AI Knowledge Engine"
         description="Upload operational procedures, inspection records, and manuals to build PlantIQ’s intelligence base."
-        actions={(
+        actions={
           <Button type="button" variant="secondary" onClick={handleBrowse}>
             <HiOutlineCloudArrowUp className="h-4 w-4" />
             <span>Browse files</span>
           </Button>
-        )}
+        }
       />
 
-        <div
+      <div
           onDrop={handleDrop}
           onDragOver={(event) => event.preventDefault()}
           onDragEnter={(event) => event.preventDefault()}
-          className="mt-8 rounded-3xl border-2 border-dashed border-slate-600 bg-[#0f172a] p-10 text-center text-slate-300 transition hover:border-green-500/80 hover:bg-slate-950/40"
+          className="mt-8 rounded-3xl border-2 border-dashed border-zinc-300 bg-zinc-50 p-10 text-center text-zinc-600 transition hover:border-emerald-500 hover:bg-emerald-50"
           role="button"
           tabIndex={0}
           onClick={handleBrowse}
         >
-          <p className="text-lg font-medium text-white">{dropZoneText}</p>
-          <p className="mt-2 text-sm text-slate-500">Accepted: PDF, PNG, JPG, XLSX, DOCX</p>
+          <p className="text-lg font-medium text-zinc-900">{dropZoneText}</p>
+          <p className="mt-2 text-sm text-zinc-500">Accepted: PDF, PNG, JPG, XLSX, DOCX</p>
           <input
             type="file"
             ref={fileInputRef}
@@ -161,37 +161,37 @@ export default function Upload() {
         </div>
 
         {error && (
-          <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <div className="mt-6 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">
             {error}
           </div>
         )}
 
         {selectedFile && (
-          <div className="mt-8 rounded-3xl border border-slate-700/60 bg-[#0f172a] p-6">
+          <div className="mt-8 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
-                <div className="rounded-2xl bg-green-500/10 p-4 text-green-400">
+                <div className="rounded-2xl bg-emerald-100 p-4 text-emerald-600">
                   <SelectedIcon className="h-7 w-7" />
                 </div>
                 <div>
-                  <p className="text-lg font-semibold text-white">{selectedFile.name}</p>
-                  <p className="text-sm text-slate-400">{selectedMeta?.label} • {formatSize(selectedFile.size)}</p>
+                  <p className="text-lg font-semibold text-zinc-900">{selectedFile.name}</p>
+                  <p className="text-sm text-zinc-600">{selectedMeta?.label} • {formatSize(selectedFile.size)}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleUpload}
                 disabled={uploading}
-                className="inline-flex items-center justify-center rounded-full bg-green-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {uploading ? 'Uploading…' : 'Upload document'}
               </button>
             </div>
 
             {uploading && (
-              <div className="mt-4 rounded-full bg-slate-800 p-1">
+              <div className="mt-4 rounded-full bg-zinc-200 p-1">
                 <div
-                  className="h-2 rounded-full bg-green-500 transition-all"
+                  className="h-2 rounded-full bg-emerald-600 transition-all"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -200,13 +200,13 @@ export default function Upload() {
         )}
 
         {uploadResult && (
-          <div className="mt-8 rounded-3xl border border-green-500/30 bg-[#0f172a] p-6">
+          <div className="mt-8 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-xl font-semibold text-white">Upload successful</h2>
-                <p className="mt-1 text-slate-400">Document processed and stored securely.</p>
+                <h2 className="text-xl font-semibold text-zinc-900">Upload successful</h2>
+                <p className="mt-1 text-zinc-600">Document processed and stored securely.</p>
               </div>
-              <div className="flex items-center gap-3 rounded-3xl bg-green-500/10 px-4 py-3 text-green-300">
+              <div className="flex items-center gap-3 rounded-3xl bg-emerald-100 px-4 py-3 text-emerald-800">
                 <HiOutlineCheckCircle className="h-7 w-7 animate-pulse" />
                 <span className="text-sm font-semibold">Verified</span>
               </div>
@@ -219,9 +219,9 @@ export default function Upload() {
                 { label: 'Status', value: uploadResult.status },
                 { label: 'SHA256 hash', value: uploadResult.hash }
               ].map((item) => (
-                <div key={item.label} className="rounded-3xl border border-slate-700/60 bg-[#1e293b] p-4">
-                  <p className="text-xs uppercase tracking-[0.24em] text-slate-500">{item.label}</p>
-                  <p className="mt-2 text-sm font-semibold text-white">{item.value}</p>
+                <div key={item.label} className="rounded-3xl border border-zinc-200 bg-white p-4 shadow-sm">
+                  <p className="text-xs uppercase tracking-[0.24em] text-zinc-600">{item.label}</p>
+                  <p className="mt-2 text-sm font-semibold text-zinc-900">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -231,18 +231,18 @@ export default function Upload() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <ProcessingPipeline activeStep={uploadResult ? 4 : selectedFile ? 1 : 0} />
 
-        <div className="rounded-3xl border border-slate-700/60 bg-[#1e293b] p-6 shadow-2xl shadow-black/20">
+        <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-semibold text-white">Uploaded documents</h2>
-              <p className="mt-1 text-slate-400">Recent uploads are listed below. The table refreshes after every successful upload.</p>
+              <h2 className="text-xl font-semibold text-zinc-900">Uploaded documents</h2>
+              <p className="mt-1 text-zinc-600">Recent uploads are listed below. The table refreshes after every successful upload.</p>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse text-left text-sm text-slate-300">
+            <table className="min-w-full border-collapse text-left text-sm text-zinc-700">
               <thead>
-                <tr className="border-b border-slate-700/60 text-slate-500">
+                <tr className="border-b border-zinc-200 text-zinc-600">
                   <th className="px-4 py-3">Filename</th>
                   <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Status</th>
@@ -253,18 +253,18 @@ export default function Upload() {
               <tbody>
                 {safeDocuments.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="px-4 py-8 text-center text-slate-500">
+                    <td colSpan="5" className="px-4 py-8 text-center text-zinc-600">
                       No uploaded documents yet.
                     </td>
                   </tr>
                 ) : (
                   safeDocuments.map((doc, index) => (
-                    <tr key={doc._id || `${doc.filename}-${index}`} className="border-b border-slate-700/50">
-                      <td className="px-4 py-4 text-white">{doc.filename || doc.name}</td>
-                      <td className="px-4 py-4 text-slate-300">{doc.type || doc.documentType || 'Unknown'}</td>
-                      <td className="px-4 py-4 text-slate-300">{doc.status || 'Complete'}</td>
-                      <td className="px-4 py-4 text-slate-300">{doc.createdAt ? new Date(doc.createdAt).toLocaleString() : doc.uploadDate ? new Date(doc.uploadDate).toLocaleString() : '-'}</td>
-                      <td className="px-4 py-4 text-slate-300">{doc.hash ? doc.hash.slice(0, 10) : (doc.sha256 ? doc.sha256.slice(0, 10) : '-')}</td>
+                    <tr key={doc._id || `${doc.filename}-${index}`} className="border-b border-zinc-100">
+                      <td className="px-4 py-4 text-zinc-900">{doc.filename || doc.name}</td>
+                      <td className="px-4 py-4 text-zinc-700">{doc.type || doc.documentType || 'Unknown'}</td>
+                      <td className="px-4 py-4 text-zinc-700">{doc.status || 'Complete'}</td>
+                      <td className="px-4 py-4 text-zinc-700">{doc.createdAt ? new Date(doc.createdAt).toLocaleString() : doc.uploadDate ? new Date(doc.uploadDate).toLocaleString() : '-'}</td>
+                      <td className="px-4 py-4 text-zinc-700">{doc.hash ? doc.hash.slice(0, 10) : (doc.sha256 ? doc.sha256.slice(0, 10) : '-')}</td>
                     </tr>
                   ))
                 )}

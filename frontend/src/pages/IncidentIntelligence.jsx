@@ -12,10 +12,10 @@ import {
 import api from '../api/client';
 
 const SEVERITY_BADGE = {
-  critical: 'bg-red-500/20 text-red-400 border border-red-500/30',
-  high:     'bg-orange-500/20 text-orange-400 border border-orange-500/30',
-  medium:   'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30',
-  low:      'bg-green-500/20 text-green-400 border border-green-500/30'
+  critical: 'bg-red-50 text-red-700 border border-red-200',
+  high:     'bg-orange-50 text-orange-700 border border-orange-200',
+  medium:   'bg-amber-50 text-amber-700 border border-amber-200',
+  low:      'bg-emerald-50 text-emerald-700 border border-emerald-200'
 };
 
 const SEVERITY_DOT = {
@@ -83,11 +83,11 @@ function SeverityBadge({ severity }) {
 
 function StatCard({ label, value, icon: Icon, color, bg }) {
   return (
-    <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg">
+    <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-400">{label}</p>
-          <p className="mt-2 truncate text-2xl font-bold text-white" title={value}>{value ?? '—'}</p>
+        <div className="flex-1">
+          <p className="text-sm text-zinc-500">{label}</p>
+          <p className="mt-2 text-2xl font-semibold text-zinc-900 break-words">{value ?? '—'}</p>
         </div>
         <div className={`rounded-lg p-3 ${bg}`}>
           <Icon className={`text-2xl ${color}`} />
@@ -182,14 +182,14 @@ export default function IncidentIntelligence() {
     <div className="mx-auto max-w-5xl">
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">Incident Intelligence</h1>
-          <p className="mt-2 text-slate-400">Search and analyze historical incidents across equipment and sites.</p>
+          <h1 className="text-3xl font-bold text-zinc-900 sm:text-4xl">Incident Intelligence</h1>
+          <p className="mt-2 text-zinc-600">Search and analyze historical incidents across equipment and sites.</p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={handleIngest}
             disabled={ingestLoading}
-            className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-300 transition hover:border-green-500/40 hover:text-green-400 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
           >
             <HiOutlineDatabase className={ingestLoading ? 'animate-pulse' : ''} />
             {ingestLoading ? 'Loading…' : 'Load Sample DGFASLI Incidents'}
@@ -197,7 +197,7 @@ export default function IncidentIntelligence() {
           <button
             onClick={fetchIncidents}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-400 transition hover:text-slate-200 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-600 transition hover:text-zinc-900 disabled:opacity-50"
             title="Refresh"
           >
             <HiOutlineRefresh className={loading ? 'animate-spin' : ''} />
@@ -206,7 +206,7 @@ export default function IncidentIntelligence() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>
+        <div className="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>
       )}
 
       {/* Stat Cards */}
@@ -218,12 +218,12 @@ export default function IncidentIntelligence() {
       </div>
 
       {/* Filter Bar */}
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-slate-700/60 bg-slate-800/40 p-4">
-        <HiOutlineFilter className="text-slate-500" />
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+        <HiOutlineFilter className="text-zinc-500" />
         <select
           value={filterSeverity}
           onChange={e => setFilterSeverity(e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-300 outline-none focus:border-green-500/60"
+          className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-200"
         >
           <option value="all">All Severities</option>
           <option value="critical">Critical</option>
@@ -234,7 +234,7 @@ export default function IncidentIntelligence() {
         <select
           value={filterTag}
           onChange={e => setFilterTag(e.target.value)}
-          className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-300 outline-none focus:border-green-500/60"
+          className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-200"
         >
           <option value="">All Equipment</option>
           {uniqueTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
@@ -242,22 +242,22 @@ export default function IncidentIntelligence() {
         {(filterSeverity !== 'all' || filterTag) && (
           <button
             onClick={() => { setFilterSeverity('all'); setFilterTag(''); }}
-            className="text-xs text-slate-500 hover:text-slate-300"
+            className="text-xs text-zinc-600 hover:text-zinc-900"
           >
             Clear filters
           </button>
         )}
-        <span className="ml-auto text-xs text-slate-500">{safeFiltered.length} incident{safeFiltered.length !== 1 ? 's' : ''}</span>
+        <span className="ml-auto text-xs text-zinc-500">{safeFiltered.length} incident{safeFiltered.length !== 1 ? 's' : ''}</span>
       </div>
 
       {/* Timeline */}
-      <div className="mb-8 rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg">
-        <h2 className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
-          <HiOutlineExclamationCircle className="text-green-400" /> Incident Timeline
+      <div className="mb-8 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+        <h2 className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-zinc-700">
+          <HiOutlineExclamationCircle className="text-emerald-600" /> Incident Timeline
         </h2>
 
         {loading ? (
-          <div className="flex items-center gap-2 py-8 text-sm text-slate-500">
+          <div className="flex items-center gap-2 py-8 text-sm text-zinc-500">
             <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
@@ -266,28 +266,28 @@ export default function IncidentIntelligence() {
           </div>
         ) : safeFiltered.length === 0 ? (
           <div className="flex flex-col items-center py-12 text-center">
-            <HiOutlineExclamationCircle className="mb-3 text-5xl text-slate-600" />
-            <p className="text-slate-300 font-semibold">No incidents found</p>
-            <p className="mt-1 text-sm text-slate-500">Load sample data or adjust filters.</p>
+            <HiOutlineExclamationCircle className="mb-3 text-5xl text-zinc-400" />
+            <p className="text-zinc-700 font-semibold">No incidents found</p>
+            <p className="mt-1 text-sm text-zinc-600">Load sample data or adjust filters.</p>
           </div>
         ) : (
-          <ol className="relative border-l border-slate-700 pl-6">
+          <ol className="relative border-l border-zinc-300 pl-6">
             {safeFiltered.map(inc => (
               <li key={inc._id} className="mb-6 last:mb-0">
-                <span className={`absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-slate-900 ${SEVERITY_DOT[inc.severity] ?? 'bg-slate-500'}`} />
-                <div className="rounded-lg border border-slate-700/40 bg-slate-700/20 p-4 transition hover:border-slate-600/60">
+                <span className={`absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white ${SEVERITY_DOT[inc.severity] ?? 'bg-zinc-400'}`} />
+                <div className="rounded-lg border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 hover:shadow-sm">
                   <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold text-white">{inc.title}</p>
+                    <p className="text-sm font-semibold text-zinc-900 break-words">{inc.title}</p>
                     <SeverityBadge severity={inc.severity} />
                   </div>
-                  <div className="mb-2 flex flex-wrap gap-3 text-xs text-slate-500">
+                  <div className="mb-2 flex flex-wrap gap-3 text-xs text-zinc-600">
                     <span>{new Date(inc.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                    {inc.equipmentTag && <span className="text-slate-400">⚙ {inc.equipmentTag}</span>}
+                    {inc.equipmentTag && <span className="text-zinc-700">⚙ {inc.equipmentTag}</span>}
                     {inc.source && <span>📄 {inc.source}</span>}
                   </div>
-                  <p className="line-clamp-2 text-sm text-slate-400">{inc.description}</p>
+                  <p className="line-clamp-2 text-sm text-zinc-700">{inc.description}</p>
                   {inc.regulationViolated && (
-                    <p className="mt-2 text-xs text-orange-400/80">⚠ {inc.regulationViolated}</p>
+                    <p className="mt-2 text-xs text-orange-700">⚠ {inc.regulationViolated}</p>
                   )}
                 </div>
               </li>
@@ -297,15 +297,15 @@ export default function IncidentIntelligence() {
       </div>
 
       {/* Pattern Intelligence */}
-      <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg">
+      <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
-            <HiOutlineLightBulb className="text-green-400" /> Pattern Intelligence
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-zinc-700">
+            <HiOutlineLightBulb className="text-emerald-600" /> Pattern Intelligence
           </h2>
           <button
             onClick={handlePatterns}
             disabled={patternLoading || safeIncidents.length === 0}
-            className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-500 disabled:opacity-40"
+            className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-40"
           >
             {patternLoading ? (
               <>
@@ -320,13 +320,13 @@ export default function IncidentIntelligence() {
         </div>
 
         {!patterns && !patternLoading && (
-          <p className="py-6 text-center text-sm text-slate-500">
+          <p className="py-6 text-center text-sm text-zinc-600">
             Click "Analyze Patterns" to run AI pattern detection on all incidents.
           </p>
         )}
 
         {patternLoading && (
-          <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-400">
+          <div className="flex items-center justify-center gap-2 py-10 text-sm text-zinc-700">
             <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
@@ -337,27 +337,27 @@ export default function IncidentIntelligence() {
 
         {patterns && !patternLoading && (
           safePatterns.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-500">No patterns identified.</p>
+            <p className="py-6 text-center text-sm text-zinc-600">No patterns identified.</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {safePatterns.map((p, i) => (
-                <div key={i} className="rounded-lg border border-slate-700/40 bg-slate-700/20 p-4">
+                <div key={i} className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
                   <div className="mb-2 flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-white">{p.pattern}</p>
-                    <span className="shrink-0 rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-400">
+                    <p className="text-sm font-semibold text-zinc-900 break-words">{p.pattern}</p>
+                    <span className="shrink-0 rounded-full bg-zinc-300 px-2 py-0.5 text-xs text-zinc-700">
                       ×{p.frequency}
                     </span>
                   </div>
                   {Array.isArray(p.equipmentInvolved) && p.equipmentInvolved.length > 0 && (
                     <div className="mb-2 flex flex-wrap gap-1.5">
                       {(p.equipmentInvolved || []).map(eq => (
-                        <span key={eq} className="rounded border border-slate-600 bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
+                        <span key={eq} className="rounded border border-zinc-300 bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700">
                           {eq}
                         </span>
                       ))}
                     </div>
                   )}
-                  <p className="text-xs text-green-400">
+                  <p className="text-xs text-emerald-700">
                     <span className="font-semibold">Recommendation: </span>{p.recommendation}
                   </p>
                 </div>

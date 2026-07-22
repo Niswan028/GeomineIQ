@@ -10,6 +10,7 @@ const Document = require('../models/Document');
 const ComplianceGap = require('../models/ComplianceGap');
 
 const router = express.Router();
+const EMBEDDING_MODEL = 'gemini-embedding-001';
 
 const upload = multer({
   dest: path.join(__dirname, '..', 'uploads'),
@@ -31,6 +32,12 @@ function cosineSimilarity(a, b) {
   return magA && magB ? dot / (Math.sqrt(magA) * Math.sqrt(magB)) : 0;
 }
 
+function sendAiUnavailable(res) {
+  return res.status(500).json({
+    message: 'AI analysis temporarily unavailable. Please try again.'
+  });
+}
+
 router.post('/compliance/check', upload.single('file'), async (req, res) => {
   const filePath = req.file ? path.join(__dirname, '..', 'uploads', req.file.filename) : null;
 
@@ -39,7 +46,7 @@ router.post('/compliance/check', upload.single('file'), async (req, res) => {
 
     const groqApiKey = process.env.GROQ_API_KEY;
     if (!groqApiKey || groqApiKey === 'your_groq_api_key') {
-      return res.status(500).json({ error: 'GROQ_API_KEY not configured' });
+      return sendAiUnavailable(res);
     }
 
     const extractedText = await extractText(filePath, req.file.mimetype);
@@ -55,19 +62,27 @@ router.post('/compliance/check', upload.single('file'), async (req, res) => {
     let embedModel = null;
     if (geminiApiKey && geminiApiKey !== 'your_gemini_api_key') {
       const genAI = new GoogleGenerativeAI(geminiApiKey);
-      embedModel = genAI.getGenerativeModel({ model: 'text-embedding-004' });
+      embedModel = genAI.getGenerativeModel({ model: EMBEDDING_MODEL });
     }
 
-    let topChunks = regulationChunks;
+    let topChunks = regulationChunks.slice(0, 10);
     if (embedModel && regulationChunks.some(c => c.embedding?.length > 0)) {
-      const embedRes = await embedModel.embedContent(extractedText.substring(0, 1000));
-      const queryEmbedding = embedRes.embedding?.values || [];
-      topChunks = regulationChunks
-        .filter(c => c.embedding?.length > 0)
-        .map(c => ({ c, score: cosineSimilarity(queryEmbedding, c.embedding) }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 10)
-        .map(s => s.c);
+      try {
+        const embedRes = await embedModel.embedContent(extractedText.substring(0, 1000));
+        const queryEmbedding = embedRes.embedding?.values || [];
+
+        if (Array.isArray(queryEmbedding) && queryEmbedding.length > 0) {
+          topChunks = regulationChunks
+            .filter(c => c.embedding?.length > 0)
+            .map(c => ({ c, score: cosineSimilarity(queryEmbedding, c.embedding) }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 10)
+            .map(s => s.c);
+        }
+      } catch (embeddingErr) {
+        console.error('[compliance] Gemini embedding failed, falling back to unranked regulations:', embeddingErr.message);
+        topChunks = regulationChunks.slice(0, 10);
+      }
     }
 
     const prompt = `You are an industrial safety compliance expert for Indian heavy industry.
@@ -118,7 +133,7 @@ Return ONLY a valid JSON object:
     });
   } catch (err) {
     console.error('Compliance check error:', err.message);
-    res.status(500).json({ error: err.message });
+    return sendAiUnavailable(res);
   } finally {
     if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
   }

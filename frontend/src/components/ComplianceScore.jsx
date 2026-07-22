@@ -1,9 +1,9 @@
 export default function ComplianceScore() {
   return (
-    <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-      <p className="text-slate-400">Compliance Health Score</p>
-      <h1 className="mt-3 text-5xl font-bold text-green-400">86%</h1>
-      <p className="mt-3 text-white">
+    <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
+      <p className="text-sm text-zinc-500">Compliance Health Score</p>
+      <h2 className="mt-3 text-4xl font-bold text-emerald-600">86%</h2>
+      <p className="mt-3 text-sm text-zinc-700">
         Most requirements satisfied. 3 improvement areas detected.
       </p>
     </div>

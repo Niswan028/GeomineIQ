@@ -12,10 +12,10 @@ import api from '../api/client';
 import AIReasoningPanel from '../components/AIReasoningPanel';
 
 const SEVERITY_BADGE = {
-  critical: 'bg-red-500/20 text-red-400 border border-red-500/30',
-  high:     'bg-orange-500/20 text-orange-400 border border-orange-500/30',
-  medium:   'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30',
-  low:      'bg-green-500/20 text-green-400 border border-green-500/30'
+  critical: 'bg-red-50 text-red-700 border border-red-200',
+  high:     'bg-orange-50 text-orange-700 border border-orange-200',
+  medium:   'bg-amber-50 text-amber-700 border border-amber-200',
+  low:      'bg-emerald-50 text-emerald-700 border border-emerald-200'
 };
 
 function SeverityBadge({ severity }) {
@@ -28,9 +28,9 @@ function SeverityBadge({ severity }) {
 
 function Section({ icon: Icon, title, children }) {
   return (
-    <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-5 shadow-lg">
-      <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
-        <Icon className="text-green-400" /> {title}
+    <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+      <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-zinc-700">
+        <Icon className="text-emerald-600" /> {title}
       </h2>
       {children}
     </div>
@@ -69,67 +69,66 @@ export default function EquipmentProfile() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">Equipment Profile</h1>
-        <p className="mt-2 text-slate-400">Search by equipment tag or name to view full profile.</p>
+      <div className="mb-8 rounded-[1.75rem] border border-zinc-200 bg-white p-6 shadow-[0_16px_50px_rgba(15,23,42,0.04)]">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">Equipment Intelligence</h1>
+        <p className="mt-2 text-zinc-600">Search by equipment tag or name to view a complete operational profile.</p>
       </div>
 
-      {/* Search Bar */}
-      <div className="mb-8 flex gap-3">
+      <div className="mb-8 flex flex-col gap-3 rounded-[1.5rem] border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row">
         <input
           type="text"
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleSearch()}
           placeholder="e.g. P-101 or Pump"
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-green-500/60 focus:ring-1 focus:ring-green-500/30"
+          className="flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-emerald-400"
         />
         <button
           onClick={handleSearch}
           disabled={loading}
-          className="flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-500 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
         >
           <HiOutlineSearch /> {loading ? 'Searching…' : 'Search'}
         </button>
       </div>
 
       {error && (
-        <div className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
 
       {/* Empty state */}
       {searched && !loading && data && !data.found && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-slate-700/60 bg-slate-800/40 py-16 text-center">
-          <HiOutlineCog className="mb-3 text-5xl text-slate-600" />
-          <p className="text-lg font-semibold text-slate-300">No equipment found</p>
-          <p className="mt-1 text-sm text-slate-500">Try a different tag or name.</p>
+        <div className="flex flex-col items-center justify-center rounded-[1.5rem] border border-zinc-200 bg-white py-16 text-center shadow-sm">
+          <HiOutlineCog className="mb-3 text-5xl text-zinc-400" />
+          <p className="text-lg font-semibold text-zinc-900">Intelligence will appear here after analysis.</p>
+          <p className="mt-1 text-sm text-zinc-500">Try a different tag or name.</p>
         </div>
       )}
 
       {data?.found && (
         <div className="flex flex-col gap-6">
           {/* Overview Card */}
-          <div className="rounded-xl border border-slate-700/60 bg-slate-800/40 p-6 shadow-lg">
+          <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Equipment</p>
-                <h2 className="mt-1 text-2xl font-bold text-white">{overview.name}</h2>
-                <p className="mt-1 capitalize text-slate-400">{overview.type}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Equipment</p>
+                <h2 className="mt-1 text-2xl font-bold text-zinc-900">{overview.name}</h2>
+                <p className="mt-1 capitalize text-zinc-600">{overview.type}</p>
               </div>
               <div className="flex gap-6 text-center">
                 <div>
-                  <p className="text-2xl font-bold text-white">{overview.documentCount}</p>
-                  <p className="text-xs text-slate-500">Documents</p>
+                  <p className="text-2xl font-bold text-zinc-900">{overview.documentCount}</p>
+                  <p className="text-xs text-zinc-500">Documents</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-white">{alerts.length}</p>
-                  <p className="text-xs text-slate-500">Active Alerts</p>
+                  <p className="text-2xl font-bold text-zinc-900">{alerts.length}</p>
+                  <p className="text-xs text-zinc-500">Active Alerts</p>
                 </div>
                 <div>
                   <div className="mt-1"><SeverityBadge severity={overview.riskLevel} /></div>
-                  <p className="mt-1 text-xs text-slate-500">Risk Level</p>
+                  <p className="mt-1 text-xs text-zinc-500">Risk Level</p>
                 </div>
               </div>
             </div>
@@ -152,12 +151,12 @@ export default function EquipmentProfile() {
           {/* Related Documents */}
           <Section icon={HiOutlineDocumentText} title="Related Documents">
             {documents.length === 0 ? (
-              <p className="text-sm text-slate-500">No documents found.</p>
+              <p className="text-sm text-zinc-500">No documents found.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-slate-700 text-left text-xs uppercase tracking-wider text-slate-500">
+                    <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-500">
                       <th className="pb-2 pr-4">Filename</th>
                       <th className="pb-2 pr-4">Type</th>
                       <th className="pb-2">Upload Date</th>
@@ -165,10 +164,10 @@ export default function EquipmentProfile() {
                   </thead>
                   <tbody>
                     {documents.map(doc => (
-                      <tr key={doc._id} className="border-b border-slate-700/40 hover:bg-slate-700/20">
-                        <td className="py-2.5 pr-4 text-slate-200">{doc.originalName}</td>
-                        <td className="py-2.5 pr-4 capitalize text-slate-400">{doc.documentType}</td>
-                        <td className="py-2.5 text-slate-400">{new Date(doc.uploadDate).toLocaleDateString()}</td>
+                      <tr key={doc._id} className="border-b border-zinc-200/70 hover:bg-zinc-50">
+                        <td className="py-2.5 pr-4 text-zinc-900">{doc.originalName}</td>
+                        <td className="py-2.5 pr-4 capitalize text-zinc-600">{doc.documentType}</td>
+                        <td className="py-2.5 text-zinc-600">{new Date(doc.uploadDate).toLocaleDateString()}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -180,11 +179,11 @@ export default function EquipmentProfile() {
           {/* Safety Procedures */}
           <Section icon={HiOutlineClipboardList} title="Safety Procedures">
             {procedures.length === 0 ? (
-              <p className="text-sm text-slate-500">No procedures linked.</p>
+              <p className="text-sm text-zinc-500">No procedures linked.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {procedures.map(p => (
-                  <li key={p._id} className="rounded-lg border border-slate-700/40 bg-slate-700/20 px-4 py-2.5 text-sm text-slate-200">
+                  <li key={p._id} className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-800">
                     {p.name}
                   </li>
                 ))}
@@ -195,11 +194,11 @@ export default function EquipmentProfile() {
           {/* Applicable Regulations */}
           <Section icon={HiOutlineBookOpen} title="Applicable Regulations">
             {regulations.length === 0 ? (
-              <p className="text-sm text-slate-500">No regulations linked.</p>
+              <p className="text-sm text-zinc-500">No regulations linked.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {regulations.map(r => (
-                  <li key={r._id} className="rounded-lg border border-slate-700/40 bg-slate-700/20 px-4 py-2.5 text-sm text-slate-200">
+                  <li key={r._id} className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-800">
                     {r.name}
                   </li>
                 ))}
@@ -210,18 +209,18 @@ export default function EquipmentProfile() {
           {/* Incident History */}
           <Section icon={HiOutlineExclamationCircle} title="Incident History">
             {incidents.length === 0 ? (
-              <p className="text-sm text-slate-500">No incidents recorded.</p>
+              <p className="text-sm text-zinc-500">No incidents recorded.</p>
             ) : (
-              <ol className="relative border-l border-slate-700 pl-6">
+              <ol className="relative border-l border-zinc-200 pl-6">
                 {incidents.map(inc => (
                   <li key={inc._id} className="mb-6 last:mb-0">
-                    <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-slate-700 bg-slate-600" />
+                    <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-zinc-200 bg-emerald-500" />
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-white">{inc.title}</p>
+                      <p className="text-sm font-semibold text-zinc-900">{inc.title}</p>
                       <SeverityBadge severity={inc.severity} />
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">{new Date(inc.date).toLocaleDateString()}</p>
-                    <p className="mt-1 text-sm text-slate-400">{inc.description}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">{new Date(inc.date).toLocaleDateString()}</p>
+                    <p className="mt-1 text-sm text-zinc-600">{inc.description}</p>
                   </li>
                 ))}
               </ol>
@@ -231,17 +230,17 @@ export default function EquipmentProfile() {
           {/* Active Alerts */}
           <Section icon={HiOutlineBell} title="Active Alerts">
             {alerts.length === 0 ? (
-              <p className="text-sm text-slate-500">No active alerts.</p>
+              <p className="text-sm text-zinc-500">No active alerts.</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {alerts.map(alert => (
-                  <li key={alert._id} className="rounded-lg border border-slate-700/40 bg-slate-700/20 px-4 py-3">
+                  <li key={alert._id} className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-white">{alert.alertType}</p>
+                      <p className="text-sm font-semibold text-zinc-900">{alert.alertType}</p>
                       <SeverityBadge severity={alert.severity} />
                     </div>
-                    <p className="mt-1 text-sm text-slate-400">{alert.description}</p>
-                    <p className="mt-1 text-xs text-slate-500">{new Date(alert.createdAt).toLocaleDateString()}</p>
+                    <p className="mt-1 text-sm text-zinc-700">{alert.description}</p>
+                    <p className="mt-1 text-xs text-zinc-500">{new Date(alert.createdAt).toLocaleDateString()}</p>
                   </li>
                 ))}
               </ul>

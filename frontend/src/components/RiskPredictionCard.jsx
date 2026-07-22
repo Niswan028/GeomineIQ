@@ -1,22 +1,18 @@
 export default function RiskPredictionCard() {
   return (
-    <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-6">
-      <h2 className="text-xl font-bold text-white">AI Risk Prediction</h2>
+    <div className="rounded-[1.75rem] border border-amber-200 bg-amber-50 p-6 shadow-[0_16px_45px_rgba(15,23,42,0.04)]">
+      <p className="text-sm font-semibold uppercase tracking-[0.24em] text-amber-700">Recommended Action</p>
+      <h2 className="mt-2 text-2xl font-semibold text-zinc-950">Equipment maintenance risk</h2>
+      <p className="mt-3 text-sm leading-7 text-zinc-600">Historical failure patterns point to a likely service gap that could escalate without timely intervention.</p>
 
-      <div className="mt-4">
-        <p className="text-slate-300">Detected Issue</p>
-        <h3 className="text-2xl font-bold text-red-400">Equipment Maintenance Risk</h3>
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-4">
-        <div className="rounded-xl bg-black/20 p-4">
-          <p className="text-sm text-slate-400">Risk Probability</p>
-          <p className="text-xl text-white">87%</p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-[1.1rem] border border-amber-200 bg-white p-4">
+          <p className="text-sm text-zinc-500">Risk probability</p>
+          <p className="mt-2 text-2xl font-semibold text-zinc-900">87%</p>
         </div>
-
-        <div className="rounded-xl bg-black/20 p-4">
-          <p className="text-sm text-slate-400">Recommended Action</p>
-          <p className="text-white">Schedule Inspection</p>
+        <div className="rounded-[1.1rem] border border-amber-200 bg-white p-4">
+          <p className="text-sm text-zinc-500">Next step</p>
+          <p className="mt-2 text-sm font-medium text-zinc-900">Schedule inspection</p>
         </div>
       </div>
     </div>
