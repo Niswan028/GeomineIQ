@@ -9,9 +9,33 @@ const documentSchema = new mongoose.Schema({
   extractedText: { type: String, default: '' },
   documentType: {
     type: String,
-    enum: ['maintenance', 'safety', 'inspection', 'equipment', 'regulation', 'general'],
+    enum: [
+      'geological_report',
+      'production_offtake',
+      'parliamentary_inquiry',
+      'environmental_clearance',
+      'borehole_litholog',
+      'mine_plan',
+      'maintenance',
+      'safety',
+      'inspection',
+      'equipment',
+      'regulation',
+      'general'
+    ],
     default: 'general'
   },
+  pageCount: { type: Number, default: 1 },
+  isScanned: { type: Boolean, default: false },
+  verified: { type: Boolean, default: true },
+  extractionTimestamp: { type: Date, default: Date.now },
+  pages: [{
+    pageNumber: { type: Number, required: true },
+    text: { type: String, default: '' },
+    section: { type: String, default: '' },
+    confidence: { type: Number, default: 100 },
+    method: { type: String, default: 'digital' }
+  }],
   hash: { type: String },
   blockchainTx: { type: String },
   errorMessage: { type: String, default: '' },

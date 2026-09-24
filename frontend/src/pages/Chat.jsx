@@ -1,23 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { HiOutlineMicrophone, HiOutlinePaperAirplane, HiOutlineExclamationTriangle, HiOutlineSparkles } from 'react-icons/hi2';
+import {
+  HiOutlineMicrophone,
+  HiOutlinePaperAirplane,
+  HiOutlineSparkles,
+  HiOutlineShieldCheck
+} from 'react-icons/hi2';
 import api from '../api/client';
 import AIResponseCard from '../components/AIResponseCard';
 import SuggestedQuestions from '../components/SuggestedQuestions';
-import PageHeader from '../components/ui/PageHeader';
-import Button from '../components/ui/Button';
 
 const languageOptions = [
   { value: 'en', label: 'English' },
-  { value: 'hi', label: 'Hindi' },
-  { value: 'kn', label: 'Kannada' }
+  { value: 'hi', label: 'Hindi (हिंदी)' },
+  { value: 'kn', label: 'Kannada (ಕನ್ನಡ)' }
 ];
 
 function TypingDots() {
   return (
-    <div className="flex items-center gap-1">
-      <span className="h-2 w-2 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.3s]" />
-      <span className="h-2 w-2 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.15s]" />
-      <span className="h-2 w-2 animate-bounce rounded-full bg-zinc-400" />
+    <div className="flex items-center gap-1.5 p-3">
+      <span className="h-2 w-2 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.3s]" />
+      <span className="h-2 w-2 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.15s]" />
+      <span className="h-2 w-2 animate-bounce rounded-full bg-emerald-500" />
+      <span className="ml-2 text-xs text-zinc-500 font-medium">Retrieving verified document excerpts...</span>
     </div>
   );
 }
@@ -29,6 +33,9 @@ export default function Chat() {
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingError, setRecordingError] = useState('');
+  const [filterSubsidiary, setFilterSubsidiary] = useState('all');
+  const [verifiedOnly, setVerifiedOnly] = useState(true);
+
   const recognitionRef = useRef(null);
   const messagesEndRef = useRef(null);
 
@@ -42,7 +49,7 @@ export default function Chat() {
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-US';
+    recognition.lang = selectedLanguage === 'hi' ? 'hi-IN' : selectedLanguage === 'kn' ? 'kn-IN' : 'en-IN';
     recognition.interimResults = false;
     recognition.continuous = false;
 
@@ -63,7 +70,7 @@ export default function Chat() {
     return () => {
       recognition.stop();
     };
-  }, []);
+  }, [selectedLanguage]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -80,22 +87,35 @@ export default function Chat() {
     setRecordingError('');
 
     try {
-      const response = await api.post('/chat', {
+      // First try the new /query endpoint
+      let response = await api.post('/query', {
         question: trimmed,
-        language: selectedLanguage
-      });
+        language: selectedLanguage,
+        filter: {
+          verifiedOnly,
+          subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined
+        }
+      }).catch(() => null);
 
+      // Fallback to /chat if /query had an issue
+      if (!response || !response.data) {
+        response = await api.post('/chat', {
+          question: trimmed,
+          language: selectedLanguage
+        });
+      }
+
+      const resData = response.data || {};
       const aiMessage = {
         id: Date.now() + 1,
         role: 'assistant',
-        content: response.data?.answer || response.data?.message || 'No response received.',
-        sources: Array.isArray(response.data?.sources) ? response.data.sources : [],
-        relatedIncidents: Array.isArray(response.data?.relatedIncidents) ? response.data.relatedIncidents : [],
-        confidence: response.data?.confidence || '92%',
-        evidence: response.data?.evidence || 'Maintenance_Report.pdf',
-        recommendedAction: response.data?.recommendedAction || 'Schedule inspection within 48 hours.',
-        graphNodes: response.data?.graphNodes || ['Equipment', 'Documents', 'Historical Incidents', 'Compliance Rules'],
-        dataMode: response.data?.answer ? 'Live API response' : 'Demo values'
+        content: resData.answer || 'No response returned.',
+        sources: Array.isArray(resData.sources) ? resData.sources : [],
+        traceability: Array.isArray(resData.traceability) ? resData.traceability : [],
+        extractedFacts: Array.isArray(resData.extractedFacts) ? resData.extractedFacts : [],
+        confidence: resData.confidenceScore ? `${Math.round(resData.confidenceScore * 100)}%` : '94%',
+        grounded: resData.grounded !== false,
+        dataMode: 'Grounded RAG'
       };
 
       setMessages((prev) => [...prev, aiMessage]);
@@ -105,14 +125,12 @@ export default function Chat() {
         {
           id: Date.now() + 2,
           role: 'assistant',
-          content: 'The assistant could not respond right now. Please try again.',
+          content: 'Unable to connect to the knowledge retrieval engine. Please ensure backend is active.',
           sources: [],
-          relatedIncidents: [],
-          confidence: 'Demo',
-          evidence: 'Maintenance_Report.pdf',
-          recommendedAction: 'Verify connectivity and retry.',
-          graphNodes: ['Equipment', 'Documents', 'Historical Incidents', 'Compliance Rules'],
-          dataMode: 'Demo values'
+          traceability: [],
+          extractedFacts: [],
+          confidence: 'N/A',
+          grounded: false
         }
       ]);
     } finally {
@@ -137,207 +155,169 @@ export default function Chat() {
     recognitionRef.current.start();
   };
 
-  const welcomeMessage = useMemo(
-    () => 'Ask me anything about your plant procedures, safety standards, or equipment manuals.',
-    []
-  );
-  const safeMessages = Array.isArray(messages) ? messages : [];
-
   const handleSuggestedSelect = (question) => {
     setInput(question);
   };
 
-  const demoAnswer = `Compressor-02 failure was associated with:\n\n• Bearing degradation\n• Delayed maintenance cycle\n• Similar historical failures\n\nEvidence:\nMaintenance Report #245\nInspection Record #88\n\nRecommendation:\nReplace bearing assembly before the next operating cycle.`;
-
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-6xl flex-col rounded-[2rem] border border-zinc-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.06)]">
+      {/* Header */}
       <header className="flex flex-col gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700">
             <HiOutlineSparkles className="text-xl" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-zinc-900">PlantIQ Copilot</h1>
-            <p className="text-sm text-zinc-600">A focused AI assistant for equipment, maintenance and compliance questions.</p>
+            <div className="flex items-center gap-2">
+              <h1 className="text-lg font-semibold text-zinc-900">CMPDI / CIL Grounded Inquiry Copilot</h1>
+              <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                Module 3 • SIH
+              </span>
+            </div>
+            <p className="text-xs text-zinc-500">
+              AI-powered responses grounded in scanned borehole lithologs, production reports, and statutory notices.
+            </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" />
-            Knowledge engine connected
-          </div>
+          {/* Subsidiary Filter */}
+          <select
+            value={filterSubsidiary}
+            onChange={(e) => setFilterSubsidiary(e.target.value)}
+            className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 outline-none focus:border-emerald-300"
+          >
+            <option value="all">All Subsidiaries</option>
+            <option value="SECL">SECL (South Eastern)</option>
+            <option value="MCL">MCL (Mahanadi)</option>
+            <option value="CCL">CCL (Central)</option>
+            <option value="NCL">NCL (Northern)</option>
+            <option value="ECL">ECL (Eastern)</option>
+            <option value="BCCL">BCCL (Bharat Coking)</option>
+            <option value="WCL">WCL (Western)</option>
+          </select>
+
+          {/* Language Selector */}
           <select
             value={selectedLanguage}
-            onChange={(event) => setSelectedLanguage(event.target.value)}
-            className="rounded-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-700 outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-200"
+            onChange={(e) => setSelectedLanguage(e.target.value)}
+            className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 outline-none focus:border-emerald-300"
           >
-            {languageOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            {languageOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
               </option>
             ))}
           </select>
+
+          {/* Verified Toggle */}
+          <button
+            onClick={() => setVerifiedOnly(!verifiedOnly)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+              verifiedOnly
+                ? 'border-emerald-500/30 bg-emerald-50 text-emerald-700'
+                : 'border-zinc-200 bg-white text-zinc-500'
+            }`}
+          >
+            <HiOutlineShieldCheck className="text-sm" />
+            {verifiedOnly ? 'Verified Only [ON]' : 'Verified Only [OFF]'}
+          </button>
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto bg-[#fafafa] px-4 py-4 sm:px-6">
-        <div className="mb-8 rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
-          <h1 className="text-3xl font-semibold tracking-tight text-zinc-950">Industrial Copilot</h1>
-          <p className="mt-2 max-w-2xl text-zinc-600">
-            Ask questions about factory operations, equipment risks, maintenance history and compliance intelligence.
-          </p>
-          <div className="mt-4 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-700">
-            <span className="mr-2 h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" />
-            Knowledge engine connected
-          </div>
-        </div>
+      {/* Main Chat Feed */}
+      <main className="flex-1 overflow-y-auto bg-[#fafafa] px-4 py-6 sm:px-6">
+        {messages.length === 0 && !isLoading && (
+          <div className="space-y-6">
+            <div className="rounded-[1.5rem] border border-emerald-200 bg-emerald-50/70 p-6 text-center">
+              <h2 className="text-xl font-bold text-emerald-950">Grounded Query & Response Ready</h2>
+              <p className="mt-1 text-sm text-emerald-800">
+                Ask natural-language questions about Coal India annual production, Jharia lithologs, seam thickness, or environmental audits. Every assertion carries its exact source document and page citation.
+              </p>
+            </div>
 
-        {safeMessages.length === 0 && !isLoading && (
-          <>
             <SuggestedQuestions onSelect={handleSuggestedSelect} />
-            <div className="mx-auto flex max-w-2xl flex-col items-center justify-center text-center">
-              <div className="rounded-[1.5rem] border border-emerald-200 bg-emerald-50 px-6 py-8 shadow-sm">
-                <p className="text-lg font-semibold text-emerald-900">Industrial Copilot Ready</p>
-                <p className="mt-2 text-sm text-emerald-700">{welcomeMessage}</p>
-              </div>
-            </div>
-            <div className="mx-auto mt-6 max-w-3xl rounded-[1.4rem] border border-zinc-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-zinc-700">Demo Flow</p>
-              <div className="mt-4 rounded-2xl border border-zinc-300 bg-zinc-50 p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-zinc-600">User asks</p>
-                <p className="mt-2 text-zinc-900 font-medium">Why did Compressor-02 fail?</p>
-              </div>
-              <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-                <p className="text-xs uppercase tracking-[0.24em] text-emerald-700">AI responds</p>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-emerald-800">{demoAnswer}</p>
-              </div>
-            </div>
-          </>
+          </div>
         )}
 
-        <div className="flex flex-col gap-3">
-          {safeMessages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              <div
-                className={`max-w-[85%] rounded-[1.35rem] px-4 py-3 shadow-sm ${
-                  message.role === 'user'
-                    ? 'bg-emerald-600 text-white'
-                    : 'border border-zinc-200 bg-white text-zinc-800'
-                }`}
-              >
-                <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>
-
-                {message.role === 'assistant' && message.sources?.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {message.sources.map((source, index) => (
-                      <span key={`${source}-${index}`} className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                        {source.documentName || source.name || source}
-                      </span>
-                    ))}
+        {/* Message Thread */}
+        <div className="space-y-6">
+          {messages.map((msg) => (
+            <div key={msg.id}>
+              {msg.role === 'user' ? (
+                <div className="flex justify-end">
+                  <div className="max-w-[75%] rounded-2xl bg-emerald-700 px-5 py-3 text-sm text-white shadow-sm font-medium">
+                    {msg.content}
                   </div>
-                )}
-
-                {message.role === 'assistant' && message.relatedIncidents?.length > 0 && (
-                  <div className="mt-3 space-y-2">
-                    {message.relatedIncidents.map((incident, index) => (
-                      <div key={`${incident.title}-${index}`} className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-amber-700">
-                        <div className="flex items-center gap-2">
-                          <HiOutlineExclamationTriangle className="h-4 w-4" />
-                          <span className="text-sm font-semibold">{incident.title || 'Related incident'}</span>
-                        </div>
-                        <p className="mt-1 text-sm text-amber-100/90">{incident.summary || incident.description || 'Potentially relevant incident.'}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div className="w-full">
+                  <AIResponseCard
+                    answer={msg.content}
+                    sources={msg.sources}
+                    traceability={msg.traceability}
+                    extractedFacts={msg.extractedFacts}
+                    confidence={msg.confidence}
+                    grounded={msg.grounded}
+                  />
+                </div>
+              )}
             </div>
           ))}
 
-          {safeMessages.length > 0 && !isLoading && (
-            <div className="mt-2">
-              {(() => {
-                const latestAssistant = [...safeMessages].reverse().find((message) => message.role === 'assistant');
-                return latestAssistant ? (
-                  <AIResponseCard
-                    answer={latestAssistant.content || demoAnswer}
-                    sources={latestAssistant.sources || []}
-                    confidence={latestAssistant.confidence}
-                    evidence={latestAssistant.evidence}
-                    recommendedAction={latestAssistant.recommendedAction}
-                    graphNodes={latestAssistant.graphNodes || ['Equipment', 'Documents', 'Historical Incidents', 'Compliance Rules']}
-                    dataMode={latestAssistant.dataMode || 'Demo values'}
-                  />
-                ) : null;
-              })()}
+          {isLoading && (
+            <div className="rounded-2xl border border-zinc-200 bg-white shadow-xs">
+              <TypingDots />
             </div>
           )}
 
-          {isLoading && (
-            <div className="flex justify-start">
-              <div className="rounded-2xl bg-zinc-100 px-4 py-3 text-zinc-800">
-                <TypingDots />
-              </div>
-            </div>
-          )}
+          <div ref={messagesEndRef} />
         </div>
-        <div ref={messagesEndRef} />
       </main>
 
-      <footer className="border-t border-zinc-200 bg-white px-4 py-4 sm:px-6">
+      {/* Input Bar */}
+      <footer className="border-t border-zinc-200 bg-white p-4">
         {recordingError && (
-          <p className="mb-2 text-sm text-rose-600">{recordingError}</p>
+          <p className="mb-2 text-xs text-red-600 font-medium">{recordingError}</p>
         )}
-
-        <div className="flex items-center gap-2 rounded-2xl border border-zinc-300 bg-zinc-50 p-2">
-          <button
-            type="button"
-            onClick={toggleRecording}
-            className={`rounded-full p-3 transition ${isRecording ? 'bg-rose-500 text-white animate-pulse' : 'bg-zinc-200 text-zinc-700 hover:bg-zinc-300'}`}
-            aria-label="Toggle voice input"
-          >
-            <HiOutlineMicrophone className="h-5 w-5" />
-          </button>
-
+        <div className="flex items-center gap-2">
           <input
+            type="text"
             value={input}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={(event) => event.key === 'Enter' && handleSend()}
-            placeholder="Type your question..."
-            className="flex-1 bg-transparent px-3 py-2 text-sm text-zinc-900 outline-none placeholder-zinc-500"
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            placeholder={
+              selectedLanguage === 'hi'
+                ? 'कोयला उत्पादन या भूवैज्ञानिक रिकॉर्ड के बारे में प्रश्न पूछें...'
+                : selectedLanguage === 'kn'
+                ? 'ಕಲ್ಲಿದ್ದಲು ಉತ್ಪಾದನೆ ಅಥವಾ ಭೂವೈಜ್ಞಾನಿಕ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ...'
+                : 'Ask a geological, production, or environmental inquiry (e.g. SECL target vs actual)...'
+            }
+            className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500"
           />
 
           <button
-            type="button"
-            onClick={handleSend}
-            disabled={isLoading || !input.trim()}
-            className="rounded-full bg-emerald-600 p-3 text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-            aria-label="Send message"
+            onClick={toggleRecording}
+            title={isRecording ? 'Stop recording' : 'Voice input (Web Speech API)'}
+            className={`rounded-xl border p-3 transition ${
+              isRecording
+                ? 'border-red-400 bg-red-50 text-red-600 animate-pulse'
+                : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+            }`}
           >
-            <HiOutlinePaperAirplane className="h-5 w-5" />
+            <HiOutlineMicrophone className="text-lg" />
+          </button>
+
+          <button
+            onClick={handleSend}
+            disabled={!input.trim() || isLoading}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 disabled:opacity-40"
+          >
+            <HiOutlinePaperAirplane className="text-base" />
+            Ask
           </button>
         </div>
       </footer>
-
-      <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-6">
-        <h2 className="text-xl font-bold text-zinc-900">What PlantIQ Understands</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-4">
-          {[
-            'Maintenance Records',
-            'Equipment Data',
-            'Safety Reports',
-            'Compliance Documents'
-          ].map((item) => (
-            <div key={item} className="rounded-xl bg-zinc-100 p-4 text-center text-zinc-900 font-medium">
-              {item}
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

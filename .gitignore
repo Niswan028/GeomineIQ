@@ -4,3 +4,6 @@ backend/uploads/
 backend/*.log
 *.log
 sample.pdf
+*.traineddata
+test_documents/temp*
+test_documents/temp_*

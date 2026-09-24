@@ -17,6 +17,15 @@ import {
 
 const groups = [
   {
+    title: 'MINING INTELLIGENCE (SIH)',
+    items: [
+      { to: '/reports', label: 'Report Generator', icon: HiOutlineDocumentText },
+      { to: '/topics', label: 'Topics & Word Cloud', icon: HiOutlineChartBar },
+      { to: '/chat', label: 'Grounded Inquiry', icon: HiOutlineChatAlt2 },
+      { to: '/metrics', label: 'SIH KPI & Metrics', icon: HiOutlineClipboardCheck }
+    ]
+  },
+  {
     title: 'INTELLIGENCE',
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: HiOutlineViewGrid, end: true },

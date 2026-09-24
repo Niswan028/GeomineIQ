@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const mongoose = require('mongoose');
 const Document = require('../models/Document');
-const { extractText } = require('../middleware/textExtractor');
+const { extractText, extractDocument } = require('../middleware/textExtractor');
 const { chunkAndEmbed } = require('../middleware/embedder');
 const { buildKnowledgeGraph } = require('../middleware/graphBuilder');
 const { registerDocument } = require('../middleware/blockchain');
@@ -42,8 +42,14 @@ const upload = multer({
 
 function classifyDocumentType(filename, contentText = '') {
   const text = `${filename} ${contentText}`.toLowerCase();
+  if (text.includes('borehole') || text.includes('litholog') || text.includes('seam') || text.includes('stratigraphy')) return 'borehole_litholog';
+  if (text.includes('geological') || text.includes('reserve') || text.includes('exploration') || text.includes('cmpdi')) return 'geological_report';
+  if (text.includes('parliament') || text.includes('lok sabha') || text.includes('rajya sabha') || text.includes('question no') || text.includes('inquiry')) return 'parliamentary_inquiry';
+  if (text.includes('production') || text.includes('offtake') || text.includes('obr') || text.includes('overburden') || text.includes('target vs actual')) return 'production_offtake';
+  if (text.includes('environmental') || text.includes('clearance') || text.includes('moef') || text.includes('caaqm') || text.includes('air quality') || text.includes('reclamation')) return 'environmental_clearance';
+  if (text.includes('mine plan') || text.includes('feasibility') || text.includes('opencast') || text.includes('underground')) return 'mine_plan';
   if (text.includes('maintenance') || text.includes('work order')) return 'maintenance';
-  if (text.includes('safety') || text.includes('hazard')) return 'safety';
+  if (text.includes('safety') || text.includes('hazard') || text.includes('dgms')) return 'safety';
   if (text.includes('inspection')) return 'inspection';
   if (text.includes('manual') || text.includes('equipment')) return 'equipment';
   if (text.includes('oisd') || text.includes('factory act') || text.includes('regulation')) return 'regulation';
@@ -62,7 +68,6 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     const filePath = path.join(uploadsDir, req.file.filename);
 
     console.log('MongoDB connection state:', mongoose.connection.readyState);
-    // 0=disconnected, 1=connected, 2=connecting, 3=disconnecting
 
     console.log('3. Generating hash...');
     let hash = '';
@@ -74,11 +79,19 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     }
     console.log('4. Hash generated:', hash);
 
-    console.log('5. Classifying document type...');
-    const documentType = classifyDocumentType(req.file.originalname);
-    console.log('6. Document type:', documentType);
+    console.log('5. Extracting structured document & OCR...');
+    let docResult = { fullText: '', pages: [], metadata: { pageCount: 1, isScanned: false } };
+    try {
+      docResult = await extractDocument(filePath, req.file.mimetype, req.file.originalname);
+    } catch (err) {
+      console.error('Document extraction failed:', err.message);
+    }
 
-    console.log('7. Saving to MongoDB...');
+    console.log('6. Classifying document type...');
+    const documentType = classifyDocumentType(req.file.originalname, docResult.fullText);
+    console.log('7. Document type:', documentType);
+
+    console.log('8. Saving to MongoDB...');
     let savedDocument;
     try {
       const document = new Document({
@@ -89,55 +102,44 @@ router.post('/upload', upload.single('file'), async (req, res) => {
         fileUrl: `/uploads/${req.file.filename}`,
         hash,
         documentType,
-        status: 'uploaded'
+        extractedText: docResult.fullText || '',
+        pageCount: docResult.metadata?.pageCount || docResult.pages?.length || 1,
+        isScanned: docResult.metadata?.isScanned || false,
+        verified: true,
+        extractionTimestamp: new Date(),
+        pages: docResult.pages || [],
+        status: 'extracted'
       });
       savedDocument = await document.save();
     } catch (err) {
       console.error('Database save failed:', err.message);
       return res.status(500).json({ error: 'Database save failed: ' + err.message, stack: err.stack });
     }
-    console.log('8. Saved to MongoDB, id:', savedDocument._id);
-
-    console.log('9. Starting text extraction...');
-    let extractedText = '';
-    try {
-      extractedText = await extractText(filePath, req.file.mimetype);
-    } catch (err) {
-      console.error('Text extraction failed:', err.message);
-    }
-    console.log('10. Text extracted, length:', extractedText?.length);
-
-    let updatedDocument;
-    try {
-      updatedDocument = await Document.findByIdAndUpdate(
-        savedDocument._id,
-        { extractedText: extractedText || '', status: 'extracted' },
-        { new: true }
-      );
-    } catch (err) {
-      console.error('Database update failed:', err.message);
-      updatedDocument = savedDocument;
-    }
+    console.log('9. Saved to MongoDB, id:', savedDocument._id);
 
     const hasGroq = process.env.GROQ_API_KEY && process.env.GROQ_API_KEY !== 'your_groq_api_key';
 
-    console.log('11. Starting chunking and embedding...');
+    console.log('10. Starting chunking and embedding...');
     try {
-      const count = await chunkAndEmbed(updatedDocument._id, extractedText || '');
-      console.log(`[upload] Embedding completed successfully for document ${updatedDocument._id}; chunks=${count}`);
+      const count = await chunkAndEmbed(
+        savedDocument._id,
+        docResult.pages && docResult.pages.length > 0 ? docResult.pages : docResult.fullText,
+        savedDocument.originalName
+      );
+      console.log(`[upload] Embedding completed successfully for document ${savedDocument._id}; chunks=${count}`);
     } catch (err) {
       console.error('[upload] Chunking/embedding failed:', err.message);
       await Document.findByIdAndUpdate(savedDocument._id, { status: 'embedding_failed' });
       return res.status(500).json({ error: 'Chunking and embedding failed', details: err.message });
     }
 
-    console.log('12. Embedding complete');
-    console.log('13. Starting knowledge graph...');
+    console.log('11. Embedding complete');
+    console.log('12. Starting knowledge graph...');
 
     // Step 5 — Knowledge graph
     if (hasGroq) {
       try {
-        const graphStats = await buildKnowledgeGraph(updatedDocument._id, extractedText || '', updatedDocument.documentType);
+        const graphStats = await buildKnowledgeGraph(savedDocument._id, docResult.fullText || '', savedDocument.documentType);
         console.log(`Knowledge graph built for document ${updatedDocument._id}:`, graphStats);
       } catch (err) {
         console.error('Knowledge graph failed:', err.message);

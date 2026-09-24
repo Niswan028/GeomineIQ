@@ -14,6 +14,8 @@ import BlockchainAudit from './pages/BlockchainAudit';
 import AIMetrics from './pages/AIMetrics';
 import IndustrialVision from './pages/IndustrialVision';
 import PlantTwin from './pages/PlantTwin';
+import ReportGenerator from './pages/ReportGenerator';
+import TopicsWordCloud from './pages/TopicsWordCloud';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -75,6 +77,8 @@ function App() {
             <Route path="/" element={<Landing />} />
             <Route element={<Layout />}>
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/reports" element={<ReportGenerator />} />
+              <Route path="/topics" element={<TopicsWordCloud />} />
               <Route path="/upload" element={<Upload />} />
               <Route path="/chat" element={<Chat />} />
               <Route path="/graph" element={<Graph />} />

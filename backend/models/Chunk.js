@@ -6,6 +6,11 @@ const chunkSchema = new mongoose.Schema({
     ref: 'Document',
     required: true
   },
+  documentName: { type: String, default: '' },
+  pageNumber: { type: Number, default: 1 },
+  section: { type: String, default: '' },
+  verified: { type: Boolean, default: true },
+  extractionTimestamp: { type: Date, default: Date.now },
   chunkText: { type: String, required: true },
   embedding: { type: [Number], default: [] },
   chunkIndex: { type: Number, required: true }

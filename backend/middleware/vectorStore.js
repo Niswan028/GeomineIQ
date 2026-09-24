@@ -1,0 +1,156 @@
+const Chunk = require('../models/Chunk');
+const Document = require('../models/Document');
+const { generateEmbedding } = require('./embedder');
+const { getInMemoryChunks } = require('./memoryStore');
+
+/**
+ * Cosine similarity between two dense float vectors.
+ */
+function cosineSimilarity(vecA, vecB) {
+  if (!vecA || !vecB || vecA.length === 0 || vecB.length === 0) return 0;
+  if (vecA.length !== vecB.length) return 0;
+
+  let dotProduct = 0;
+  let normA = 0;
+  let normB = 0;
+
+  for (let i = 0; i < vecA.length; i++) {
+    dotProduct += vecA[i] * vecB[i];
+    normA += vecA[i] * vecA[i];
+    normB += vecB[i] * vecB[i];
+  }
+
+  if (normA === 0 || normB === 0) return 0;
+  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+/**
+ * Lexical / keyword scoring to boost exact mining terms, seam names, borehole IDs, and numbers.
+ */
+function computeLexicalScore(query, text) {
+  if (!query || !text) return 0;
+  const qTerms = query.toLowerCase().match(/\b[a-z0-9_-]{2,}\b/g) || [];
+  if (qTerms.length === 0) return 0;
+
+  const targetText = text.toLowerCase();
+  let hits = 0;
+  let exactMatchBoost = 0;
+
+  for (const term of qTerms) {
+    if (targetText.includes(term)) {
+      hits++;
+      // High boost for specific entity identifiers
+      if (/^(seam|bh|cmpdi|secl|mcl|bccl|ccl|ecl|ncl|wcl|\d+(\.\d+)?)/i.test(term)) {
+        exactMatchBoost += 0.2;
+      }
+    }
+  }
+
+  const baseScore = hits / qTerms.length;
+  return Math.min(1.0, baseScore + exactMatchBoost);
+}
+
+/**
+ * Hybrid retrieval engine combining dense vector embeddings and lexical matching.
+ * Implements filtering by subsidiary, documentType, and verified status.
+ */
+async function hybridRetrieve({
+  query,
+  filter = {},
+  topK = 5,
+  alpha = 0.75, // Weight on dense vector similarity (0.75 vector, 0.25 lexical)
+  minScore = 0.20
+}) {
+  const startTime = Date.now();
+
+  // 1. Generate local dense query embedding
+  const queryEmbedding = await generateEmbedding(query);
+
+  // 2. Fetch candidate chunks from MongoDB, falling back to inMemoryChunks
+  let candidates = [];
+  try {
+    const mongoose = require('mongoose');
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      const chunkFilter = {};
+      if (filter.verifiedOnly) {
+        chunkFilter.verified = true;
+      }
+      if (filter.documentName) {
+        chunkFilter.documentName = new RegExp(filter.documentName, 'i');
+      }
+
+      if (filter.documentType) {
+        const matchingDocs = await Document.find({ documentType: filter.documentType }).select('_id');
+        const docIds = matchingDocs.map(d => d._id);
+        chunkFilter.documentId = { $in: docIds };
+      }
+
+      candidates = await Chunk.find(chunkFilter).populate('documentId', 'originalName filename documentType uploadDate verified');
+    }
+  } catch (err) {
+    // Non-fatal if MongoDB is disconnected in standalone demo mode
+  }
+
+  if (!candidates || candidates.length === 0) {
+    const memChunks = getInMemoryChunks();
+    candidates = memChunks.filter(c => {
+      if (filter.verifiedOnly && c.verified === false) return false;
+      if (filter.documentName && !new RegExp(filter.documentName, 'i').test(c.documentName)) return false;
+      if (filter.documentType && c.documentType !== filter.documentType) return false;
+      return true;
+    });
+  }
+
+  if (!candidates || candidates.length === 0) {
+    return {
+      query,
+      results: [],
+      totalCandidates: 0,
+      elapsedMs: Date.now() - startTime
+    };
+  }
+
+  // 3. Calculate hybrid scores
+  const scored = candidates
+    .filter(c => Array.isArray(c.embedding) && c.embedding.length > 0)
+    .map(chunk => {
+      const vecScore = cosineSimilarity(queryEmbedding, chunk.embedding);
+      const lexScore = computeLexicalScore(query, chunk.chunkText);
+      const combinedScore = (alpha * vecScore) + ((1 - alpha) * lexScore);
+
+      // Extract document metadata
+      const docName = chunk.documentName || chunk.documentId?.originalName || chunk.documentId?.filename || 'Unknown Document';
+      const docType = chunk.documentType || chunk.documentId?.documentType || 'general';
+
+      return {
+        chunkId: chunk._id,
+        documentId: chunk.documentId?._id || chunk.documentId,
+        sourceDocumentName: docName,
+        pageNumber: chunk.pageNumber || 1,
+        section: chunk.section || `Page ${chunk.pageNumber || 1}`,
+        extractionTimestamp: chunk.extractionTimestamp || chunk.createdAt || new Date(),
+        verified: chunk.verified !== false,
+        documentType: docType,
+        chunkText: chunk.chunkText,
+        denseScore: Number(vecScore.toFixed(4)),
+        lexicalScore: Number(lexScore.toFixed(4)),
+        relevanceScore: Number(combinedScore.toFixed(4))
+      };
+    })
+    .filter(item => item.relevanceScore >= minScore)
+    .sort((a, b) => b.relevanceScore - a.relevanceScore)
+    .slice(0, topK);
+
+  return {
+    query,
+    results: scored,
+    totalCandidates: candidates.length,
+    elapsedMs: Date.now() - startTime
+  };
+}
+
+module.exports = {
+  cosineSimilarity,
+  computeLexicalScore,
+  hybridRetrieve
+};
