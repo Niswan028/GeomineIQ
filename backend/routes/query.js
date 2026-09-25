@@ -29,8 +29,10 @@ function getClients() {
 /**
  * Fallback deterministic grounded synthesizer for airgapped / offline environments.
  */
-function extractDeterministicGroundedAnswer(question, topChunks) {
+function extractDeterministicGroundedAnswer(question, topChunks, language = 'en') {
   if (!topChunks || topChunks.length === 0) {
+    if (language === 'hi') return 'इस प्रश्न से संबंधित कोई भूवैज्ञानिक या खनन दस्तावेज़ नहीं मिले।';
+    if (language === 'kn') return 'ಈ ಪ್ರಶ್ನೆಗೆ ಸಂಬಂಧಿಸಿದ ಯಾವುದೇ ಗಣಿಗಾರಿಕೆ ಅಥವಾ ಭೂವೈಜ್ಞಾನಿಕ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.';
     return 'No relevant geological or mining documents found in the knowledge base for this query.';
   }
 
@@ -53,16 +55,26 @@ function extractDeterministicGroundedAnswer(question, topChunks) {
     }
   }
 
-  if (relevantSentences.length > 0) {
-    const uniqueLines = [...new Set(relevantSentences.map(s => s.line))].slice(0, 5);
-    const primarySource = topChunks[0];
-    return `Based on verified records in **${primarySource.sourceDocumentName}** (Page ${primarySource.pageNumber}):\n\n` +
-      uniqueLines.map(l => `• ${l}`).join('\n') +
-      `\n\n*Source Reference: ${primarySource.sourceDocumentName}, Section: ${primarySource.section} (Page ${primarySource.pageNumber})*`;
+  const primarySource = topChunks[0];
+  let leadIn = `Based on verified records in **${primarySource.sourceDocumentName}** (Page ${primarySource.pageNumber}):`;
+  let refText = `*Source Reference: ${primarySource.sourceDocumentName}, Section: ${primarySource.section} (Page ${primarySource.pageNumber})*`;
+
+  if (language === 'hi') {
+    leadIn = `सत्यापित रिकॉर्ड **${primarySource.sourceDocumentName}** (पृष्ठ ${primarySource.pageNumber}) के अनुसार:`;
+    refText = `*स्रोत संदर्भ: ${primarySource.sourceDocumentName}, अनुभाग: ${primarySource.section} (पृष्ठ ${primarySource.pageNumber})*`;
+  } else if (language === 'kn') {
+    leadIn = `ಪರಿಶೀಲಿಸಿದ ದಾಖಲೆ **${primarySource.sourceDocumentName}** (ಪುಟ ${primarySource.pageNumber}) ಪ್ರಕಾರ:`;
+    refText = `*ಮೂಲ ಉಲ್ಲೇಖ: ${primarySource.sourceDocumentName}, ವಿಭಾಗ: ${primarySource.section} (ಪುಟ ${primarySource.pageNumber})*`;
   }
 
-  const lead = topChunks[0];
-  return `According to **${lead.sourceDocumentName}** (Page ${lead.pageNumber}):\n"${lead.chunkText.substring(0, 320)}..."`;
+  if (relevantSentences.length > 0) {
+    const uniqueLines = [...new Set(relevantSentences.map(s => s.line))].slice(0, 5);
+    return `${leadIn}\n\n` +
+      uniqueLines.map(l => `• ${l}`).join('\n') +
+      `\n\n${refText}`;
+  }
+
+  return `${leadIn}\n"${primarySource.chunkText.substring(0, 320)}..."\n\n${refText}`;
 }
 
 /**
@@ -192,8 +204,8 @@ GROUNDED ANSWER:`;
 
     // High-availability fallback if external LLM APIs are not connected
     if (!answer) {
-      console.log('[query] Generating deterministic grounded answer from verified chunks...');
-      answer = extractDeterministicGroundedAnswer(question, topChunks);
+      console.log(`[query] Generating deterministic grounded answer from verified chunks (language: ${language})...`);
+      answer = extractDeterministicGroundedAnswer(question, topChunks, language);
     }
 
     // 4. Save to Query audit collection if MongoDB is connected

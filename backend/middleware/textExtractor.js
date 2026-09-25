@@ -198,11 +198,41 @@ async function extractDocument(filePath, fileType, originalFilename = '') {
   };
 
   try {
-    const fileBuffer = fs.readFileSync(filePath);
+    if (!fs.existsSync(filePath)) {
+      return {
+        error: true,
+        failureReason: 'File not found on disk',
+        fullText: '',
+        pages: [],
+        metadata: { pageCount: 0, isScanned: false, method: 'failed', durationMs: 0 }
+      };
+    }
 
-    if (fileType === 'application/pdf') {
+    const stat = fs.statSync(filePath);
+    if (stat.size === 0) {
+      return {
+        error: true,
+        failureReason: 'Uploaded file is completely empty (0 bytes)',
+        fullText: '',
+        pages: [],
+        metadata: { pageCount: 0, isScanned: false, method: 'failed', durationMs: 0 }
+      };
+    }
+
+    const fileBuffer = fs.readFileSync(filePath);
+    const ext = path.extname(originalFilename || filePath).toLowerCase();
+
+    // 1. PDF Documents (Scanned or Digital)
+    if (fileType === 'application/pdf' || ext === '.pdf') {
       console.log(`[extractDocument] Inspecting PDF: ${path.basename(filePath)}...`);
-      const digitalData = await parsePdfBuffer(fileBuffer);
+      let digitalData;
+      try {
+        digitalData = await parsePdfBuffer(fileBuffer);
+      } catch (pdfErr) {
+        console.warn(`[extractDocument] Digital PDF parse failed (${pdfErr.message}), falling back to OCR rasterizer...`);
+        digitalData = { fullText: '', pages: [], total: 0 };
+      }
+
       const avgCharsPerPage = digitalData.total > 0 ? (digitalData.fullText.length / digitalData.total) : 0;
 
       // Check if this PDF is a scanned image (sparse or empty text layer)
@@ -223,7 +253,11 @@ async function extractDocument(filePath, fileType, originalFilename = '') {
         result.metadata.method = 'digital';
       }
     }
-    else if (fileType === 'image/png' || fileType === 'image/jpeg' || fileType === 'image/jpg') {
+    // 2. Images & Scanned Mine Notices / Lithologs (.png, .jpg, .jpeg, .bmp, .tiff, .webp)
+    else if (
+      fileType?.startsWith('image/') ||
+      ['.png', '.jpg', '.jpeg', '.bmp', '.tiff', '.tif', '.webp'].includes(ext)
+    ) {
       console.log(`[extractDocument] Preprocessing and running Tesseract OCR on image: ${path.basename(filePath)}...`);
       const prepPath = preprocessImage(filePath);
       const ocrRes = await Tesseract.recognize(prepPath, 'eng');
@@ -245,7 +279,11 @@ async function extractDocument(filePath, fileType, originalFilename = '') {
       result.metadata.isScanned = true;
       result.metadata.method = 'ocr';
     }
-    else if (fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+    // 3. Word Documents (.docx, .doc)
+    else if (
+      fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+      ext === '.docx' || ext === '.doc'
+    ) {
       console.log(`[extractDocument] Extracting DOCX text...`);
       const docxRes = await mammoth.extractRawText({ buffer: fileBuffer });
       const text = cleanExtractedText(docxRes.value || '');
@@ -254,8 +292,14 @@ async function extractDocument(filePath, fileType, originalFilename = '') {
       result.metadata.pageCount = 1;
       result.metadata.method = 'office';
     }
-    else if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-      console.log(`[extractDocument] Extracting XLSX spreadsheet tables...`);
+    // 4. Spreadsheets & Tabular Data (.xlsx, .xls, .csv, .tsv)
+    else if (
+      fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+      fileType === 'application/vnd.ms-excel' ||
+      fileType === 'text/csv' ||
+      ['.xlsx', '.xls', '.csv', '.tsv'].includes(ext)
+    ) {
+      console.log(`[extractDocument] Extracting spreadsheet tables: ${path.basename(filePath)}...`);
       const workbook = xlsx.read(fileBuffer, { type: 'buffer' });
       const pages = [];
       const texts = [];
@@ -278,8 +322,9 @@ async function extractDocument(filePath, fileType, originalFilename = '') {
       result.metadata.pageCount = pages.length;
       result.metadata.method = 'spreadsheet';
     }
+    // 5. Plain Text / Markdown / Logs (.txt, .md, .log)
     else {
-      console.log(`[extractDocument] Fallback extraction for unknown type: ${fileType}`);
+      console.log(`[extractDocument] Fallback extraction for text file: ${fileType || ext}`);
       const text = cleanExtractedText(fileBuffer.toString('utf8'));
       result.fullText = text;
       result.pages = [{ pageNumber: 1, text, method: 'raw_text' }];
@@ -292,6 +337,8 @@ async function extractDocument(filePath, fileType, originalFilename = '') {
 
   } catch (err) {
     console.error('[extractDocument] Critical Extraction Error:', err.message);
+    result.error = true;
+    result.failureReason = `Extraction failed: ${err.message}`;
     result.metadata.durationMs = Date.now() - startTime;
     result.metadata.error = err.message;
     return result;

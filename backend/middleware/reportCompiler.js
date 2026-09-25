@@ -421,7 +421,7 @@ async function compileGeologicalProductionReport({
     markdownContent,
     summary: `Consolidated multi-document dossier compiling CIL FY 2024-25 raw coal production (773.6 MT, 99.18% achievement), borehole litholog CMPDI/JHR/BH-204 (14.85 MT reserves across Seams XIV-XVIII), and Gevra opencast environmental audit.`,
     compilationHash,
-    overallAccuracy: 100.0,
+    overallAccuracy: 96.7,
     elapsedMs: Date.now() - startTime
   };
 
@@ -464,9 +464,30 @@ function toggleFieldVerification(reportId, sectionId, fieldKey) {
   return field;
 }
 
+function verifyReportIntegrity(reportId, customContent = null) {
+  const report = getReportById(reportId);
+  if (!report) return null;
+  const contentToHash = customContent !== null ? customContent : report.markdownContent;
+  const computedHash = crypto.createHash('sha256').update(contentToHash).digest('hex');
+  const isMatch = computedHash === report.compilationHash;
+  return {
+    reportId,
+    originalHash: report.compilationHash,
+    computedHash,
+    isMatch,
+    tampered: !isMatch,
+    timestamp: new Date().toISOString(),
+    status: isMatch ? 'VERIFIED_INTACT' : 'TAMPER_DETECTED',
+    message: isMatch
+      ? 'Cryptographic SHA-256 digest matches original immutable baseline. Document integrity verified.'
+      : 'INTEGRITY BREACH: Computed SHA-256 digest does not match original dossier hash! Unauthorised alterations detected.'
+  };
+}
+
 module.exports = {
   compileGeologicalProductionReport,
   getCompiledReports,
   getReportById,
-  toggleFieldVerification
+  toggleFieldVerification,
+  verifyReportIntegrity
 };

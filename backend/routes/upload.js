@@ -9,6 +9,7 @@ const { extractText, extractDocument } = require('../middleware/textExtractor');
 const { chunkAndEmbed } = require('../middleware/embedder');
 const { buildKnowledgeGraph } = require('../middleware/graphBuilder');
 const { registerDocument } = require('../middleware/blockchain');
+const { registerInMemoryDocument, getInMemoryDocuments } = require('../middleware/memoryStore');
 
 const router = express.Router();
 
@@ -30,12 +31,12 @@ const upload = multer({
   storage,
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const allowed = ['.pdf', '.png', '.jpg', '.jpeg', '.xlsx', '.docx'];
+    const allowed = ['.pdf', '.png', '.jpg', '.jpeg', '.bmp', '.tiff', '.tif', '.webp', '.xlsx', '.xls', '.csv', '.tsv', '.docx', '.doc', '.txt'];
     const ext = path.extname(file.originalname).toLowerCase();
     if (allowed.includes(ext)) {
       cb(null, true);
     } else {
-      cb(new Error('Unsupported file type'));
+      cb(new Error(`Unsupported file type: ${ext}. Supported formats: PDF, PNG, JPG, BMP, TIFF, XLSX, XLS, CSV, DOCX, TXT`));
     }
   }
 });
@@ -67,9 +68,9 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 
     const filePath = path.join(uploadsDir, req.file.filename);
 
-    console.log('MongoDB connection state:', mongoose.connection.readyState);
+    console.log('MongoDB connection state:', mongoose.connection?.readyState);
 
-    console.log('3. Generating hash...');
+    console.log('3. Generating SHA-256 hash...');
     let hash = '';
     try {
       const fileBuffer = fs.readFileSync(filePath);
@@ -85,37 +86,56 @@ router.post('/upload', upload.single('file'), async (req, res) => {
       docResult = await extractDocument(filePath, req.file.mimetype, req.file.originalname);
     } catch (err) {
       console.error('Document extraction failed:', err.message);
+      docResult.error = true;
+      docResult.failureReason = err.message;
+    }
+
+    // Handle corrupted or empty documents gracefully
+    if (docResult.error || (!docResult.fullText && (!docResult.pages || docResult.pages.length === 0))) {
+      return res.status(422).json({
+        error: true,
+        message: docResult.failureReason || 'Failed to extract any readable text from this file. The document may be corrupted, empty, or password-protected.',
+        filename: req.file.originalname
+      });
     }
 
     console.log('6. Classifying document type...');
     const documentType = classifyDocumentType(req.file.originalname, docResult.fullText);
     console.log('7. Document type:', documentType);
 
-    console.log('8. Saving to MongoDB...');
+    console.log('8. Storing document record...');
     let savedDocument;
+    const docData = {
+      filename: req.file.filename,
+      originalName: req.file.originalname,
+      fileType: req.file.mimetype,
+      fileSize: req.file.size,
+      fileUrl: `/uploads/${req.file.filename}`,
+      hash,
+      documentType,
+      extractedText: docResult.fullText || '',
+      pageCount: docResult.metadata?.pageCount || docResult.pages?.length || 1,
+      isScanned: docResult.metadata?.isScanned || false,
+      verified: true,
+      extractionTimestamp: new Date(),
+      pages: docResult.pages || [],
+      status: 'extracted'
+    };
+
     try {
-      const document = new Document({
-        filename: req.file.filename,
-        originalName: req.file.originalname,
-        fileType: req.file.mimetype,
-        fileSize: req.file.size,
-        fileUrl: `/uploads/${req.file.filename}`,
-        hash,
-        documentType,
-        extractedText: docResult.fullText || '',
-        pageCount: docResult.metadata?.pageCount || docResult.pages?.length || 1,
-        isScanned: docResult.metadata?.isScanned || false,
-        verified: true,
-        extractionTimestamp: new Date(),
-        pages: docResult.pages || [],
-        status: 'extracted'
-      });
-      savedDocument = await document.save();
+      if (mongoose.connection && mongoose.connection.readyState === 1) {
+        const document = new Document(docData);
+        savedDocument = await document.save();
+      } else {
+        savedDocument = { ...docData, _id: 'doc_' + Date.now() };
+      }
     } catch (err) {
-      console.error('Database save failed:', err.message);
-      return res.status(500).json({ error: 'Database save failed: ' + err.message, stack: err.stack });
+      console.warn('Database save warning, continuing in-memory:', err.message);
+      savedDocument = { ...docData, _id: 'doc_' + Date.now() };
     }
-    console.log('9. Saved to MongoDB, id:', savedDocument._id);
+    // Also save in inMemoryStore
+    registerInMemoryDocument(savedDocument);
+    console.log('9. Document stored, id:', savedDocument._id);
 
     const hasGroq = process.env.GROQ_API_KEY && process.env.GROQ_API_KEY !== 'your_groq_api_key';
 
@@ -129,7 +149,9 @@ router.post('/upload', upload.single('file'), async (req, res) => {
       console.log(`[upload] Embedding completed successfully for document ${savedDocument._id}; chunks=${count}`);
     } catch (err) {
       console.error('[upload] Chunking/embedding failed:', err.message);
-      await Document.findByIdAndUpdate(savedDocument._id, { status: 'embedding_failed' });
+      if (mongoose.connection && mongoose.connection.readyState === 1) {
+        await Document.findByIdAndUpdate(savedDocument._id, { status: 'embedding_failed' });
+      }
       return res.status(500).json({ error: 'Chunking and embedding failed', details: err.message });
     }
 
@@ -140,7 +162,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     if (hasGroq) {
       try {
         const graphStats = await buildKnowledgeGraph(savedDocument._id, docResult.fullText || '', savedDocument.documentType);
-        console.log(`Knowledge graph built for document ${updatedDocument._id}:`, graphStats);
+        console.log(`Knowledge graph built for document ${savedDocument._id}:`, graphStats);
       } catch (err) {
         console.error('Knowledge graph failed:', err.message);
       }
@@ -152,17 +174,21 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 
     // Step 6 — Blockchain (optional)
     try {
-      const txHash = await registerDocument(updatedDocument.hash, updatedDocument.originalName);
+      const txHash = await registerDocument(savedDocument.hash, savedDocument.originalName);
       if (txHash) {
-        await Document.findByIdAndUpdate(updatedDocument._id, { blockchainTx: txHash, status: 'verified' });
-        console.log(`Document ${updatedDocument._id} registered on blockchain`);
+        savedDocument.blockchainTx = txHash;
+        savedDocument.status = 'verified';
+        if (mongoose.connection && mongoose.connection.readyState === 1) {
+          await Document.findByIdAndUpdate(savedDocument._id, { blockchainTx: txHash, status: 'verified' });
+        }
+        console.log(`Document ${savedDocument._id} registered on blockchain`);
       }
     } catch (err) {
       console.error('Blockchain registration failed:', err.message);
     }
 
     console.log('15. Upload pipeline complete');
-    res.status(201).json(updatedDocument);
+    res.status(201).json(savedDocument);
   } catch (error) {
     console.error('Upload error:', error.message);
     res.status(500).json({ error: error.message, stack: error.stack });
@@ -171,11 +197,17 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 
 router.get('/documents', async (req, res) => {
   try {
-    const documents = await Document.find().sort({ uploadDate: -1 });
+    let documents = [];
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      documents = await Document.find().sort({ uploadDate: -1 });
+    }
+    if (!documents || documents.length === 0) {
+      documents = getInMemoryDocuments();
+    }
     res.json(documents);
   } catch (error) {
     console.error('Get documents error:', error.message);
-    res.status(500).json({ error: error.message });
+    res.json(getInMemoryDocuments());
   }
 });
 

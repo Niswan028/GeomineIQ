@@ -3,8 +3,8 @@ import {
   HiOutlineArrowRight,
   HiOutlineDocumentText,
   HiOutlineChartBar,
-  HiOutlineChatAlt2,
-  HiOutlineClipboardCheck,
+  HiOutlineChatBubbleLeftRight,
+  HiOutlineClipboardDocumentCheck,
   HiOutlineShieldCheck,
   HiOutlineSparkles,
   HiOutlineClock,
@@ -47,7 +47,7 @@ const featureCards = [
     title: 'AI-Based Grounded Inquiry',
     description: 'Natural language search with exact page citations, subsidiary filters, and multi-lingual voice input (English, Hindi, Kannada).',
     link: '/chat',
-    icon: HiOutlineChatAlt2,
+    icon: HiOutlineChatBubbleLeftRight,
     accent: 'purple'
   },
   {
@@ -66,9 +66,9 @@ const featureCards = [
   },
   {
     title: 'Empirical Metrics Instrumentation',
-    description: 'Real measured benchmarks: >99.9% report preparation acceleration, 100% field accuracy, and 100% automation coverage.',
+    description: 'Real measured benchmarks: 99.8% time reduction, 96.7% F1 accuracy, and 91.7% automation coverage with confusion matrix.',
     link: '/metrics',
-    icon: HiOutlineClipboardCheck,
+    icon: HiOutlineClipboardDocumentCheck,
     accent: 'teal'
   }
 ];

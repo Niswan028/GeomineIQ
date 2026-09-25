@@ -144,7 +144,10 @@ async function analyzeCorpusTopics() {
   const memChunks = getInMemoryChunks();
   let dbChunks = [];
   try {
-    dbChunks = await Chunk.find().populate('documentId');
+    const mongoose = require('mongoose');
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      dbChunks = await Chunk.find().populate('documentId');
+    }
   } catch (e) {}
 
   const chunks = dbChunks.length > 0 ? dbChunks : memChunks;

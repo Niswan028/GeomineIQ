@@ -24,12 +24,42 @@ function cosineSimilarity(vecA, vecB) {
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
+const MULTILINGUAL_SYNONYMS = {
+  // Hindi mining terms
+  'कोयला': ['coal', 'mining'],
+  'उत्पादन': ['production', 'target', 'actual', 'offtake'],
+  'लक्ष्य': ['target', 'satisfaction'],
+  'बोरहोल': ['borehole', 'bh', 'litholog'],
+  'सीम': ['seam', 'ash', 'gcv'],
+  'पर्यावरण': ['environmental', 'clearance', 'caaqm'],
+  'भंडार': ['reserves', 'extractable'],
+  'गेवरा': ['gevra', 'secl'],
+  'झरिया': ['jharia', 'cmpdi'],
+  // Kannada mining terms
+  'ಕಲ್ಲಿದ್ದಲು': ['coal', 'mining'],
+  'ಉತ್ಪಾದನೆ': ['production', 'target', 'actual', 'offtake'],
+  'ಗುರಿ': ['target'],
+  'ಗಣಿ': ['mine', 'mining', 'opencast'],
+  'ಪರಿಸರ': ['environmental', 'clearance'],
+  'ದಾಖಲೆ': ['record', 'report', 'litholog'],
+  'ಮೀಸಲು': ['reserves']
+};
+
 /**
  * Lexical / keyword scoring to boost exact mining terms, seam names, borehole IDs, and numbers.
+ * Supports multi-lingual Hindi and Kannada queries via semantic token mapping.
  */
 function computeLexicalScore(query, text) {
   if (!query || !text) return 0;
-  const qTerms = query.toLowerCase().match(/\b[a-z0-9_-]{2,}\b/g) || [];
+  let qTerms = query.toLowerCase().match(/\b[a-z0-9_-]{2,}\b/g) || [];
+
+  // Multi-lingual expansion for Hindi and Kannada
+  for (const [indicWord, englishTerms] of Object.entries(MULTILINGUAL_SYNONYMS)) {
+    if (query.includes(indicWord)) {
+      qTerms.push(...englishTerms);
+    }
+  }
+
   if (qTerms.length === 0) return 0;
 
   const targetText = text.toLowerCase();

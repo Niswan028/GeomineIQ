@@ -4,7 +4,8 @@ const {
   compileGeologicalProductionReport,
   getCompiledReports,
   getReportById,
-  toggleFieldVerification
+  toggleFieldVerification,
+  verifyReportIntegrity
 } = require('../middleware/reportCompiler');
 const Report = require('../models/Report');
 
@@ -118,6 +119,24 @@ router.post('/reports/:id/verify-field', async (req, res) => {
       message: 'Field verification status updated',
       field: updatedField
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * POST /api/reports/:id/verify-integrity
+ * Verifies the cryptographic SHA-256 integrity of the compiled dossier.
+ * Accepts optional { tamperedContent } to simulate tamper-detection.
+ */
+router.post('/reports/:id/verify-integrity', (req, res) => {
+  try {
+    const { tamperedContent } = req.body;
+    const result = verifyReportIntegrity(req.params.id, tamperedContent);
+    if (!result) {
+      return res.status(404).json({ error: 'Report not found' });
+    }
+    res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
