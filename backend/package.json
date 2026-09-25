@@ -3,7 +3,8 @@
   "version": "2.0.0",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node validate_end_to_end.js",
+    "test:e2e": "node validate_end_to_end.js",
     "start": "node server.js"
   },
   "keywords": [],
