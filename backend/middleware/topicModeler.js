@@ -202,7 +202,7 @@ async function analyzeCorpusTopics() {
 
   // 3. BERTopic-style semantic clustering over chunk embeddings
   const validChunks = chunks.filter(c => Array.isArray(c.embedding) && c.embedding.length > 0);
-  const k = Math.min(3, Math.max(2, validChunks.length));
+  const k = Math.min(3, Math.max(1, validChunks.length));
 
   let topics = [];
 
@@ -293,6 +293,10 @@ async function analyzeCorpusTopics() {
     // Sort by rank and chunk count
     topics.sort((a, b) => b.chunkCount - a.chunkCount);
     topics.forEach((t, idx) => { t.rank = idx + 1; });
+  }
+
+  if (topics.length === 0) {
+    topics = getSeededTopicModel().topics;
   }
 
   return {
