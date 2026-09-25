@@ -9,17 +9,33 @@ import Button from '../components/ui/Button';
 const fileTypes = {
   pdf: { label: 'PDF', icon: BsFiletypePdf, accept: '.pdf' },
   docx: { label: 'DOCX', icon: BsFiletypeDoc, accept: '.docx' },
+  doc: { label: 'DOC', icon: BsFiletypeDoc, accept: '.doc' },
   xlsx: { label: 'XLSX', icon: BsFiletypeXlsx, accept: '.xlsx' },
+  xls: { label: 'XLS', icon: BsFiletypeXlsx, accept: '.xls' },
+  csv: { label: 'CSV', icon: BsFiletypeXlsx, accept: '.csv' },
+  tsv: { label: 'TSV', icon: BsFiletypeXlsx, accept: '.tsv' },
   png: { label: 'PNG', icon: HiOutlinePhoto, accept: '.png' },
-  jpg: { label: 'JPG', icon: HiOutlinePhoto, accept: '.jpg,.jpeg' }
+  jpg: { label: 'JPG', icon: HiOutlinePhoto, accept: '.jpg,.jpeg' },
+  jpeg: { label: 'JPEG', icon: HiOutlinePhoto, accept: '.jpeg' },
+  bmp: { label: 'BMP', icon: HiOutlinePhoto, accept: '.bmp' },
+  tiff: { label: 'TIFF', icon: HiOutlinePhoto, accept: '.tiff,.tif' },
+  tif: { label: 'TIF', icon: HiOutlinePhoto, accept: '.tif' },
+  txt: { label: 'TXT', icon: HiOutlineDocument, accept: '.txt' }
 };
 
 const acceptedMime = [
   'application/pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/msword',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel',
+  'text/csv',
+  'text/tab-separated-values',
   'image/png',
-  'image/jpeg'
+  'image/jpeg',
+  'image/bmp',
+  'image/tiff',
+  'text/plain'
 ];
 
 function formatSize(bytes) {
@@ -114,8 +130,8 @@ export default function Upload() {
       setSelectedFile(null);
       await fetchDocuments();
     } catch (err) {
-      console.error('Upload error', err);
-      setError('Upload failed. Please try again.');
+      const serverError = err.response?.data?.message || err.response?.data?.error || err.message;
+      setError(serverError || 'Upload failed. Please try again.');
     } finally {
       setUploading(false);
       setUploadProgress(0);
