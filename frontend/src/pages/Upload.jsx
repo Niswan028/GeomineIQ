@@ -129,9 +129,9 @@ export default function Upload() {
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader
-        label="Document Upload"
-        title="Feed the AI Knowledge Engine"
-        description="Upload operational procedures, inspection records, and manuals to build PlantIQ’s intelligence base."
+        label="Document Ingestion & Multi-Format OCR"
+        title="Ingest Geological & Mining Documents"
+        description="Upload scanned borehole lithologs, parliamentary replies, subsidiary spreadsheets, and statutory environmental notices into GeoMineIQ."
         actions={
           <Button type="button" variant="secondary" onClick={handleBrowse}>
             <HiOutlineCloudArrowUp className="h-4 w-4" />

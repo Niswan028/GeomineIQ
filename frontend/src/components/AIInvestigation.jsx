@@ -45,7 +45,7 @@ export default function AIInvestigation({ isOpen = false, onClose }) {
             </div>
             <h2 className="mt-4 text-2xl font-semibold text-zinc-950 sm:text-3xl">Industrial investigation in progress</h2>
             <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
-              PlantIQ is tracing the automotive manufacturing plant scenario around Hydraulic Pump P-204 to surface the most likely failure cause and the recommended action.
+              GeoMineIQ is tracing the CMPDI/CIL opencast mining scenario around Heavy Earth Moving Machinery (HEMM) Dragline DL-204 to surface the root cause and recommended statutory action.
             </p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700 transition hover:border-emerald-300 hover:text-emerald-700">

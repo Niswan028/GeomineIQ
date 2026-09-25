@@ -26,12 +26,12 @@ console.log('HF_API_KEY:', process.env.HF_API_KEY ? 'loaded' : 'MISSING');
 
 const app = express();
 app.use(cors({
-  origin: ['http://localhost:5173', 'https://plantiqeconomic.netlify.app'],
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://geomineiq.netlify.app'],
   credentials: true
 }));
 app.use(express.json());
 
-const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/plantiq';
+const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/geomineiq';
 
 mongoose.model('Document', Document.schema);
 mongoose.model('Chunk', Chunk.schema);
@@ -65,7 +65,7 @@ app.use('/api', require('./routes/dashboard'));
 app.use('/api', require('./routes/alerts'));
 
 app.get('/', (req, res) => {
-  res.json({ message: 'PlantIQ backend running' });
+  res.json({ message: 'GeoMineIQ CMPDI/CIL Mining Document Platform backend running' });
 });
 
 async function bootstrapCorpus() {

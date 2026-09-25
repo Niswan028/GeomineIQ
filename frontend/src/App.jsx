@@ -31,7 +31,7 @@ class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #f7f7f7 100%)', color: '#111827', padding: '2rem', minHeight: '100vh' }}>
-          <h1 style={{ color: '#10b981' }}>PlantIQ</h1>
+          <h1 style={{ color: '#10b981' }}>GeoMineIQ</h1>
           <p>Something went wrong. Please refresh the page.</p>
           <pre style={{ color: '#ef4444', fontSize: '12px', marginTop: '1rem' }}>
             {this.state.error?.message}
@@ -96,7 +96,7 @@ function App() {
           {showInstall && (
             <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
               <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-white shadow-lg shadow-emerald-950/30">
-                <span>Install PlantIQ on your device for offline access</span>
+                <span>Install GeoMineIQ on your device for offline geological access</span>
                 <button
                   type="button"
                   className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-slate-100"

@@ -3,7 +3,7 @@ const { extractText } = require('./backend/middleware/textExtractor');
 
 async function testCurrentExtractor() {
   console.log('====================================================');
-  console.log('TESTING CURRENT PLANTIQ TEXT EXTRACTOR');
+  console.log('TESTING CURRENT GEOMINEIQ TEXT EXTRACTOR');
   console.log('====================================================\n');
 
   const testFiles = [

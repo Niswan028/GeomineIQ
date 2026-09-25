@@ -45,7 +45,7 @@ export default function VisionIntelligencePanel({
             </div>
             <h1 className="mt-4 text-3xl font-semibold text-zinc-950 sm:text-4xl">Convert engineering drawings into operational knowledge</h1>
             <p className="mt-3 max-w-2xl text-zinc-600">
-              PlantIQ interprets P&ID diagrams, equipment layouts, and maintenance drawings into structured asset intelligence for faster operations review.
+              GeoMineIQ interprets geological maps, mine plans, borehole litholog diagrams, and HEMM layouts into structured intelligence for faster operational and statutory review.
             </p>
           </div>
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">

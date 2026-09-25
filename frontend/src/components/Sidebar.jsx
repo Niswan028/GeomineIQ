@@ -17,8 +17,10 @@ import {
 
 const groups = [
   {
-    title: 'MINING INTELLIGENCE (SIH)',
+    title: 'MINING INTELLIGENCE (SIH 2026)',
     items: [
+      { to: '/dashboard', label: 'Command Dashboard', icon: HiOutlineViewGrid, end: true },
+      { to: '/upload', label: 'Document Ingestion & OCR', icon: HiOutlineDocumentText },
       { to: '/reports', label: 'Report Generator', icon: HiOutlineDocumentText },
       { to: '/topics', label: 'Topics & Word Cloud', icon: HiOutlineChartBar },
       { to: '/chat', label: 'Grounded Inquiry', icon: HiOutlineChatAlt2 },
@@ -26,29 +28,20 @@ const groups = [
     ]
   },
   {
-    title: 'INTELLIGENCE',
+    title: 'GEOLOGICAL KNOWLEDGE & ASSETS',
     items: [
-      { to: '/dashboard', label: 'Dashboard', icon: HiOutlineViewGrid, end: true },
-      { to: '/chat', label: 'Copilot', icon: HiOutlineChatAlt2 },
-      { to: '/graph', label: 'Knowledge Graph', icon: HiOutlineShare }
+      { to: '/graph', label: 'Knowledge Graph', icon: HiOutlineShare },
+      { to: '/equipment', label: 'HEMM & Equipment', icon: HiOutlineCog },
+      { to: '/plant-twin', label: 'Mine Operations Twin', icon: HiOutlineMap }
     ]
   },
   {
-    title: 'ASSETS',
+    title: 'STATUTORY AUDIT & COMPLIANCE',
     items: [
-      { to: '/equipment', label: 'Equipment Intelligence', icon: HiOutlineCog },
-      { to: '/plant-twin', label: 'Plant Intelligence', icon: HiOutlineMap }
-    ]
-  },
-  {
-    title: 'OPERATIONS',
-    items: [
-      { to: '/incidents', label: 'Investigation', icon: HiOutlineExclamation },
-      { to: '/compliance', label: 'Compliance', icon: HiOutlineClipboardCheck },
-      { to: '/blockchain', label: 'Audit', icon: HiOutlineLink },
-      { to: '/metrics', label: 'Metrics', icon: HiOutlineChartBar },
-      { to: '/vision', label: 'Vision', icon: HiOutlineCamera },
-      { to: '/upload', label: 'Documents', icon: HiOutlineDocumentText }
+      { to: '/compliance', label: 'Statutory Compliance', icon: HiOutlineClipboardCheck },
+      { to: '/blockchain', label: 'Cryptographic Audit', icon: HiOutlineLink },
+      { to: '/incidents', label: 'Safety Investigation', icon: HiOutlineExclamation },
+      { to: '/vision', label: 'Mine Plan Vision', icon: HiOutlineCamera }
     ]
   }
 ];
@@ -56,7 +49,7 @@ const groups = [
 export default function Sidebar({ mobileOpen, onClose }) {
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all ${isActive
-      ? 'bg-emerald-500/10 text-emerald-700 shadow-sm'
+      ? 'bg-emerald-500/10 text-emerald-700 shadow-sm font-semibold'
       : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
     }`;
 
@@ -67,14 +60,20 @@ export default function Sidebar({ mobileOpen, onClose }) {
           <HiOutlineX className="text-xl" />
         </button>
 
-        <div className="mb-4 flex h-[40px] items-center rounded-xl px-1 py-2">
-          <h1 className="text-[13px] font-semibold tracking-tight text-zinc-900">PlantIQ</h1>
+        <div className="mb-5 flex items-center gap-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 px-3 py-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-700 to-emerald-500 text-white shadow-sm font-bold text-sm">
+            GM
+          </div>
+          <div className="overflow-hidden">
+            <h1 className="text-sm font-bold tracking-tight text-zinc-900 leading-none">GeoMineIQ</h1>
+            <p className="text-[10px] text-zinc-500 font-medium tracking-tight mt-1 truncate">CMPDI / Coal India Limited</p>
+          </div>
         </div>
 
         <div className="space-y-5">
           {groups.map((group) => (
             <div key={group.title}>
-              <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.3em] text-zinc-400">{group.title}</p>
+              <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-400">{group.title}</p>
               <nav className="flex flex-col gap-1">
                 {group.items.map(({ to, label, icon: Icon, end }) => (
                   <NavLink key={to} to={to} end={end} className={linkClass} onClick={onClose}>

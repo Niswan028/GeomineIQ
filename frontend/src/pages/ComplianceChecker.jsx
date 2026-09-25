@@ -61,7 +61,7 @@ function ScoreGauge({ score }) {
 function downloadReport(result) {
   const gaps = Array.isArray(result?.gaps) ? result.gaps : [];
   const lines = [
-    `PlantIQ Compliance Report`,
+    `GeoMineIQ Statutory Mining Compliance Report`,
     `Document: ${result.documentName}`,
     `Score: ${result.complianceScore}/100`,
     `Summary: ${result.summary}`,

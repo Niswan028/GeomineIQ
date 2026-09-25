@@ -122,9 +122,9 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        label="PlantIQ Intelligence Center"
-        title="PlantIQ intelligence center"
-        description="A focused operating view for documents, entities, alerts and industrial risk insights."
+        label="CMPDI / Coal India Limited • Ministry of Coal"
+        title="GeoMineIQ Intelligence & Operations Center"
+        description="Centralized platform for automated geological document processing, multi-subsidiary production reporting, and statutory compliance."
         actions={(
           <button
             type="button"

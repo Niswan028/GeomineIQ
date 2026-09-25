@@ -87,7 +87,7 @@ export default function AIInvestigationPanel({ isOpen, onClose }) {
             </div>
             <h2 className="mt-4 text-2xl font-semibold text-zinc-900 sm:text-3xl">Industrial investigation in progress</h2>
             <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
-              PlantIQ is investigating equipment history, failures, maintenance records, compliance requirements, and hidden risk patterns across the connected knowledge base.
+              GeoMineIQ is investigating geological logs, borehole stratigraphy, maintenance records, statutory compliance, and operational risk patterns across the connected knowledge base.
             </p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-900">

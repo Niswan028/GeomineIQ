@@ -40,7 +40,7 @@ export default function Layout() {
           >
             <HiOutlineMenu className="text-xl" />
           </button>
-          <span className="font-semibold text-zinc-900">PlantIQ</span>
+          <span className="font-semibold text-zinc-900">GeoMineIQ</span>
         </header>
 
         <main className="h-screen overflow-y-auto px-4 py-4 sm:px-6 lg:px-8 lg:py-6">

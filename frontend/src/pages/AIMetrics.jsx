@@ -229,7 +229,7 @@ export default function AIMetrics() {
             <p className="mt-3 text-xs leading-relaxed text-zinc-600">
               Manual baseline compilation: <strong>{kpis.timeReduction.baselineManualDuration}</strong>
               <br />
-              PlantIQ automated compilation: <strong>{kpis.timeReduction.automatedDuration}</strong>
+              GeoMineIQ automated compilation: <strong>{kpis.timeReduction.automatedDuration}</strong>
             </p>
           </div>
           <div className="mt-4 border-t border-emerald-100 pt-3">
@@ -372,7 +372,7 @@ export default function AIMetrics() {
           <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
             <h3 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
               <HiOutlineArrowTrendingUp className="text-emerald-600 text-xl" />
-              Empirical Duration Comparison: Manual CMPDI Compilation vs. PlantIQ Automation
+              Empirical Duration Comparison: Manual CMPDI Compilation vs. GeoMineIQ Automation
             </h3>
             <p className="mt-1 text-sm text-zinc-600">
               Measured against real parliamentary inquiry replies, borehole litholog PDFs, and environmental compliance notices.
@@ -397,12 +397,12 @@ export default function AIMetrics() {
                 </p>
               </div>
 
-              {/* PlantIQ Bar */}
+              {/* GeoMineIQ Bar */}
               <div>
                 <div className="flex items-center justify-between text-sm font-medium text-zinc-700 mb-2">
                   <span className="flex items-center gap-2">
                     <span className="inline-block h-3 w-3 rounded-full bg-emerald-500" />
-                    PlantIQ Automated Pipeline (Multi-Document Ingestion + Vector Hybrid + Dossier Assembly)
+                    GeoMineIQ Automated Pipeline (Multi-Document Ingestion + Vector Hybrid + Dossier Assembly)
                   </span>
                   <span className="text-emerald-700 font-bold text-base">
                     {kpis.timeReduction.automatedDuration} (~99.96% Reduction)
@@ -463,7 +463,7 @@ export default function AIMetrics() {
                     <th className="pb-3">CIL Subsidiary / Institution</th>
                     <th className="pb-3">Annual Reports / Inquiries</th>
                     <th className="pb-3">Manual Compilation (Hrs)</th>
-                    <th className="pb-3">PlantIQ Automated (Hrs)</th>
+                    <th className="pb-3">GeoMineIQ Automated (Hrs)</th>
                     <th className="pb-3 text-right">Net Hours Saved</th>
                   </tr>
                 </thead>
@@ -531,7 +531,7 @@ export default function AIMetrics() {
                   <tr className="border-b border-zinc-200 text-xs font-semibold uppercase text-zinc-500">
                     <th className="pb-3">Field Key & Section</th>
                     <th className="pb-3">Expected Ground-Truth</th>
-                    <th className="pb-3">PlantIQ Extracted Value</th>
+                    <th className="pb-3">GeoMineIQ Extracted Value</th>
                     <th className="pb-3">Source Document & Page</th>
                     <th className="pb-3 text-center">Match Status</th>
                     <th className="pb-3 text-center">Traceability</th>
@@ -655,7 +655,7 @@ export default function AIMetrics() {
                   Mandatory Field Metadata Guarantee
                 </h4>
                 <p className="text-xs text-zinc-600 leading-relaxed">
-                  PlantIQ enforces that no report field or query response can be displayed without complete four-factor attribution:
+                  GeoMineIQ enforces that no report field or query response can be displayed without complete four-factor attribution:
                 </p>
                 <ul className="space-y-2 text-xs text-zinc-700">
                   <li className="flex items-center gap-2">

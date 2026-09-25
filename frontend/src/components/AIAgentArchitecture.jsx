@@ -86,9 +86,9 @@ export default function AIAgentArchitecture() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-            PlantIQ Multi-Agent Intelligence System
+            GeoMineIQ Multi-Agent Intelligence System
           </div>
-          <h2 className="mt-4 text-3xl font-semibold text-zinc-950 sm:text-4xl">PlantIQ Multi-Agent Intelligence System</h2>
+          <h2 className="mt-4 text-3xl font-semibold text-zinc-950 sm:text-4xl">GeoMineIQ Multi-Agent Intelligence System</h2>
           <p className="mt-3 text-lg leading-8 text-zinc-600">
             Specialized AI agents collaborate to transform industrial data into operational intelligence.
           </p>
@@ -147,7 +147,7 @@ export default function AIAgentArchitecture() {
         <div className="mt-8 rounded-[1.5rem] border border-zinc-200 bg-zinc-50 p-5">
           <div className="flex items-center gap-2 text-emerald-600">
             <HiOutlineSparkles className="text-lg" />
-            <h3 className="text-xl font-semibold text-zinc-900">How PlantIQ Thinks</h3>
+            <h3 className="text-xl font-semibold text-zinc-900">How GeoMineIQ Thinks</h3>
           </div>
           <div className="mt-6 grid gap-3 lg:grid-cols-5">
             {workflowSteps.map((step, index) => (
@@ -179,7 +179,7 @@ export default function AIAgentArchitecture() {
           </div>
 
           <div className="rounded-[1.5rem] border border-emerald-200 bg-emerald-50 p-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">PlantIQ</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">GeoMineIQ</p>
             <div className="mt-5 space-y-3">
               {[
                 '✓ AI understanding',

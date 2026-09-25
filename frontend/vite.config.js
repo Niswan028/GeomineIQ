@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
       manifest: {
-        name: 'PlantIQ - Industrial Intelligence',
-        short_name: 'PlantIQ',
-        description: 'AI-powered Industrial Knowledge and Safety Intelligence Platform',
+        name: 'GeoMineIQ - Geological & Mining Intelligence',
+        short_name: 'GeoMineIQ',
+        description: 'CMPDI/CIL Automated Geological & Mining Document Processing and Reporting Platform (Ministry of Coal)',
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',

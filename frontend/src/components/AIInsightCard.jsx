@@ -10,7 +10,7 @@ export default function AIInsightCard({ stats }) {
     stats?.criticalAlerts > 0
       ? 'The system identified high-priority industrial signals that merit immediate review.'
       : stats?.activeAlerts > 0
-        ? 'PlantIQ flagged operational signals requiring contextual follow-up.'
+        ? 'GeoMineIQ flagged operational signals requiring contextual follow-up.'
         : 'No significant anomalies were detected from the current knowledge set.';
 
   return (
