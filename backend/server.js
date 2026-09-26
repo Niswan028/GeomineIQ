@@ -74,7 +74,8 @@ async function bootstrapCorpus() {
     const { extractDocument } = require('./middleware/textExtractor');
     const { chunkAndEmbed } = require('./middleware/embedder');
     const { compileGeologicalProductionReport } = require('./middleware/reportCompiler');
-    const { getInMemoryChunks } = require('./middleware/memoryStore');
+    const { getInMemoryChunks, registerInMemoryDocument } = require('./middleware/memoryStore');
+    const crypto = require('crypto');
 
     if (getInMemoryChunks().length > 0) return;
 
@@ -93,6 +94,17 @@ async function bootstrapCorpus() {
       if (fs.existsSync(fullPath)) {
         const docResult = await extractDocument(fullPath, f.mime, f.name);
         await chunkAndEmbed('doc_' + f.name, docResult.pages, f.name);
+        const fileHash = crypto.createHash('sha256').update(fs.readFileSync(fullPath)).digest('hex');
+        registerInMemoryDocument({
+          _id: 'doc_' + f.name,
+          originalName: f.name,
+          documentType: f.name.includes('borehole') ? 'borehole_litholog' : f.name.includes('parliamentary') ? 'parliamentary_inquiry' : 'environmental_clearance',
+          status: 'verified',
+          uploadDate: new Date(),
+          pageCount: docResult.metadata?.pageCount || 1,
+          processingMethod: docResult.metadata?.method || 'ocr',
+          fileHash
+        });
         console.log(`[Bootstrap] Ingested ${f.name} (${docResult.metadata.pageCount} pages, ${docResult.metadata.method})`);
       }
     }
