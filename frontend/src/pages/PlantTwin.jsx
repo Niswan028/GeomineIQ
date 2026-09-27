@@ -211,7 +211,7 @@ export default function PlantTwin() {
 
           <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-2 text-zinc-600">
-              <HiOutlineSparkles className="text-lg text-violet-600" />
+              <HiOutlineSparkles className="text-lg text-emerald-600" />
               <h2 className="text-lg font-semibold text-zinc-900">Intelligence Connection</h2>
             </div>
             <div className="mt-5 space-y-3 text-sm text-zinc-700">

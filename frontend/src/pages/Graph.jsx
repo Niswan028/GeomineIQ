@@ -254,7 +254,7 @@ const typeStyles = {
   'subsidiary': { accent: 'border-emerald-300 bg-emerald-50/80 text-emerald-950', badge: 'bg-emerald-100 text-emerald-800' },
   'enterprise': { accent: 'border-emerald-400 bg-emerald-50 text-emerald-950', badge: 'bg-emerald-200 text-emerald-900 font-bold' },
   'mining project': { accent: 'border-cyan-300 bg-cyan-50/80 text-cyan-950', badge: 'bg-cyan-100 text-cyan-800' },
-  'equipment': { accent: 'border-indigo-300 bg-indigo-50/80 text-indigo-950', badge: 'bg-indigo-100 text-indigo-800' },
+  'equipment': { accent: 'border-emerald-300 bg-emerald-50/80 text-emerald-950', badge: 'bg-emerald-100 text-emerald-800' },
   'compliance': { accent: 'border-rose-300 bg-rose-50/80 text-rose-950', badge: 'bg-rose-100 text-rose-800 font-bold' },
   'personnel': { accent: 'border-teal-300 bg-teal-50/80 text-teal-950', badge: 'bg-teal-100 text-teal-800' },
   default: { accent: 'border-slate-300 bg-slate-50 text-slate-900', badge: 'bg-slate-200 text-slate-800' }
@@ -457,10 +457,10 @@ export default function Graph() {
           <p className="mt-1 text-2xl font-extrabold text-slate-900">14.85 MT</p>
           <p className="text-[11px] font-semibold text-cyan-800">Jharia Sector-VII (BH-204)</p>
         </div>
-        <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/60 to-white p-4 shadow-xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-800">Statutory Norms</p>
+        <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Statutory Norms</p>
           <p className="mt-1 text-2xl font-extrabold text-slate-900">4 Active</p>
-          <p className="text-[11px] font-semibold text-indigo-800">DGMS & CAAQM Compliance</p>
+          <p className="text-[11px] font-semibold text-emerald-800">DGMS & CAAQM Compliance</p>
         </div>
       </div>
 
@@ -542,7 +542,7 @@ export default function Graph() {
                   if (type.includes('seam')) return '#f59e0b';
                   if (type.includes('subsidiary') || type.includes('enterprise')) return '#10b981';
                   if (type.includes('project')) return '#06b6d4';
-                  if (type.includes('equipment')) return '#6366f1';
+                  if (type.includes('equipment')) return '#059669';
                   return '#94a3b8';
                 }}
                 className="!bg-white/90 !border-slate-200 !rounded-xl !shadow-xs"
@@ -599,7 +599,7 @@ export default function Graph() {
               </div>
             ) : selectedEdge ? (
               <div className="mt-4 space-y-3">
-                <span className="rounded-md bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 uppercase tracking-wider">
+                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
                   Discovered Edge
                 </span>
                 <h3 className="text-sm font-bold text-slate-900">

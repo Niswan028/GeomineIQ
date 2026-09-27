@@ -57,15 +57,15 @@ const DEFAULT_WORD_CLOUD = [
   { text: 'dgms norm', value: 66, count: 11, category: 'compliance', color: '#0891b2' },
   { text: 'hemm machinery', value: 64, count: 10, category: 'compliance', color: '#0891b2' },
 
-  // Governance & Parliamentary (Indigo)
-  { text: 'parliamentary', value: 90, count: 23, category: 'governance', color: '#4f46e5' },
-  { text: 'inquiry', value: 84, count: 19, category: 'governance', color: '#4f46e5' },
-  { text: 'lok sabha', value: 82, count: 18, category: 'governance', color: '#4f46e5' },
-  { text: 'ministerial reply', value: 78, count: 16, category: 'governance', color: '#4f46e5' },
-  { text: 'annexure', value: 74, count: 14, category: 'governance', color: '#4f46e5' },
-  { text: 'audit trail', value: 72, count: 13, category: 'governance', color: '#4f46e5' },
-  { text: 'cmpdi', value: 88, count: 22, category: 'governance', color: '#4f46e5' },
-  { text: 'statutory directive', value: 68, count: 12, category: 'governance', color: '#4f46e5' }
+  // Governance & Parliamentary (Emerald)
+  { text: 'parliamentary', value: 90, count: 23, category: 'governance', color: '#10b981' },
+  { text: 'inquiry', value: 84, count: 19, category: 'governance', color: '#10b981' },
+  { text: 'lok sabha', value: 82, count: 18, category: 'governance', color: '#10b981' },
+  { text: 'ministerial reply', value: 78, count: 16, category: 'governance', color: '#10b981' },
+  { text: 'annexure', value: 74, count: 14, category: 'governance', color: '#10b981' },
+  { text: 'audit trail', value: 72, count: 13, category: 'governance', color: '#10b981' },
+  { text: 'cmpdi', value: 88, count: 22, category: 'governance', color: '#10b981' },
+  { text: 'statutory directive', value: 68, count: 12, category: 'governance', color: '#10b981' }
 ];
 
 const DEFAULT_TOPICS = [
@@ -285,7 +285,7 @@ export default function TopicsWordCloud() {
       { id: 'production', label: 'Production & Offtake', count: prodCount, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
       { id: 'geology', label: 'Geology & Seams', count: geoCount, color: 'text-amber-800 bg-amber-50 border-amber-200' },
       { id: 'compliance', label: 'Environmental & Safety', count: compCount, color: 'text-cyan-800 bg-cyan-50 border-cyan-200' },
-      { id: 'governance', label: 'Governance & Parliamentary', count: govCount, color: 'text-indigo-800 bg-indigo-50 border-indigo-200' }
+      { id: 'governance', label: 'Governance & Parliamentary', count: govCount, color: 'text-emerald-800 bg-emerald-50 border-emerald-200' }
     ];
   }, [wordCloud]);
 
@@ -361,13 +361,13 @@ export default function TopicsWordCloud() {
           <p className="mt-1 text-xs font-semibold text-cyan-800">Semantic Alignment Score</p>
         </div>
 
-        <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/60 to-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="font-bold uppercase tracking-wider text-[10px] text-indigo-800">Inference Engine</span>
-            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-900">Local CPU</span>
+            <span className="font-bold uppercase tracking-wider text-[10px] text-emerald-800">Inference Engine</span>
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">Local CPU</span>
           </div>
           <p className="mt-2 text-lg font-extrabold text-slate-900 leading-tight">MiniLM-L6-v2</p>
-          <p className="mt-1 text-xs font-semibold text-indigo-800">Zero Cloud Data Transmission</p>
+          <p className="mt-1 text-xs font-semibold text-emerald-800">Zero Cloud Data Transmission</p>
         </div>
       </div>
 

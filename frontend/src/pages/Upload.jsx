@@ -100,7 +100,7 @@ const DocumentRow = React.memo(function DocumentRow({ doc, idx }) {
             docType.includes('borehole')
               ? 'bg-amber-100/70 text-amber-900 border border-amber-200'
               : docType.includes('parliamentary') || docType.includes('inquiry')
-              ? 'bg-indigo-100/70 text-indigo-900 border border-indigo-200'
+              ? 'bg-emerald-100/70 text-emerald-900 border border-emerald-200'
               : docType.includes('environmental')
               ? 'bg-cyan-100/70 text-cyan-900 border border-cyan-200'
               : 'bg-emerald-100/70 text-emerald-900 border border-emerald-200'
@@ -291,8 +291,8 @@ export default function Upload() {
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
               Borehole BH-204 (Litholog)
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-medium text-indigo-900">
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-900">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
               CIL Targets vs Actuals (CSV)
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 py-1 font-medium text-cyan-900">

@@ -100,7 +100,7 @@ export default function EquipmentIntelligenceCard({ equipment }) {
         </div>
         <div className="rounded-[1rem] border border-zinc-200 bg-zinc-50 p-4">
           <div className="flex items-center gap-2 text-zinc-600">
-            <HiOutlineClipboardDocument className="text-lg text-violet-600" />
+            <HiOutlineClipboardDocument className="text-lg text-emerald-600" />
             <span className="font-semibold text-zinc-900">Operational Insight</span>
           </div>
           <p className="mt-3 text-sm text-zinc-700">{equipment.insight || 'The asset is connected to a high-impact process chain with a recent reliability deviation.'}</p>

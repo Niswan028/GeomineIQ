@@ -3,7 +3,7 @@ export default function MetricCard({ title, value, description, accent = 'emeral
     emerald: 'border-emerald-300 bg-emerald-100 text-emerald-800',
     blue: 'border-blue-300 bg-blue-100 text-blue-800',
     amber: 'border-amber-300 bg-amber-100 text-amber-800',
-    purple: 'border-purple-300 bg-purple-100 text-purple-800',
+    purple: 'border-emerald-300 bg-emerald-100 text-emerald-800',
     red: 'border-rose-300 bg-rose-100 text-rose-800'
   };
 

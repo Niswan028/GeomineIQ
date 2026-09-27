@@ -31,7 +31,7 @@ const SEVERITY_BADGE = {
 };
 
 const PIE_COLORS = {
-  parliamentary_inquiry:   '#4f46e5',
+  parliamentary_inquiry:   '#10b981',
   borehole_litholog:       '#d97706',
   environmental_clearance: '#0891b2',
   geological_report:       '#059669',
@@ -165,7 +165,7 @@ export default function Dashboard() {
       {/* 6 Top Metric Cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <MetricCard label="Total Documents Ingested" value={stats?.totalDocuments?.toLocaleString() ?? '3'} description="Indexed geological corpus" icon={HiOutlineDocumentText} accent="text-blue-600" bg="bg-blue-50" />
-        <MetricCard label="Entities Discovered" value={stats?.totalEntities?.toLocaleString() ?? '48'} description="Equipment, seams & compliance assets" icon={HiOutlineCube} accent="text-purple-600" bg="bg-purple-50" />
+        <MetricCard label="Entities Discovered" value={stats?.totalEntities?.toLocaleString() ?? '48'} description="Equipment, seams & compliance assets" icon={HiOutlineCube} accent="text-emerald-700" bg="bg-emerald-50" />
         <MetricCard label="Knowledge Chunks" value={stats?.totalChunks?.toLocaleString() ?? '4'} description="384-d dense vector embeddings" icon={HiOutlineDatabase} accent="text-emerald-600" bg="bg-emerald-50" />
         <MetricCard label="Inquiries Answered" value={stats?.totalQueries?.toLocaleString() ?? '18'} description="Grounded multi-lingual queries" icon={HiOutlineChatAlt2} accent="text-amber-600" bg="bg-amber-50" />
         <MetricCard label="Active Operational Signals" value={safeAlerts.length.toLocaleString()} description="Statutory compliance alerts" icon={HiOutlineBell} accent="text-rose-600" bg="bg-rose-50" />

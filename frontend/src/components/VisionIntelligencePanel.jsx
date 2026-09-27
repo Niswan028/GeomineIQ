@@ -175,7 +175,7 @@ export default function VisionIntelligencePanel({
           <div className="space-y-6">
             <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6">
               <div className="flex items-center gap-2 text-zinc-600">
-                <HiOutlineSparkles className="text-lg text-violet-600" />
+                <HiOutlineSparkles className="text-lg text-emerald-600" />
                 <h2 className="text-lg font-semibold text-zinc-900">Vision Intelligence Result</h2>
               </div>
               <p className="mt-4 text-sm text-zinc-600">{analysis.summary}</p>

@@ -48,7 +48,7 @@ const featureCards = [
     description: 'Natural language search with exact page citations, subsidiary filters, and multi-lingual voice input (English, Hindi, Kannada).',
     link: '/chat',
     icon: HiOutlineChatBubbleLeftRight,
-    accent: 'purple'
+    accent: 'emerald'
   },
   {
     title: 'Multi-Format Ingestion & OCR',
@@ -139,8 +139,8 @@ export default function Landing() {
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-200/80 px-2.5 py-1 text-blue-800 font-semibold">
                   <HiOutlineShieldCheck className="text-blue-600 text-sm" /> SHA-256 Tamper-Proof
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200/80 px-2.5 py-1 text-purple-800 font-semibold">
-                  <HiOutlineCpuChip className="text-purple-600 text-sm" /> Local Transformers (Air-Gapped)
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-emerald-800 font-semibold">
+                  <HiOutlineCpuChip className="text-emerald-600 text-sm" /> Local Transformers (Air-Gapped)
                 </span>
               </div>
             </div>
@@ -172,7 +172,7 @@ export default function Landing() {
                 </div>
 
                 <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-purple-700">
+                  <div className="flex items-center gap-2 text-emerald-700">
                     <HiOutlineCpuChip className="text-lg" />
                     <span className="text-xs font-semibold uppercase tracking-wider">Automation Coverage</span>
                   </div>

@@ -390,12 +390,12 @@ export default function AIMetrics() {
         </div>
 
         {/* KPI 3: Automation Coverage of Repetitive Workflows */}
-        <div className="relative overflow-hidden rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50 via-white to-white p-6 shadow-sm">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
               <HiOutlineCpuChip className="text-sm" /> KPI 3 • End-to-End
             </span>
-            <span className="text-xs font-medium text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
               11 / 12 Stages Auto
             </span>
           </div>
@@ -404,25 +404,25 @@ export default function AIMetrics() {
               Repetitive Workflow Automation
             </p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-5xl font-extrabold tracking-tight text-purple-700">
+              <span className="text-5xl font-extrabold tracking-tight text-emerald-700">
                 {kpis.automationCoverage.value || '91.7%'}
               </span>
             </div>
-            <div className="mt-2 inline-block rounded-md bg-purple-100/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-purple-800">
+            <div className="mt-2 inline-block rounded-md bg-emerald-100/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
               Formula: 11 Automated Stages / 12 Total = 91.7%
             </div>
             <p className="mt-3 text-xs leading-relaxed text-zinc-600">
               11 out of 12 lifecycle stages executed autonomously; 1 stage preserved for human-in-the-loop geological officer review.
             </p>
           </div>
-          <div className="mt-4 border-t border-purple-100 pt-3">
+          <div className="mt-4 border-t border-emerald-100 pt-3">
             <div className="flex items-center justify-between text-xs text-zinc-600">
               <span>Lifecycle pipeline automation:</span>
-              <strong className="text-purple-800 font-semibold">{kpis.automationCoverage.lifecycleAutomationRate || '91.7% (11/12 stages)'}</strong>
+              <strong className="text-emerald-800 font-semibold">{kpis.automationCoverage.lifecycleAutomationRate || '91.7% (11/12 stages)'}</strong>
             </div>
             <div className="mt-1 flex items-center justify-between text-xs text-zinc-600">
               <span>Human verification mode:</span>
-              <strong className="text-purple-800 font-semibold">1-Click Toggle Audit</strong>
+              <strong className="text-emerald-800 font-semibold">1-Click Toggle Audit</strong>
             </div>
           </div>
         </div>
@@ -554,7 +554,7 @@ export default function AIMetrics() {
                 <strong className="text-zinc-900 font-mono">~1,180 ms</strong>
               </div>
               <div className="h-2 w-full rounded-full bg-zinc-100 overflow-hidden">
-                <div className="h-full bg-purple-500 rounded-full" style={{ width: '55%' }} />
+                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '55%' }} />
               </div>
             </div>
           </div>
@@ -817,7 +817,7 @@ export default function AIMetrics() {
         <div className="space-y-6">
           <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
             <h3 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
-              <HiOutlineCpuChip className="text-purple-600 text-xl" />
+              <HiOutlineCpuChip className="text-emerald-600 text-xl" />
               Repetitive Reporting Workflow Automation Matrix (11 / 12 Stages Automated)
             </h3>
             <p className="mt-1 text-sm text-zinc-600">
@@ -911,7 +911,7 @@ export default function AIMetrics() {
 
               <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 space-y-4">
                 <h4 className="font-semibold text-zinc-900 text-sm flex items-center gap-2">
-                  <HiOutlineShieldCheck className="text-purple-600 text-base" />
+                  <HiOutlineShieldCheck className="text-emerald-600 text-base" />
                   Cryptographic Integrity & Local Security
                 </h4>
                 <p className="text-xs text-zinc-600 leading-relaxed">
@@ -919,15 +919,15 @@ export default function AIMetrics() {
                 </p>
                 <ul className="space-y-2 text-xs text-zinc-700">
                   <li className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                     <strong>SHA-256 Hash:</strong> Every compiled dossier calculates a 256-bit cryptographic digest ensuring zero tampering.
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                     <strong>Local Embedding Engine:</strong> Local <code className="bg-zinc-200 px-1 py-0.5 rounded">@xenova/transformers</code> (<code className="bg-zinc-200 px-1 py-0.5 rounded">all-MiniLM-L6-v2</code>) with 0 cloud data leakage.
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                     <strong>OCR Pipeline:</strong> Native <code className="bg-zinc-200 px-1 py-0.5 rounded">Tesseract.js</code> + PyMuPDF 250 DPI rasterization runs 100% on premise.
                   </li>
                 </ul>

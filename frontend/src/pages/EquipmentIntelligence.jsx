@@ -296,7 +296,7 @@ export default function EquipmentIntelligencePage() {
             </div>
 
             <div className="rounded-[1.75rem] border border-zinc-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-violet-700">
+              <div className="flex items-center gap-2 text-emerald-700">
                 <HiOutlineMapPin className="text-lg" />
                 <h3 className="text-xl font-semibold text-zinc-900">Connected Knowledge</h3>
               </div>
