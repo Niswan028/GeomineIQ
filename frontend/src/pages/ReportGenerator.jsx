@@ -362,15 +362,6 @@ export default function ReportGenerator() {
                   <HiOutlineLockClosed className="text-sm text-slate-500" />
                   Hash: {activeReport.compilationHash?.substring(0, 10)}...
                 </span>
-                <button
-                  onClick={handleExportPdf}
-                  disabled={exportingPdf}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 transition disabled:opacity-50"
-                  title="Export certified official PDF"
-                >
-                  <HiOutlineDownload className="text-sm" />
-                  <span>{exportingPdf ? 'Exporting...' : 'Export PDF'}</span>
-                </button>
               </div>
             </div>
 

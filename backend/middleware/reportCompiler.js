@@ -436,7 +436,7 @@ async function compileGeologicalProductionReport({
   };
 
   // 8. Persist in memory store
-  const persistentReport = { ...reportData, _id: reportId };
+  const persistentReport = { ...reportData, _id: reportId, reportId };
   inMemoryReports.unshift(persistentReport);
 
   // Also persist to MongoDB if available
@@ -459,7 +459,7 @@ function getCompiledReports() {
 }
 
 function getReportById(id) {
-  return inMemoryReports.find(r => String(r._id) === String(id));
+  return inMemoryReports.find(r => String(r._id) === String(id) || String(r.reportId) === String(id));
 }
 
 function toggleFieldVerification(reportId, sectionId, fieldKey) {
