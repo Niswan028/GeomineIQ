@@ -7,7 +7,7 @@ export default function PageHeader({ label, title, description, badge, actions, 
           {title && <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">{title}</h1>}
           {description && <p className="mt-3 max-w-3xl text-zinc-600">{description}</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           {badge && <div className="rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm text-zinc-700">{badge}</div>}
           {actions}
         </div>

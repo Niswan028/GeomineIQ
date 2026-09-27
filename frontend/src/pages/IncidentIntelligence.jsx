@@ -357,7 +357,7 @@ export default function IncidentIntelligence() {
           <button
             onClick={handlePatterns}
             disabled={patternLoading || safeIncidents.length === 0}
-            className="flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-40"
+            className="flex items-center gap-2 rounded-lg border border-emerald-400 bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200 disabled:opacity-40"
           >
             {patternLoading ? (
               <>

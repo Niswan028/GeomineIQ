@@ -411,13 +411,13 @@ export default function TopicsWordCloud() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                   isSelected
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                    ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 shadow-xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
                 }`}
               >
-                <span>{cat.label}</span>
-                <span className={`rounded-md px-1.5 py-0.2 text-[10px] ${
-                  isSelected ? 'bg-slate-700 text-white' : 'bg-white text-slate-500'
+                <span className={isSelected ? 'text-emerald-950 font-extrabold' : 'text-slate-700'}>{cat.label}</span>
+                <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                  isSelected ? 'bg-emerald-200 text-emerald-900' : 'bg-white text-slate-600 shadow-2xs'
                 }`}>
                   {cat.count}
                 </span>

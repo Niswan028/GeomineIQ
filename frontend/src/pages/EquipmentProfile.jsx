@@ -108,9 +108,9 @@ export default function EquipmentProfile() {
         <button
           onClick={handleSearch}
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-full border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200 disabled:opacity-50"
         >
-          <HiOutlineSearch /> {loading ? 'Searching…' : 'Search'}
+          <HiOutlineSearch className="text-emerald-800" /> {loading ? 'Searching…' : 'Search'}
         </button>
       </div>
 

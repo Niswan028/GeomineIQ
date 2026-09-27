@@ -250,8 +250,8 @@ export default function Upload() {
             <HiOutlineArrowPath className={`h-4 w-4 text-slate-500 ${loadingDocs ? 'animate-spin' : ''}`} />
             <span>Refresh Archive</span>
           </Button>
-          <Button type="button" variant="primary" onClick={handleBrowse} className="bg-emerald-700 hover:bg-emerald-800 text-white">
-            <HiOutlineCloudArrowUp className="h-4 w-4" />
+          <Button type="button" variant="primary" onClick={handleBrowse} className="border border-emerald-400 bg-emerald-100 hover:bg-emerald-200 text-emerald-950">
+            <HiOutlineCloudArrowUp className="h-4 w-4 text-emerald-800" />
             <span>Browse Files</span>
           </Button>
         </div>
@@ -369,7 +369,7 @@ export default function Upload() {
                 type="button"
                 onClick={handleUpload}
                 disabled={uploading}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 disabled:opacity-50 transition"
               >
                 {uploading ? (
                   <>

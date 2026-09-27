@@ -155,7 +155,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setShowInvestigation(true)}
-            className="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 shadow-sm"
+            className="rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-emerald-200 shadow-xs"
           >
             Launch AI Investigation
           </button>

@@ -323,7 +323,7 @@ export default function Chat() {
           <button
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-3 text-sm font-bold text-emerald-950 shadow-xs transition hover:bg-emerald-200 disabled:opacity-40"
           >
             <HiOutlinePaperAirplane className="text-base" />
             Ask

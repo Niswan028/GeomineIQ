@@ -187,7 +187,7 @@ async function analyzeCorpusTopics() {
       color = '#06b6d4'; // cyan
     } else if (/parliament|lok|sabha|inquiry|minister|reply|statutory|audit|verified|dgms/i.test(term)) {
       category = 'governance';
-      color = '#6366f1'; // indigo
+      color = '#059669'; // emerald
     }
 
     const weight = Math.round(20 + ((freq / maxFreq) * 80));
@@ -355,18 +355,18 @@ function getSeededTopicModel() {
     { text: 'offtake', value: 75, count: 15, category: 'production', color: '#10b981' },
     { text: 'clearance', value: 72, count: 14, category: 'compliance', color: '#06b6d4' },
     { text: 'sandstone', value: 70, count: 13, category: 'geology', color: '#f59e0b' },
-    { text: 'parliament', value: 68, count: 12, category: 'governance', color: '#6366f1' },
+    { text: 'parliament', value: 68, count: 12, category: 'governance', color: '#059669' },
     { text: 'caaqm', value: 65, count: 11, category: 'compliance', color: '#06b6d4' },
     { text: 'reserves', value: 64, count: 11, category: 'geology', color: '#f59e0b' },
     { text: 'secl', value: 62, count: 10, category: 'production', color: '#10b981' },
     { text: 'mcl', value: 60, count: 10, category: 'production', color: '#10b981' },
-    { text: 'inquiry', value: 58, count: 9, category: 'governance', color: '#6366f1' },
+    { text: 'inquiry', value: 58, count: 9, category: 'governance', color: '#059669' },
     { text: 'stripping', value: 56, count: 9, category: 'compliance', color: '#06b6d4' },
     { text: 'ash', value: 55, count: 8, category: 'geology', color: '#f59e0b' },
     { text: 'gcv', value: 54, count: 8, category: 'geology', color: '#f59e0b' },
-    { text: 'statutory', value: 52, count: 8, category: 'governance', color: '#6366f1' },
+    { text: 'statutory', value: 52, count: 8, category: 'governance', color: '#059669' },
     { text: 'reclamation', value: 50, count: 7, category: 'compliance', color: '#06b6d4' },
-    { text: 'dgms', value: 48, count: 7, category: 'governance', color: '#6366f1' },
+    { text: 'dgms', value: 48, count: 7, category: 'governance', color: '#059669' },
     { text: 'ccl', value: 46, count: 6, category: 'production', color: '#10b981' },
     { text: 'ncl', value: 45, count: 6, category: 'production', color: '#10b981' },
     { text: 'wcl', value: 44, count: 6, category: 'production', color: '#10b981' },

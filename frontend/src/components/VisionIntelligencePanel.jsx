@@ -87,10 +87,10 @@ export default function VisionIntelligencePanel({
               type="button"
               onClick={onAnalyze}
               disabled={!selectedFile || isProcessing}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-emerald-400 bg-emerald-100 px-5 py-3 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isProcessing ? 'Analyzing drawing…' : 'Analyze Drawing'}
-              <HiOutlineArrowRight className="text-base" />
+              <HiOutlineArrowRight className="text-base text-emerald-800" />
             </button>
 
             {error && (

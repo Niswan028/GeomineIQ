@@ -291,9 +291,9 @@ export default function ReportGenerator() {
           <button
             onClick={handleGenerateReport}
             disabled={generating}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 disabled:opacity-50 transition"
           >
-            <HiOutlineDocumentReport className={`text-base ${generating ? 'animate-spin' : ''}`} />
+            <HiOutlineDocumentReport className={`text-base text-emerald-800 ${generating ? 'animate-spin' : ''}`} />
             <span>{generating ? 'Compiling Dossier...' : 'Compile Official Dossier'}</span>
           </button>
 
@@ -392,8 +392,8 @@ export default function ReportGenerator() {
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-xs">
-                    <HiOutlineLockClosed className="h-4 w-4" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-800 shadow-2xs">
+                    <HiOutlineLockClosed className="h-4 w-4 text-emerald-700" />
                   </div>
                   <h3 className="text-base font-bold text-slate-900">Cryptographic SHA-256 Tamper-Proof Audit</h3>
                 </div>
@@ -406,9 +406,9 @@ export default function ReportGenerator() {
                 <button
                   onClick={handleVerifyIntegrity}
                   disabled={verifyingIntegrity}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-100 px-4 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 transition disabled:opacity-50"
                 >
-                  <HiOutlineShieldCheck className="text-base" />
+                  <HiOutlineShieldCheck className="text-base text-emerald-800" />
                   <span>{verifyingIntegrity ? 'Auditing...' : 'Verify SHA-256 Integrity'}</span>
                 </button>
                 <button
@@ -499,7 +499,7 @@ export default function ReportGenerator() {
           </p>
           <button
             onClick={handleGenerateReport}
-            className="mt-4 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 transition"
+            className="mt-4 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 transition"
           >
             Compile Initial Dossier
           </button>

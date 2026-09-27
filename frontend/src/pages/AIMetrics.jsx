@@ -269,28 +269,26 @@ export default function AIMetrics() {
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <PageHeader
-          label="ENTERPRISE METRICS • CMPDI / CIL"
-          title="Ministry of Coal Performance & Instrumentation Dashboard"
-          description="Empirically measured KPIs across report preparation speed, field extraction accuracy, and repetitive workflow automation coverage."
-          badge="Real Measured Numbers"
-        />
-        <div className="flex items-center gap-3">
+      <PageHeader
+        label="ENTERPRISE METRICS • CMPDI / CIL"
+        title="Ministry of Coal Performance & Instrumentation Dashboard"
+        description="Empirically measured KPIs across report preparation speed, field extraction accuracy, and repetitive workflow automation coverage."
+        badge="Real Measured Numbers"
+        actions={(
           <button
             onClick={handleRunBenchmark}
             disabled={benchmarking}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xs whitespace-nowrap transition-all ${
               benchmarking
-                ? 'cursor-not-allowed bg-slate-400'
-                : 'bg-emerald-700 hover:bg-emerald-800 active:scale-95'
+                ? 'cursor-not-allowed bg-slate-200 text-slate-500 border border-slate-300'
+                : 'border border-emerald-400 bg-emerald-100 text-emerald-950 hover:bg-emerald-200 active:scale-95'
             }`}
           >
-            <HiOutlineArrowPath className={`text-base ${benchmarking ? 'animate-spin' : ''}`} />
-            {benchmarking ? 'Running Live Benchmark...' : 'Run Live Benchmark'}
+            <HiOutlineArrowPath className={`text-base text-emerald-800 ${benchmarking ? 'animate-spin' : ''}`} />
+            <span>{benchmarking ? 'Running Live Benchmark...' : 'Run Live Benchmark'}</span>
           </button>
-        </div>
-      </div>
+        )}
+      />
 
       {/* Benchmark Notification Toast */}
       {benchmarkToast && (
