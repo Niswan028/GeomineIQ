@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback, useDeferredValue } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ReactFlow, { Background, Controls, MiniMap, Handle, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
@@ -392,24 +392,31 @@ export default function Graph() {
   }, []);
 
   const flowEdges = useMemo(() => {
-    return safeRelationships.map((rel, index) => {
-      const fromId = typeof rel.fromEntity === 'object' ? rel.fromEntity._id : rel.fromEntity;
-      const toId = typeof rel.toEntity === 'object' ? rel.toEntity._id : rel.toEntity;
+    const activeNodeIds = new Set(flowNodes.map(n => n.id));
+    return safeRelationships
+      .filter((rel) => {
+        const fromId = typeof rel.fromEntity === 'object' ? rel.fromEntity._id : rel.fromEntity;
+        const toId = typeof rel.toEntity === 'object' ? rel.toEntity._id : rel.toEntity;
+        return activeNodeIds.has(fromId) && activeNodeIds.has(toId);
+      })
+      .map((rel, index) => {
+        const fromId = typeof rel.fromEntity === 'object' ? rel.fromEntity._id : rel.fromEntity;
+        const toId = typeof rel.toEntity === 'object' ? rel.toEntity._id : rel.toEntity;
 
-      return {
-        id: rel._id || `rel_${index}`,
-        source: fromId,
-        target: toId,
-        label: (rel.relationshipType || rel.type || 'LINKED').replace(/_/g, ' '),
-        animated: true,
-        style: { stroke: '#94a3b8', strokeWidth: 1.5 },
-        labelStyle: { fill: '#475569', fontSize: 10, fontWeight: 700 },
-        data: {
-          description: rel.description || 'Verified semantic relationship extracted from archival records.'
-        }
-      };
-    });
-  }, [safeRelationships]);
+        return {
+          id: rel._id || `rel_${index}`,
+          source: fromId,
+          target: toId,
+          label: (rel.relationshipType || rel.type || 'LINKED').replace(/_/g, ' '),
+          animated: true,
+          style: { stroke: '#94a3b8', strokeWidth: 1.5 },
+          labelStyle: { fill: '#475569', fontSize: 10, fontWeight: 700 },
+          data: {
+            description: rel.description || 'Verified semantic relationship extracted from archival records.'
+          }
+        };
+      });
+  }, [safeRelationships, flowNodes]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
