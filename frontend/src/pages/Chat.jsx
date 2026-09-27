@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   HiOutlineMicrophone,
   HiOutlinePaperAirplane,
@@ -15,7 +15,7 @@ const languageOptions = [
   { value: 'kn', label: 'Kannada (ಕನ್ನಡ)' }
 ];
 
-function TypingDots() {
+const TypingDots = React.memo(function TypingDots() {
   return (
     <div className="flex items-center gap-1.5 p-3">
       <span className="h-2 w-2 animate-bounce rounded-full bg-emerald-500 [animation-delay:-0.3s]" />
@@ -24,7 +24,32 @@ function TypingDots() {
       <span className="ml-2 text-xs text-zinc-500 font-medium">Retrieving verified document excerpts...</span>
     </div>
   );
-}
+});
+
+const UserMessageItem = React.memo(function UserMessageItem({ content }) {
+  return (
+    <div className="flex justify-end">
+      <div className="max-w-[75%] rounded-2xl bg-emerald-700 px-5 py-3 text-sm text-white shadow-sm font-medium">
+        {content}
+      </div>
+    </div>
+  );
+});
+
+const AIMessageItem = React.memo(function AIMessageItem({ msg }) {
+  return (
+    <div className="w-full">
+      <AIResponseCard
+        answer={msg.content}
+        sources={msg.sources}
+        traceability={msg.traceability}
+        extractedFacts={msg.extractedFacts}
+        confidence={msg.confidence}
+        grounded={msg.grounded}
+      />
+    </div>
+  );
+});
 
 export default function Chat() {
   const [messages, setMessages] = useState([]);
@@ -76,7 +101,7 @@ export default function Chat() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  const handleSend = async () => {
+  const handleSend = useCallback(async () => {
     const trimmed = input.trim();
     if (!trimmed || isLoading) return;
 
@@ -87,7 +112,7 @@ export default function Chat() {
     setRecordingError('');
 
     try {
-      // First try the new /query endpoint
+      // First try the /query endpoint
       let response = await api.post('/query', {
         question: trimmed,
         language: selectedLanguage,
@@ -136,9 +161,9 @@ export default function Chat() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [input, isLoading, selectedLanguage, verifiedOnly, filterSubsidiary]);
 
-  const toggleRecording = () => {
+  const toggleRecording = useCallback(() => {
     if (!recognitionRef.current) {
       setRecordingError('Speech recognition is not available in this browser.');
       return;
@@ -153,11 +178,11 @@ export default function Chat() {
     setRecordingError('');
     setIsRecording(true);
     recognitionRef.current.start();
-  };
+  }, [isRecording]);
 
-  const handleSuggestedSelect = (question) => {
+  const handleSuggestedSelect = useCallback((question) => {
     setInput(question);
-  };
+  }, []);
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-6xl flex-col rounded-[2rem] border border-zinc-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.06)]">
@@ -245,22 +270,9 @@ export default function Chat() {
           {messages.map((msg) => (
             <div key={msg.id}>
               {msg.role === 'user' ? (
-                <div className="flex justify-end">
-                  <div className="max-w-[75%] rounded-2xl bg-emerald-700 px-5 py-3 text-sm text-white shadow-sm font-medium">
-                    {msg.content}
-                  </div>
-                </div>
+                <UserMessageItem content={msg.content} />
               ) : (
-                <div className="w-full">
-                  <AIResponseCard
-                    answer={msg.content}
-                    sources={msg.sources}
-                    traceability={msg.traceability}
-                    extractedFacts={msg.extractedFacts}
-                    confidence={msg.confidence}
-                    grounded={msg.grounded}
-                  />
-                </div>
+                <AIMessageItem msg={msg} />
               )}
             </div>
           ))}

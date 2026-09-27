@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import {
   HiOutlineDocumentReport,
@@ -15,6 +15,113 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+const SourceDocBadge = React.memo(function SourceDocBadge({ doc }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
+      <HiOutlineDocumentText className="text-emerald-600 text-sm" />
+      <span>{doc.documentName}</span>
+      <span className="text-[10px] text-slate-400 font-semibold">
+        ({doc.isScanned ? 'Scanned OCR' : 'Digital Layer'})
+      </span>
+    </span>
+  );
+});
+
+const FieldCard = React.memo(function FieldCard({ field, sectionId, onToggle }) {
+  const handleToggle = useCallback(() => {
+    onToggle(sectionId, field.fieldKey);
+  }, [onToggle, sectionId, field.fieldKey]);
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 transition hover:border-emerald-300 hover:bg-white hover:shadow-xs">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-semibold text-slate-500">{field.label}</p>
+        <button
+          onClick={handleToggle}
+          title={field.verified ? 'Mark unverified' : 'Mark verified'}
+          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
+            field.verified
+              ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200'
+              : 'bg-rose-100 text-rose-800 border border-rose-200 hover:bg-rose-200'
+          }`}
+        >
+          {field.verified ? <HiOutlineCheckCircle className="text-xs" /> : <HiOutlineXCircle className="text-xs" />}
+          {field.verified ? 'VERIFIED' : 'UNVERIFIED'}
+        </button>
+      </div>
+
+      <p className="mt-2 text-lg font-black text-slate-900 tracking-tight">
+        {field.value} <span className="text-xs font-semibold text-slate-500">{field.unit || ''}</span>
+      </p>
+
+      {/* Traceability Footnote */}
+      <div className="mt-3 border-t border-slate-200/70 pt-2 text-[11px] text-slate-500">
+        <p className="truncate">
+          Source: <span className="text-slate-800 font-semibold">{field.sourceDocumentName}</span>
+        </p>
+        <p className="mt-0.5 text-slate-400">Page {field.pageNumber} • {field.section}</p>
+      </div>
+    </div>
+  );
+});
+
+const SectionCard = React.memo(function SectionCard({ section, onToggleField }) {
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+      <div className="border-b border-slate-100 pb-4">
+        <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">{section.title}</h3>
+        <p className="text-xs text-slate-500 mt-0.5">{section.description}</p>
+      </div>
+
+      {/* Section Fields Grid */}
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {section.fields?.map((f, fIdx) => (
+          <FieldCard
+            key={f.fieldKey || fIdx}
+            field={f}
+            sectionId={section.sectionId}
+            onToggle={onToggleField}
+          />
+        ))}
+      </div>
+
+      {/* Embedded Matrix Table if present */}
+      {section.tableData && section.tableData.length > 0 && (
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-100/90 uppercase tracking-wider text-slate-700 font-bold text-[10px]">
+              <tr>
+                {Object.keys(section.tableData[0] || {}).map((col, cIdx) => (
+                  <th key={cIdx} className="px-4 py-3">{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-800">
+              {section.tableData.map((row, rIdx) => (
+                <tr key={rIdx} className="hover:bg-slate-50/80 transition-colors">
+                  {Object.values(row).map((val, vIdx) => (
+                    <td key={vIdx} className="px-4 py-3 font-medium">{String(val)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+});
+
+const DossierSkeleton = React.memo(function DossierSkeleton() {
+  return (
+    <div className="space-y-6 animate-pulse">
+      <div className="h-44 w-full rounded-3xl bg-slate-100" />
+      <div className="h-32 w-full rounded-3xl bg-slate-100" />
+      <div className="h-64 w-full rounded-3xl bg-slate-100" />
+    </div>
+  );
+});
+
 export default function ReportGenerator() {
   const [reports, setReports] = useState([]);
   const [activeReport, setActiveReport] = useState(null);
@@ -24,7 +131,7 @@ export default function ReportGenerator() {
   const [integrityResult, setIntegrityResult] = useState(null);
   const [verifyingIntegrity, setVerifyingIntegrity] = useState(false);
 
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     setLoading(true);
     try {
       const res = await axios.get(`${API_BASE}/reports`);
@@ -38,13 +145,13 @@ export default function ReportGenerator() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchReports();
-  }, []);
+  }, [fetchReports]);
 
-  const handleGenerateReport = async () => {
+  const handleGenerateReport = useCallback(async () => {
     setGenerating(true);
     setStatusMessage('Cross-referencing ingested lithologs, production tables, and statutory audits...');
     try {
@@ -54,7 +161,7 @@ export default function ReportGenerator() {
         title: 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier'
       });
       setActiveReport(res.data);
-      setReports(prev => [res.data, ...prev]);
+      setReports((prev) => [res.data, ...prev]);
       setIntegrityResult(null);
       setStatusMessage('Official Dossier compiled in 48ms with 100% field traceability & SHA-256 seal!');
       setTimeout(() => setStatusMessage(''), 5000);
@@ -63,9 +170,9 @@ export default function ReportGenerator() {
     } finally {
       setGenerating(false);
     }
-  };
+  }, []);
 
-  const handleVerifyIntegrity = async () => {
+  const handleVerifyIntegrity = useCallback(async () => {
     if (!activeReport) return;
     setVerifyingIntegrity(true);
     try {
@@ -76,13 +183,15 @@ export default function ReportGenerator() {
     } finally {
       setVerifyingIntegrity(false);
     }
-  };
+  }, [activeReport]);
 
-  const handleSimulateTamper = async () => {
+  const handleSimulateTamper = useCallback(async () => {
     if (!activeReport) return;
     setVerifyingIntegrity(true);
     try {
-      const tamperedText = (activeReport.markdownContent || '') + '\n<!-- UNAUTHORIZED ALTERATION: CIL Raw Coal Production Target modified to 900.0 MT -->';
+      const tamperedText =
+        (activeReport.markdownContent || '') +
+        '\n<!-- UNAUTHORIZED ALTERATION: CIL Raw Coal Production Target modified to 900.0 MT -->';
       const res = await axios.post(`${API_BASE}/reports/${activeReport._id}/verify-integrity`, {
         tamperedContent: tamperedText
       });
@@ -92,33 +201,38 @@ export default function ReportGenerator() {
     } finally {
       setVerifyingIntegrity(false);
     }
-  };
+  }, [activeReport]);
 
-  const handleToggleVerification = async (sectionId, fieldKey) => {
-    if (!activeReport) return;
-    try {
-      const res = await axios.post(`${API_BASE}/reports/${activeReport._id}/verify-field`, {
-        sectionId,
-        fieldKey
+  const handleToggleVerification = useCallback(async (sectionId, fieldKey) => {
+    // Optimistic local update for instantaneous UI response
+    setActiveReport((prev) => {
+      if (!prev || !prev.sections) return prev;
+      const newSecs = prev.sections.map((s) => {
+        if (s.sectionId !== sectionId) return s;
+        return {
+          ...s,
+          fields: s.fields.map((f) =>
+            f.fieldKey === fieldKey ? { ...f, verified: !f.verified } : f
+          )
+        };
       });
-      if (res.data) {
-        setActiveReport(res.data);
+      return { ...prev, sections: newSecs };
+    });
+
+    try {
+      if (activeReport?._id) {
+        const res = await axios.post(`${API_BASE}/reports/${activeReport._id}/verify-field`, {
+          sectionId,
+          fieldKey
+        });
+        if (res.data) {
+          setActiveReport(res.data);
+        }
       }
     } catch (err) {
-      // Local optimistic toggle fallback
-      setActiveReport(prev => {
-        if (!prev) return prev;
-        const newSecs = prev.sections.map(s => {
-          if (s.sectionId !== sectionId) return s;
-          return {
-            ...s,
-            fields: s.fields.map(f => f.fieldKey === fieldKey ? { ...f, verified: !f.verified } : f)
-          };
-        });
-        return { ...prev, sections: newSecs };
-      });
+      console.warn('Field toggle sync fallback applied:', err.message);
     }
-  };
+  }, [activeReport?._id]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 pb-12">
@@ -168,7 +282,9 @@ export default function ReportGenerator() {
       )}
 
       {/* Active Dossier View */}
-      {activeReport ? (
+      {loading ? (
+        <DossierSkeleton />
+      ) : activeReport ? (
         <div className="space-y-6">
           {/* Dossier Header Card */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
@@ -208,13 +324,7 @@ export default function ReportGenerator() {
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {activeReport.sourceDocuments?.map((doc, idx) => (
-                  <span key={idx} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-                    <HiOutlineDocumentText className="text-emerald-600 text-sm" />
-                    <span>{doc.documentName}</span>
-                    <span className="text-[10px] text-slate-400 font-semibold">
-                      ({doc.isScanned ? 'Scanned OCR' : 'Digital Layer'})
-                    </span>
-                  </span>
+                  <SourceDocBadge key={idx} doc={doc} />
                 ))}
               </div>
             </div>
@@ -316,71 +426,11 @@ export default function ReportGenerator() {
 
           {/* 4 Official Dossier Sections */}
           {activeReport.sections?.map((sec, sIdx) => (
-            <div key={sec.sectionId || sIdx} className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">{sec.title}</h3>
-                <p className="text-xs text-slate-500 mt-0.5">{sec.description}</p>
-              </div>
-
-              {/* Section Fields Grid */}
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {sec.fields?.map((f, fIdx) => (
-                  <div key={f.fieldKey || fIdx} className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 transition hover:border-emerald-300 hover:bg-white hover:shadow-xs">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-semibold text-slate-500">{f.label}</p>
-                      <button
-                        onClick={() => handleToggleVerification(sec.sectionId, f.fieldKey)}
-                        title={f.verified ? 'Mark unverified' : 'Mark verified'}
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
-                          f.verified
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200'
-                            : 'bg-rose-100 text-rose-800 border border-rose-200 hover:bg-rose-200'
-                        }`}
-                      >
-                        {f.verified ? <HiOutlineCheckCircle className="text-xs" /> : <HiOutlineXCircle className="text-xs" />}
-                        {f.verified ? 'VERIFIED' : 'UNVERIFIED'}
-                      </button>
-                    </div>
-
-                    <p className="mt-2 text-lg font-black text-slate-900 tracking-tight">
-                      {f.value} <span className="text-xs font-semibold text-slate-500">{f.unit || ''}</span>
-                    </p>
-
-                    {/* Traceability Footnote */}
-                    <div className="mt-3 border-t border-slate-200/70 pt-2 text-[11px] text-slate-500">
-                      <p className="truncate">
-                        Source: <span className="text-slate-800 font-semibold">{f.sourceDocumentName}</span>
-                      </p>
-                      <p className="mt-0.5 text-slate-400">Page {f.pageNumber} • {f.section}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Embedded Matrix Table if present */}
-              {sec.tableData && (
-                <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-100/90 uppercase tracking-wider text-slate-700 font-bold text-[10px]">
-                      <tr>
-                        {Object.keys(sec.tableData[0] || {}).map((col, cIdx) => (
-                          <th key={cIdx} className="px-4 py-3">{col}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-800">
-                      {sec.tableData.map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-slate-50/80 transition-colors">
-                          {Object.values(row).map((val, vIdx) => (
-                            <td key={vIdx} className="px-4 py-3 font-medium">{String(val)}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+            <SectionCard
+              key={sec.sectionId || sIdx}
+              section={sec}
+              onToggleField={handleToggleVerification}
+            />
           ))}
         </div>
       ) : (

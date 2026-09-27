@@ -55,7 +55,9 @@ const fallbackProfile = (routeId) => ({
   ]
 });
 
-function StatusPill({ children, tone }) {
+const GRAPH_STEPS = ['Equipment', 'Maintenance Records', 'Failure History', 'Compliance Rules'];
+
+const StatusPill = React.memo(function StatusPill({ children, tone }) {
   const tones = {
     success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
     warning: 'border-amber-200 bg-amber-50 text-amber-700',
@@ -64,7 +66,7 @@ function StatusPill({ children, tone }) {
   };
 
   return <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] ${tones[tone] || tones.neutral}`}>{children}</span>;
-}
+});
 
 export default function EquipmentIntelligencePage() {
   const { id } = useParams();
@@ -146,7 +148,6 @@ export default function EquipmentIntelligencePage() {
   }, [id]);
 
   const timeline = useMemo(() => profile?.timeline || [], [profile]);
-  const graphSteps = useMemo(() => ['Equipment', 'Maintenance Records', 'Failure History', 'Compliance Rules'], []);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -164,8 +165,9 @@ export default function EquipmentIntelligencePage() {
       )}
 
       {loading ? (
-        <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-10 text-center text-zinc-600">
-          Loading asset intelligence…
+        <div className="space-y-6 animate-pulse">
+          <div className="h-64 w-full rounded-[1.75rem] bg-slate-100" />
+          <div className="h-48 w-full rounded-[1.75rem] bg-slate-100" />
         </div>
       ) : profile ? (
         <>
@@ -334,11 +336,11 @@ export default function EquipmentIntelligencePage() {
                 <h3 className="text-xl font-semibold text-zinc-900">Knowledge Graph Mini View</h3>
               </div>
               <div className="mt-6 space-y-3">
-                {graphSteps.map((step, index) => (
+                {GRAPH_STEPS.map((step, index) => (
                   <div key={step} className="rounded-[1rem] border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
                     <div className="flex items-center justify-between">
                       <span>{index === 0 ? profile.name : step}</span>
-                      {index < graphSteps.length - 1 && <HiOutlineArrowRight className="text-zinc-400" />}
+                      {index < GRAPH_STEPS.length - 1 && <HiOutlineArrowRight className="text-zinc-400" />}
                     </div>
                   </div>
                 ))}

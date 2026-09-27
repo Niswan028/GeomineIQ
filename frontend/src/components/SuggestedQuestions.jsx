@@ -1,28 +1,29 @@
+import React from 'react';
 import { HiOutlineArrowRight } from 'react-icons/hi2';
 
-export default function SuggestedQuestions({ onSelect }) {
-  const questions = [
-    {
-      q: "What was SECL's raw coal production and target achievement for FY 2024-25?",
-      category: 'Parliamentary Production Inquiry'
-    },
-    {
-      q: 'What are the coal seam thicknesses, ash %, and GCV for borehole CMPDI/JHR/BH-204?',
-      category: 'Geological Litholog & Stratigraphy'
-    },
-    {
-      q: 'What is the CAAQM PM10 ambient air quality monitoring status at Gevra opencast project?',
-      category: 'Statutory Environmental Clearance'
-    },
-    {
-      q: 'Which Coal India subsidiaries met or exceeded their production targets in FY 2024-25?',
-      category: 'Subsidiary Comparative Analysis'
-    }
-  ];
+const QUESTIONS = [
+  {
+    q: "What was SECL's raw coal production and target achievement for FY 2024-25?",
+    category: 'Parliamentary Production Inquiry'
+  },
+  {
+    q: 'What are the coal seam thicknesses, ash %, and GCV for borehole CMPDI/JHR/BH-204?',
+    category: 'Geological Litholog & Stratigraphy'
+  },
+  {
+    q: 'What is the CAAQM PM10 ambient air quality monitoring status at Gevra opencast project?',
+    category: 'Statutory Environmental Clearance'
+  },
+  {
+    q: 'Which Coal India subsidiaries met or exceeded their production targets in FY 2024-25?',
+    category: 'Subsidiary Comparative Analysis'
+  }
+];
 
+function SuggestedQuestions({ onSelect }) {
   return (
     <div className="mb-6 grid gap-3 md:grid-cols-2">
-      {questions.map((item) => (
+      {QUESTIONS.map((item) => (
         <button
           key={item.q}
           onClick={() => onSelect(item.q)}
@@ -46,3 +47,6 @@ export default function SuggestedQuestions({ onSelect }) {
     </div>
   );
 }
+
+export default React.memo(SuggestedQuestions);
+

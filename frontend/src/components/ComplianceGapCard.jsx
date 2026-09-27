@@ -1,4 +1,6 @@
-export default function ComplianceGapCard() {
+import React from 'react';
+
+function ComplianceGapCard() {
   return (
     <div className="rounded-xl border border-rose-200 bg-rose-50 p-5">
       <h3 className="font-semibold text-rose-700">Compliance Gap Found</h3>
@@ -10,3 +12,5 @@ export default function ComplianceGapCard() {
     </div>
   );
 }
+
+export default React.memo(ComplianceGapCard);

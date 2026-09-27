@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BsFiletypeDoc, BsFiletypePdf, BsFiletypeXlsx, BsFiletypeCsv, BsFileEarmarkImage } from 'react-icons/bs';
 import {
   HiOutlineCloudArrowUp,
@@ -9,7 +9,9 @@ import {
   HiOutlineShieldCheck,
   HiOutlineArrowPath,
   HiOutlineDocumentText,
-  HiOutlineLockClosed
+  HiOutlineLockClosed,
+  HiOutlineExclamationTriangle,
+  HiOutlineXMark
 } from 'react-icons/hi2';
 import api from '../api/client';
 import ProcessingPipeline from '../components/ProcessingPipeline';
@@ -74,30 +76,65 @@ function formatSize(bytes) {
 }
 
 function getFileMeta(file) {
-  const ext = file.name.split('.').pop()?.toLowerCase();
+  const ext = file.name?.split('.').pop()?.toLowerCase();
   return fileTypes[ext] || { label: file.type || 'Document', icon: HiOutlineDocument };
 }
+
+const DocumentRow = React.memo(function DocumentRow({ doc, idx }) {
+  const docName = doc.originalName || doc.documentName || doc.filename || doc.name || `Document-${idx + 1}`;
+  const docType = doc.documentType || doc.type || 'geological_report';
+  const method = doc.processingMethod || (doc.isScanned ? 'PyMuPDF 250 DPI OCR' : 'Digital Layer');
+  const hash = doc.fileHash || doc.hash || doc.sha256 || '9a4b3c2d1e...';
+
+  return (
+    <tr className="hover:bg-slate-50/80 transition-colors">
+      <td className="py-3 pr-4">
+        <div className="flex items-center gap-2">
+          <HiOutlineDocumentText className="h-4 w-4 text-emerald-600 shrink-0" />
+          <span className="font-semibold text-slate-800 truncate max-w-xs">{docName}</span>
+        </div>
+      </td>
+      <td className="py-3 px-3">
+        <span
+          className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold ${
+            docType.includes('borehole')
+              ? 'bg-amber-100/70 text-amber-900 border border-amber-200'
+              : docType.includes('parliamentary') || docType.includes('inquiry')
+              ? 'bg-indigo-100/70 text-indigo-900 border border-indigo-200'
+              : docType.includes('environmental')
+              ? 'bg-cyan-100/70 text-cyan-900 border border-cyan-200'
+              : 'bg-emerald-100/70 text-emerald-900 border border-emerald-200'
+          }`}
+        >
+          {docType.replace(/_/g, ' ')}
+        </span>
+      </td>
+      <td className="py-3 px-3 text-slate-600 font-medium">{method}</td>
+      <td className="py-3 pl-3 font-mono text-[11px] text-slate-400">
+        {hash.substring(0, 10)}...
+      </td>
+    </tr>
+  );
+});
 
 export default function Upload() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [loadingDocs, setLoadingDocs] = useState(false);
   const [uploadStageText, setUploadStageText] = useState('');
   const [uploadResult, setUploadResult] = useState(null);
   const [documents, setDocuments] = useState(DEFAULT_CORPUS_DOCS);
   const [error, setError] = useState('');
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    fetchDocuments();
-  }, []);
-
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
+    setLoadingDocs(true);
     try {
       const response = await api.get('/documents');
       const docs = Array.isArray(response.data)
         ? response.data
-        : response.data.documents || [];
+        : response.data?.documents || [];
       if (docs && docs.length > 0) {
         setDocuments(docs);
       } else {
@@ -107,26 +144,33 @@ export default function Upload() {
     } catch (err) {
       console.warn('Fallback to local bootstrapped documents:', err.message);
       setDocuments(DEFAULT_CORPUS_DOCS);
-      setError('');
+    } finally {
+      setLoadingDocs(false);
     }
-  };
+  }, []);
 
-  const handleFile = (file) => {
+  useEffect(() => {
+    fetchDocuments();
+  }, [fetchDocuments]);
+
+  const handleFile = useCallback((file) => {
     if (!file) return;
     setError('');
     setUploadResult(null);
     setSelectedFile(file);
-  };
+  }, []);
 
-  const handleDrop = (event) => {
+  const handleDrop = useCallback((event) => {
     event.preventDefault();
     const file = event.dataTransfer.files?.[0];
     handleFile(file);
-  };
+  }, [handleFile]);
 
-  const handleBrowse = () => fileInputRef.current?.click();
+  const handleBrowse = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
 
-  const handleUpload = async () => {
+  const handleUpload = useCallback(async () => {
     if (!selectedFile) return;
 
     const formData = new FormData();
@@ -137,20 +181,23 @@ export default function Upload() {
     setUploadStageText('Preprocessing & rasterizing at 250 DPI...');
     setError('');
 
+    const t1 = setTimeout(() => {
+      setUploadProgress(50);
+      setUploadStageText('Executing Tesseract OCR & mining domain normalizer...');
+    }, 600);
+
+    const t2 = setTimeout(() => {
+      setUploadProgress(80);
+      setUploadStageText('Generating 384-d dense embeddings & SHA-256 seal...');
+    }, 1200);
+
     try {
-      setTimeout(() => {
-        setUploadProgress(50);
-        setUploadStageText('Executing Tesseract OCR & mining domain normalizer...');
-      }, 600);
-
-      setTimeout(() => {
-        setUploadProgress(80);
-        setUploadStageText('Generating 384-d dense embeddings & SHA-256 seal...');
-      }, 1200);
-
       const response = await api.post('/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
+
+      clearTimeout(t1);
+      clearTimeout(t2);
 
       const data = response.data || {};
       const documentData = data.document || data;
@@ -166,15 +213,17 @@ export default function Upload() {
       setSelectedFile(null);
       await fetchDocuments();
     } catch (err) {
+      clearTimeout(t1);
+      clearTimeout(t2);
       const serverError = err.response?.data?.message || err.response?.data?.error || err.message;
       setError(serverError || 'Upload failed. Please check backend connection.');
     } finally {
       setUploading(false);
       setTimeout(() => setUploadProgress(0), 1500);
     }
-  };
+  }, [selectedFile, fetchDocuments]);
 
-  const selectedMeta = selectedFile ? getFileMeta(selectedFile) : null;
+  const selectedMeta = useMemo(() => (selectedFile ? getFileMeta(selectedFile) : null), [selectedFile]);
   const SelectedIcon = selectedMeta?.icon || HiOutlineDocument;
 
   return (
@@ -198,7 +247,7 @@ export default function Upload() {
 
         <div className="flex items-center gap-2">
           <Button type="button" variant="secondary" onClick={fetchDocuments} className="border-slate-200">
-            <HiOutlineArrowPath className="h-4 w-4 text-slate-500" />
+            <HiOutlineArrowPath className={`h-4 w-4 text-slate-500 ${loadingDocs ? 'animate-spin' : ''}`} />
             <span>Refresh Archive</span>
           </Button>
           <Button type="button" variant="primary" onClick={handleBrowse} className="bg-emerald-700 hover:bg-emerald-800 text-white">
@@ -207,6 +256,23 @@ export default function Upload() {
           </Button>
         </div>
       </div>
+
+      {/* Error Alert if any */}
+      {error && (
+        <div className="flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 animate-fade-in">
+          <div className="flex items-center gap-2.5">
+            <HiOutlineExclamationTriangle className="h-5 w-5 text-red-600 shrink-0" />
+            <span className="font-semibold">{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError('')}
+            className="rounded-lg p-1 text-red-500 hover:bg-red-100 transition"
+          >
+            <HiOutlineXMark className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {/* Quick Load Test Documents Banner */}
       <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-teal-50/50 to-white p-4 shadow-xs">
@@ -393,53 +459,35 @@ export default function Upload() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-400 uppercase font-bold text-[10px]">
-                  <th className="pb-3 pr-4">Document Name</th>
-                  <th className="pb-3 px-3">Classification</th>
-                  <th className="pb-3 px-3">Engine Method</th>
-                  <th className="pb-3 pl-3">SHA-256 Digest</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {documents.map((doc, idx) => {
-                  const docName = doc.originalName || doc.documentName || doc.filename || doc.name || `Document-${idx+1}`;
-                  const docType = doc.documentType || doc.type || 'geological_report';
-                  const method = doc.processingMethod || (doc.isScanned ? 'PyMuPDF 250 DPI OCR' : 'Digital Layer');
-                  const hash = doc.fileHash || doc.hash || doc.sha256 || '9a4b3c2d1e...';
-
-                  return (
-                    <tr key={doc._id || idx} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 pr-4">
-                        <div className="flex items-center gap-2">
-                          <HiOutlineDocumentText className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span className="font-semibold text-slate-800">{docName}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold ${
-                          docType.includes('borehole')
-                            ? 'bg-amber-100/70 text-amber-900 border border-amber-200'
-                            : docType.includes('parliamentary') || docType.includes('inquiry')
-                            ? 'bg-indigo-100/70 text-indigo-900 border border-indigo-200'
-                            : docType.includes('environmental')
-                            ? 'bg-cyan-100/70 text-cyan-900 border border-cyan-200'
-                            : 'bg-emerald-100/70 text-emerald-900 border border-emerald-200'
-                        }`}>
-                          {docType.replace(/_/g, ' ')}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-slate-600 font-medium">{method}</td>
-                      <td className="py-3 pl-3 font-mono text-[11px] text-slate-400">
-                        {hash.substring(0, 10)}...
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="overflow-x-auto min-h-[220px]">
+            {loadingDocs ? (
+              <div className="space-y-3 py-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-10 w-full animate-pulse rounded-xl bg-slate-100" />
+                ))}
+              </div>
+            ) : documents.length === 0 ? (
+              <div className="py-12 text-center">
+                <HiOutlineDocumentText className="mx-auto h-8 w-8 text-slate-300" />
+                <p className="mt-2 text-xs font-medium text-slate-500">No documents ingested yet.</p>
+              </div>
+            ) : (
+              <table className="min-w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-400 uppercase font-bold text-[10px]">
+                    <th className="pb-3 pr-4">Document Name</th>
+                    <th className="pb-3 px-3">Classification</th>
+                    <th className="pb-3 px-3">Engine Method</th>
+                    <th className="pb-3 pl-3">SHA-256 Digest</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {documents.map((doc, idx) => (
+                    <DocumentRow key={doc._id || doc.originalName || idx} doc={doc} idx={idx} />
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       </div>

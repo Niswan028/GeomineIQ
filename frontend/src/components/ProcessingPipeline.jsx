@@ -1,33 +1,43 @@
-export default function ProcessingPipeline({ activeStep = 0 }) {
-  const steps = [
-    'Document Upload',
-    'AI Text Extraction',
-    'Entity Recognition',
-    'Knowledge Graph Creation',
-    'Risk Intelligence'
-  ];
+import { memo } from 'react';
 
+const STEPS = [
+  'Document Upload & Ingestion',
+  'Dual-Mode OCR & Tabular Clean',
+  'Mining Entity Normalization',
+  '384-d Dense Vector Embedding',
+  'SHA-256 Cryptographic Seal'
+];
+
+function ProcessingPipeline({ activeStep = 0 }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-6 text-xl font-bold text-zinc-900">AI Processing Pipeline</h2>
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+      <h2 className="mb-5 text-base font-bold text-slate-900">Autonomous Ingestion Pipeline</h2>
 
       <div className="space-y-4">
-        {steps.map((step, index) => (
-          <div key={step} className="flex items-center gap-4">
-            <div
-              className={`flex h-10 w-10 items-center justify-center rounded-full font-bold ${index <= activeStep ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-700'
+        {STEPS.map((step, index) => {
+          const isDone = index <= activeStep;
+          return (
+            <div key={step} className="flex items-center gap-3.5">
+              <div
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold transition-all ${
+                  isDone
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-500 border border-slate-200'
                 }`}
-            >
-              {index + 1}
-            </div>
+              >
+                {index + 1}
+              </div>
 
-            <div>
-              <p className="font-medium text-zinc-900">{step}</p>
-              {index <= activeStep && <p className="text-sm text-emerald-600">Completed</p>}
+              <div className="min-w-0 flex-1">
+                <p className={`text-xs font-semibold ${isDone ? 'text-slate-900' : 'text-slate-500'}`}>{step}</p>
+                {isDone && <p className="text-[10px] font-bold text-emerald-700">Grounded [✔]</p>}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
 }
+
+export default memo(ProcessingPipeline);

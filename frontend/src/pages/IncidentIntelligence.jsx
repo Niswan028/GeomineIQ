@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   HiOutlineExclamationCircle,
   HiOutlineCog,
@@ -73,15 +73,15 @@ const SAMPLE_INCIDENTS = [
   }
 ];
 
-function SeverityBadge({ severity }) {
+const SeverityBadge = React.memo(function SeverityBadge({ severity }) {
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${SEVERITY_BADGE[severity] ?? SEVERITY_BADGE.low}`}>
       {severity}
     </span>
   );
-}
+});
 
-function StatCard({ label, value, icon: Icon, color, bg }) {
+const StatCard = React.memo(function StatCard({ label, value, icon: Icon, color, bg }) {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between">
@@ -95,19 +95,81 @@ function StatCard({ label, value, icon: Icon, color, bg }) {
       </div>
     </div>
   );
-}
+});
+
+const IncidentTimelineItem = React.memo(function IncidentTimelineItem({ inc }) {
+  return (
+    <li className="mb-6 last:mb-0">
+      <span className={`absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white ${SEVERITY_DOT[inc.severity] ?? 'bg-zinc-400'}`} />
+      <div className="rounded-lg border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 hover:shadow-sm">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2">
+          <p className="text-sm font-semibold text-zinc-900 break-words">{inc.title}</p>
+          <SeverityBadge severity={inc.severity} />
+        </div>
+        <div className="mb-2 flex flex-wrap gap-3 text-xs text-zinc-600">
+          <span>{new Date(inc.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          {inc.equipmentTag && <span className="text-zinc-700">⚙ {inc.equipmentTag}</span>}
+          {inc.source && <span>📄 {inc.source}</span>}
+        </div>
+        <p className="line-clamp-2 text-sm text-zinc-700">{inc.description}</p>
+        {inc.regulationViolated && (
+          <p className="mt-2 text-xs text-orange-700">⚠ {inc.regulationViolated}</p>
+        )}
+      </div>
+    </li>
+  );
+});
+
+const PatternCard = React.memo(function PatternCard({ p }) {
+  return (
+    <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <p className="text-sm font-semibold text-zinc-900 break-words">{p.pattern}</p>
+        <span className="shrink-0 rounded-full bg-zinc-300 px-2 py-0.5 text-xs text-zinc-700">
+          ×{p.frequency}
+        </span>
+      </div>
+      {Array.isArray(p.equipmentInvolved) && p.equipmentInvolved.length > 0 && (
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {p.equipmentInvolved.map((eq) => (
+            <span key={eq} className="rounded border border-zinc-300 bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700">
+              {eq}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-emerald-700">
+        <span className="font-semibold">Recommendation: </span>{p.recommendation}
+      </p>
+    </div>
+  );
+});
+
+const TimelineSkeleton = React.memo(function TimelineSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
+          <div className="h-4 w-1/3 rounded bg-slate-200 mb-2" />
+          <div className="h-3 w-1/4 rounded bg-slate-200 mb-2" />
+          <div className="h-3 w-full rounded bg-slate-200" />
+        </div>
+      ))}
+    </div>
+  );
+});
 
 export default function IncidentIntelligence() {
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [ingestLoading, setIngestLoading] = useState(false);
-  const [patterns, setPatterns] = useState([]);
+  const [patterns, setPatterns] = useState(null);
   const [patternLoading, setPatternLoading] = useState(false);
   const [error, setError] = useState(null);
   const [filterSeverity, setFilterSeverity] = useState('all');
   const [filterTag, setFilterTag] = useState('');
 
-  const fetchIncidents = async () => {
+  const fetchIncidents = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -118,11 +180,13 @@ export default function IncidentIntelligence() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchIncidents(); }, []);
+  useEffect(() => {
+    fetchIncidents();
+  }, [fetchIncidents]);
 
-  const handleIngest = async () => {
+  const handleIngest = useCallback(async () => {
     setIngestLoading(true);
     setError(null);
     try {
@@ -133,9 +197,9 @@ export default function IncidentIntelligence() {
     } finally {
       setIngestLoading(false);
     }
-  };
+  }, [fetchIncidents]);
 
-  const handlePatterns = async () => {
+  const handlePatterns = useCallback(async () => {
     setPatternLoading(true);
     setError(null);
     try {
@@ -146,37 +210,48 @@ export default function IncidentIntelligence() {
     } finally {
       setPatternLoading(false);
     }
-  };
+  }, []);
 
-  const safeIncidents = Array.isArray(incidents) ? incidents : [];
+  const safeIncidents = useMemo(() => (Array.isArray(incidents) ? incidents : []), [incidents]);
 
   // Stats
   const totalIncidents = safeIncidents.length;
-  const criticalCount = safeIncidents.filter(i => i.severity === 'critical').length;
+  const criticalCount = useMemo(
+    () => safeIncidents.filter((i) => i.severity === 'critical').length,
+    [safeIncidents]
+  );
 
   const mostAffectedEquipment = useMemo(() => {
     const freq = {};
-    safeIncidents.forEach(i => { if (i.equipmentTag) freq[i.equipmentTag] = (freq[i.equipmentTag] || 0) + 1; });
+    safeIncidents.forEach((i) => {
+      if (i.equipmentTag) freq[i.equipmentTag] = (freq[i.equipmentTag] || 0) + 1;
+    });
     return Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'N/A';
   }, [safeIncidents]);
 
   const mostViolatedReg = useMemo(() => {
     const freq = {};
-    safeIncidents.forEach(i => { if (i.regulationViolated) freq[i.regulationViolated] = (freq[i.regulationViolated] || 0) + 1; });
+    safeIncidents.forEach((i) => {
+      if (i.regulationViolated) freq[i.regulationViolated] = (freq[i.regulationViolated] || 0) + 1;
+    });
     const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'N/A';
     return top.length > 30 ? top.substring(0, 30) + '…' : top;
   }, [safeIncidents]);
 
   // Filters
-  const filtered = useMemo(() => safeIncidents.filter(i => {
+  const filtered = useMemo(() => safeIncidents.filter((i) => {
     const bySeverity = filterSeverity === 'all' || i.severity === filterSeverity;
     const byTag = !filterTag.trim() || (i.equipmentTag ?? '').toLowerCase().includes(filterTag.toLowerCase());
     return bySeverity && byTag;
   }), [safeIncidents, filterSeverity, filterTag]);
 
-  const uniqueTags = useMemo(() => [...new Set(safeIncidents.map(i => i.equipmentTag).filter(Boolean))], [safeIncidents]);
-  const safeFiltered = Array.isArray(filtered) ? filtered : [];
-  const safePatterns = Array.isArray(patterns) ? patterns : [];
+  const uniqueTags = useMemo(
+    () => [...new Set(safeIncidents.map((i) => i.equipmentTag).filter(Boolean))],
+    [safeIncidents]
+  );
+
+  const safeFiltered = filtered;
+  const safePatterns = useMemo(() => (Array.isArray(patterns) ? patterns : []), [patterns]);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -222,7 +297,7 @@ export default function IncidentIntelligence() {
         <HiOutlineFilter className="text-zinc-500" />
         <select
           value={filterSeverity}
-          onChange={e => setFilterSeverity(e.target.value)}
+          onChange={(e) => setFilterSeverity(e.target.value)}
           className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-200"
         >
           <option value="all">All Severities</option>
@@ -233,11 +308,11 @@ export default function IncidentIntelligence() {
         </select>
         <select
           value={filterTag}
-          onChange={e => setFilterTag(e.target.value)}
+          onChange={(e) => setFilterTag(e.target.value)}
           className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-200"
         >
           <option value="">All Equipment</option>
-          {uniqueTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
+          {uniqueTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
         </select>
         {(filterSeverity !== 'all' || filterTag) && (
           <button
@@ -257,13 +332,7 @@ export default function IncidentIntelligence() {
         </h2>
 
         {loading ? (
-          <div className="flex items-center gap-2 py-8 text-sm text-zinc-500">
-            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-            </svg>
-            Loading incidents…
-          </div>
+          <TimelineSkeleton />
         ) : safeFiltered.length === 0 ? (
           <div className="flex flex-col items-center py-12 text-center">
             <HiOutlineExclamationCircle className="mb-3 text-5xl text-zinc-400" />
@@ -272,25 +341,8 @@ export default function IncidentIntelligence() {
           </div>
         ) : (
           <ol className="relative border-l border-zinc-300 pl-6">
-            {safeFiltered.map(inc => (
-              <li key={inc._id} className="mb-6 last:mb-0">
-                <span className={`absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white ${SEVERITY_DOT[inc.severity] ?? 'bg-zinc-400'}`} />
-                <div className="rounded-lg border border-zinc-200 bg-white p-4 transition hover:border-zinc-300 hover:shadow-sm">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold text-zinc-900 break-words">{inc.title}</p>
-                    <SeverityBadge severity={inc.severity} />
-                  </div>
-                  <div className="mb-2 flex flex-wrap gap-3 text-xs text-zinc-600">
-                    <span>{new Date(inc.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                    {inc.equipmentTag && <span className="text-zinc-700">⚙ {inc.equipmentTag}</span>}
-                    {inc.source && <span>📄 {inc.source}</span>}
-                  </div>
-                  <p className="line-clamp-2 text-sm text-zinc-700">{inc.description}</p>
-                  {inc.regulationViolated && (
-                    <p className="mt-2 text-xs text-orange-700">⚠ {inc.regulationViolated}</p>
-                  )}
-                </div>
-              </li>
+            {safeFiltered.map((inc) => (
+              <IncidentTimelineItem key={inc._id || inc.title} inc={inc} />
             ))}
           </ol>
         )}
@@ -319,7 +371,7 @@ export default function IncidentIntelligence() {
           </button>
         </div>
 
-        {!patterns && !patternLoading && (
+        {patterns === null && !patternLoading && (
           <p className="py-6 text-center text-sm text-zinc-600">
             Click "Analyze Patterns" to run AI pattern detection on all incidents.
           </p>
@@ -335,32 +387,13 @@ export default function IncidentIntelligence() {
           </div>
         )}
 
-        {patterns && !patternLoading && (
+        {patterns !== null && !patternLoading && (
           safePatterns.length === 0 ? (
             <p className="py-6 text-center text-sm text-zinc-600">No patterns identified.</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {safePatterns.map((p, i) => (
-                <div key={i} className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-zinc-900 break-words">{p.pattern}</p>
-                    <span className="shrink-0 rounded-full bg-zinc-300 px-2 py-0.5 text-xs text-zinc-700">
-                      ×{p.frequency}
-                    </span>
-                  </div>
-                  {Array.isArray(p.equipmentInvolved) && p.equipmentInvolved.length > 0 && (
-                    <div className="mb-2 flex flex-wrap gap-1.5">
-                      {(p.equipmentInvolved || []).map(eq => (
-                        <span key={eq} className="rounded border border-zinc-300 bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700">
-                          {eq}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <p className="text-xs text-emerald-700">
-                    <span className="font-semibold">Recommendation: </span>{p.recommendation}
-                  </p>
-                </div>
+                <PatternCard key={p.pattern || i} p={p} />
               ))}
             </div>
           )

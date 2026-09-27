@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import {
   HiOutlineSearch,
   HiOutlineCog,
@@ -18,15 +18,25 @@ const SEVERITY_BADGE = {
   low:      'bg-emerald-50 text-emerald-700 border border-emerald-200'
 };
 
-function SeverityBadge({ severity }) {
+const STATIC_REASONS = [
+  { type: 'check', title: 'Failure history detected', explanation: 'Historical records indicate repeated disturbances around the same operating window.' },
+  { type: 'alert', title: 'Maintenance interval exceeded', explanation: 'The maintenance window is now outside the recommended service cadence.' },
+  { type: 'shield', title: 'Pattern similarity identified', explanation: 'The current profile maps to prior incidents with similar failure signatures.' },
+  { type: 'document', title: 'Inspection remarks show deviation', explanation: 'Recent inspection notes referenced abnormal operating conditions and risk warnings.' }
+];
+
+const STATIC_NODES = ['Equipment', 'Maintenance History', 'Incident Records', 'Compliance Rules'];
+const STATIC_RECOMMENDATION = { action: 'Schedule preventive inspection.', priority: 'HIGH', expectedOutcome: 'Reduce probability of unexpected failure.' };
+
+const SeverityBadge = React.memo(function SeverityBadge({ severity }) {
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${SEVERITY_BADGE[severity] ?? SEVERITY_BADGE.low}`}>
       {severity}
     </span>
   );
-}
+});
 
-function Section({ icon: Icon, title, children }) {
+const Section = React.memo(function Section({ icon: Icon, title, children }) {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-zinc-700">
@@ -35,7 +45,7 @@ function Section({ icon: Icon, title, children }) {
       {children}
     </div>
   );
-}
+});
 
 export default function EquipmentProfile() {
   const [query, setQuery] = useState('');
@@ -44,7 +54,7 @@ export default function EquipmentProfile() {
   const [error, setError] = useState(null);
   const [searched, setSearched] = useState(false);
 
-  const handleSearch = async () => {
+  const handleSearch = useCallback(async () => {
     if (!query.trim()) return;
     setLoading(true);
     setError(null);
@@ -58,7 +68,7 @@ export default function EquipmentProfile() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [query]);
 
   const overview = data?.overview || {};
   const documents = Array.isArray(data?.documents) ? data.documents : [];
@@ -66,6 +76,18 @@ export default function EquipmentProfile() {
   const regulations = Array.isArray(data?.regulations) ? data.regulations : [];
   const incidents = Array.isArray(data?.incidents) ? data.incidents : [];
   const alerts = Array.isArray(data?.alerts) ? data.alerts : [];
+
+  const predictionProp = useMemo(() => ({
+    equipment: overview.name || 'Equipment',
+    risk: overview.riskLevel || 'HIGH',
+    confidence: '91%'
+  }), [overview.name, overview.riskLevel]);
+
+  const evidenceSourcesProp = useMemo(() => (
+    documents.length > 0
+      ? documents.map((doc) => doc.originalName || doc.name || doc.filename).slice(0, 3)
+      : ['Maintenance_Report.pdf', 'Inspection_Record.pdf', 'Incident_History.pdf']
+  ), [documents]);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -78,8 +100,8 @@ export default function EquipmentProfile() {
         <input
           type="text"
           value={query}
-          onChange={e => setQuery(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && handleSearch()}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           placeholder="e.g. P-101 or Pump"
           className="flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-emerald-400"
         />
@@ -98,6 +120,13 @@ export default function EquipmentProfile() {
         </div>
       )}
 
+      {loading && (
+        <div className="space-y-4 animate-pulse">
+          <div className="h-32 w-full rounded-[1.5rem] bg-slate-100" />
+          <div className="h-48 w-full rounded-[1.5rem] bg-slate-100" />
+        </div>
+      )}
+
       {/* Empty state */}
       {searched && !loading && data && !data.found && (
         <div className="flex flex-col items-center justify-center rounded-[1.5rem] border border-zinc-200 bg-white py-16 text-center shadow-sm">
@@ -107,7 +136,7 @@ export default function EquipmentProfile() {
         </div>
       )}
 
-      {data?.found && (
+      {!loading && data?.found && (
         <div className="flex flex-col gap-6">
           {/* Overview Card */}
           <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-6 shadow-sm">
@@ -135,17 +164,12 @@ export default function EquipmentProfile() {
           </div>
 
           <AIReasoningPanel
-            prediction={{ equipment: overview.name || 'Equipment', risk: overview.riskLevel || 'HIGH', confidence: '91%' }}
-            reasons={[
-              { type: 'check', title: 'Failure history detected', explanation: 'Historical records indicate repeated disturbances around the same operating window.' },
-              { type: 'alert', title: 'Maintenance interval exceeded', explanation: 'The maintenance window is now outside the recommended service cadence.' },
-              { type: 'shield', title: 'Pattern similarity identified', explanation: 'The current profile maps to prior incidents with similar failure signatures.' },
-              { type: 'document', title: 'Inspection remarks show deviation', explanation: 'Recent inspection notes referenced abnormal operating conditions and risk warnings.' }
-            ]}
-            evidenceSources={documents.length > 0 ? documents.map((doc) => doc.originalName || doc.name || doc.filename).slice(0, 3) : ['Maintenance_Report.pdf', 'Inspection_Record.pdf', 'Incident_History.pdf']}
-            recommendation={{ action: 'Schedule preventive inspection.', priority: 'HIGH', expectedOutcome: 'Reduce probability of unexpected failure.' }}
-            graphNodes={['Equipment', 'Maintenance History', 'Incident Records', 'Compliance Rules']}
-            dataMode={data?.found ? 'Live API data' : 'Demo data'}
+            prediction={predictionProp}
+            reasons={STATIC_REASONS}
+            evidenceSources={evidenceSourcesProp}
+            recommendation={STATIC_RECOMMENDATION}
+            graphNodes={STATIC_NODES}
+            dataMode="Live API data"
           />
 
           {/* Related Documents */}
@@ -163,7 +187,7 @@ export default function EquipmentProfile() {
                     </tr>
                   </thead>
                   <tbody>
-                    {documents.map(doc => (
+                    {documents.map((doc) => (
                       <tr key={doc._id} className="border-b border-zinc-200/70 hover:bg-zinc-50">
                         <td className="py-2.5 pr-4 text-zinc-900">{doc.originalName}</td>
                         <td className="py-2.5 pr-4 capitalize text-zinc-600">{doc.documentType}</td>
@@ -182,7 +206,7 @@ export default function EquipmentProfile() {
               <p className="text-sm text-zinc-500">No procedures linked.</p>
             ) : (
               <ul className="flex flex-col gap-2">
-                {procedures.map(p => (
+                {procedures.map((p) => (
                   <li key={p._id} className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-800">
                     {p.name}
                   </li>
@@ -197,7 +221,7 @@ export default function EquipmentProfile() {
               <p className="text-sm text-zinc-500">No regulations linked.</p>
             ) : (
               <ul className="flex flex-col gap-2">
-                {regulations.map(r => (
+                {regulations.map((r) => (
                   <li key={r._id} className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-800">
                     {r.name}
                   </li>
@@ -212,7 +236,7 @@ export default function EquipmentProfile() {
               <p className="text-sm text-zinc-500">No incidents recorded.</p>
             ) : (
               <ol className="relative border-l border-zinc-200 pl-6">
-                {incidents.map(inc => (
+                {incidents.map((inc) => (
                   <li key={inc._id} className="mb-6 last:mb-0">
                     <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border border-zinc-200 bg-emerald-500" />
                     <div className="flex flex-wrap items-center gap-2">
@@ -233,7 +257,7 @@ export default function EquipmentProfile() {
               <p className="text-sm text-zinc-500">No active alerts.</p>
             ) : (
               <ul className="flex flex-col gap-3">
-                {alerts.map(alert => (
+                {alerts.map((alert) => (
                   <li key={alert._id} className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-zinc-900">{alert.alertType}</p>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, memo } from 'react';
 import {
   HiOutlineCheckCircle,
   HiOutlineDocumentText,
@@ -12,7 +12,7 @@ import {
   HiOutlineMagnifyingGlassPlus
 } from 'react-icons/hi2';
 
-export default function AIResponseCard({
+function AIResponseCard({
   answer,
   sources = [],
   traceability = [],
@@ -300,3 +300,6 @@ export default function AIResponseCard({
     </div>
   );
 }
+
+export default memo(AIResponseCard);
+

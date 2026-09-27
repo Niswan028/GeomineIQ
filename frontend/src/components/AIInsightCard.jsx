@@ -1,4 +1,6 @@
-export default function AIInsightCard({ stats }) {
+import { memo } from 'react';
+
+function AIInsightCard({ stats }) {
   const risk =
     stats?.criticalAlerts > 0
       ? 'Critical issues surfaced'
@@ -14,35 +16,39 @@ export default function AIInsightCard({ stats }) {
         : 'No significant anomalies were detected from the current knowledge set.';
 
   return (
-    <div className="rounded-[1.75rem] border border-zinc-200 bg-white p-6 shadow-[0_16px_50px_rgba(15,23,42,0.04)]">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-zinc-500">AI Discoveries</p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950">{risk}</h2>
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs min-h-[260px] flex flex-col justify-between">
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">AI Discoveries</p>
+            <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900">{risk}</h2>
+          </div>
+          <div className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+            AI Active
+          </div>
         </div>
-        <div className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700">
-          AI active
-        </div>
+
+        <p className="mt-3 text-xs leading-relaxed text-slate-600">{message}</p>
       </div>
 
-      <p className="mt-4 text-sm leading-7 text-zinc-600">{message}</p>
-
-      <div className="mt-6 grid grid-cols-3 gap-4">
-        <div className="rounded-[1.1rem] border border-zinc-200 bg-zinc-50 p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-zinc-500">Documents</p>
-          <p className="mt-2 text-xl font-semibold text-zinc-900">{stats?.totalDocuments || 0}</p>
+      <div className="mt-5 grid grid-cols-3 gap-3">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Documents</p>
+          <p className="mt-1 text-xl font-extrabold text-slate-900">{stats?.totalDocuments || 0}</p>
         </div>
 
-        <div className="rounded-[1.1rem] border border-zinc-200 bg-zinc-50 p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-zinc-500">Entities</p>
-          <p className="mt-2 text-xl font-semibold text-zinc-900">{stats?.totalEntities || 0}</p>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Entities</p>
+          <p className="mt-1 text-xl font-extrabold text-slate-900">{stats?.totalEntities || 0}</p>
         </div>
 
-        <div className="rounded-[1.1rem] border border-zinc-200 bg-rose-50 p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-zinc-500">Alerts</p>
-          <p className="mt-2 text-xl font-semibold text-rose-600">{stats?.activeAlerts || 0}</p>
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-rose-500">Alerts</p>
+          <p className="mt-1 text-xl font-extrabold text-rose-700">{stats?.activeAlerts || 0}</p>
         </div>
       </div>
     </div>
   );
 }
+
+export default memo(AIInsightCard);

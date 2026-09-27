@@ -1,19 +1,21 @@
-export default function AuditTimeline() {
-  const events = [
-    {
-      title: 'Risk Identified',
-      desc: 'Pump-04 abnormal pressure detected'
-    },
-    {
-      title: 'Recommendation Generated',
-      desc: 'Preventive maintenance suggested'
-    },
-    {
-      title: 'Audit Record Created',
-      desc: 'Decision fingerprint stored securely'
-    }
-  ];
+import React from 'react';
 
+const DEFAULT_EVENTS = [
+  {
+    title: 'Risk Identified',
+    desc: 'Pump-04 abnormal pressure detected'
+  },
+  {
+    title: 'Recommendation Generated',
+    desc: 'Preventive maintenance suggested'
+  },
+  {
+    title: 'Audit Record Created',
+    desc: 'Decision fingerprint stored securely'
+  }
+];
+
+const AuditTimeline = React.memo(function AuditTimeline({ events = DEFAULT_EVENTS }) {
   return (
     <section className="mt-8 rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
       <div className="mb-5 flex items-center gap-2">
@@ -46,4 +48,6 @@ export default function AuditTimeline() {
       </div>
     </section>
   );
-}
+});
+
+export default AuditTimeline;

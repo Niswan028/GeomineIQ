@@ -1,21 +1,38 @@
-import { Component, useEffect, useState } from 'react';
+import React, { Component, useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
-import Landing from './pages/Landing';
-import Dashboard from './pages/Dashboard';
-import Upload from './pages/Upload';
-import Chat from './pages/Chat';
-import Graph from './pages/Graph';
-import EquipmentProfile from './pages/EquipmentProfile';
-import EquipmentIntelligencePage from './pages/EquipmentIntelligence';
-import ComplianceChecker from './pages/ComplianceChecker';
-import IncidentIntelligence from './pages/IncidentIntelligence';
-import BlockchainAudit from './pages/BlockchainAudit';
-import AIMetrics from './pages/AIMetrics';
-import IndustrialVision from './pages/IndustrialVision';
-import PlantTwin from './pages/PlantTwin';
-import ReportGenerator from './pages/ReportGenerator';
-import TopicsWordCloud from './pages/TopicsWordCloud';
+
+// Lazy-loaded page chunks for instant initial render and minimal bundle footprint
+const Landing = lazy(() => import('./pages/Landing'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const ReportGenerator = lazy(() => import('./pages/ReportGenerator'));
+const TopicsWordCloud = lazy(() => import('./pages/TopicsWordCloud'));
+const Upload = lazy(() => import('./pages/Upload'));
+const Chat = lazy(() => import('./pages/Chat'));
+const Graph = lazy(() => import('./pages/Graph'));
+const EquipmentProfile = lazy(() => import('./pages/EquipmentProfile'));
+const EquipmentIntelligencePage = lazy(() => import('./pages/EquipmentIntelligence'));
+const ComplianceChecker = lazy(() => import('./pages/ComplianceChecker'));
+const IncidentIntelligence = lazy(() => import('./pages/IncidentIntelligence'));
+const BlockchainAudit = lazy(() => import('./pages/BlockchainAudit'));
+const AIMetrics = lazy(() => import('./pages/AIMetrics'));
+const IndustrialVision = lazy(() => import('./pages/IndustrialVision'));
+const PlantTwin = lazy(() => import('./pages/PlantTwin'));
+
+function PageFallback() {
+  return (
+    <div className="mx-auto max-w-7xl animate-pulse space-y-6 p-6">
+      <div className="h-20 w-full rounded-2xl bg-zinc-100/80" />
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="h-28 rounded-xl bg-zinc-100/80" />
+        <div className="h-28 rounded-xl bg-zinc-100/80" />
+        <div className="h-28 rounded-xl bg-zinc-100/80" />
+        <div className="h-28 rounded-xl bg-zinc-100/80" />
+      </div>
+      <div className="h-96 w-full rounded-2xl bg-zinc-100/80" />
+    </div>
+  );
+}
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -72,7 +89,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <>
+        <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route element={<Layout />}>
@@ -92,22 +109,22 @@ function App() {
               <Route path="/plant-twin" element={<PlantTwin />} />
             </Route>
           </Routes>
+        </Suspense>
 
-          {showInstall && (
-            <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-              <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-white shadow-lg shadow-emerald-950/30">
-                <span>Install GeoMineIQ on your device for offline geological access</span>
-                <button
-                  type="button"
-                  className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-slate-100"
-                  onClick={handleInstall}
-                >
-                  Install
-                </button>
-              </div>
+        {showInstall && (
+          <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+            <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-white shadow-lg shadow-emerald-950/30">
+              <span>Install GeoMineIQ on your device for offline geological access</span>
+              <button
+                type="button"
+                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-slate-100"
+                onClick={handleInstall}
+              >
+                Install
+              </button>
             </div>
-          )}
-        </>
+          </div>
+        )}
       </BrowserRouter>
     </ErrorBoundary>
   );

@@ -1,3 +1,4 @@
+import React from 'react';
 import { HiOutlineCube, HiOutlineExclamationCircle } from 'react-icons/hi2';
 
 const stateColors = {
@@ -7,7 +8,7 @@ const stateColors = {
   red: 'border-red-200 bg-red-50 text-red-700'
 };
 
-export default function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
+function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
   return (
     <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-4">
       <div className="mb-4 flex items-center justify-between">
@@ -92,3 +93,6 @@ export default function PlantMap({ equipment, selectedEquipment, onSelect, heatm
     </div>
   );
 }
+
+export default React.memo(PlantMap);
+

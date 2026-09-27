@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import {
   HiOutlineUpload,
   HiOutlineDocumentText,
@@ -19,15 +19,15 @@ const SEVERITY_BADGE = {
 
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'];
 
-function SeverityBadge({ severity }) {
+const SeverityBadge = React.memo(function SeverityBadge({ severity }) {
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${SEVERITY_BADGE[severity] ?? SEVERITY_BADGE.low}`}>
       {severity}
     </span>
   );
-}
+});
 
-function ScoreGauge({ score }) {
+const ScoreGauge = React.memo(function ScoreGauge({ score }) {
   const color = score >= 80 ? '#059669' : score >= 60 ? '#d97706' : '#dc2626';
   const r = 54;
   const circ = 2 * Math.PI * r;
@@ -56,7 +56,7 @@ function ScoreGauge({ score }) {
       </p>
     </div>
   );
-}
+});
 
 function downloadReport(result) {
   const gaps = Array.isArray(result?.gaps) ? result.gaps : [];
@@ -88,20 +88,20 @@ export default function ComplianceChecker() {
   const [error, setError] = useState(null);
   const inputRef = useRef();
 
-  const handleFile = (f) => {
+  const handleFile = useCallback((f) => {
     setFile(f);
     setResult(null);
     setError(null);
-  };
+  }, []);
 
-  const handleDrop = (e) => {
+  const handleDrop = useCallback((e) => {
     e.preventDefault();
     setDragging(false);
     const f = e.dataTransfer.files[0];
     if (f) handleFile(f);
-  };
+  }, [handleFile]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
     if (!file) return;
     setLoading(true);
     setError(null);
@@ -119,15 +119,17 @@ export default function ComplianceChecker() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [file]);
 
-  const safeGaps = Array.isArray(result?.gaps) ? result.gaps : [];
-  const gapCounts = result
-    ? SEVERITY_ORDER.reduce((acc, s) => {
-        acc[s] = safeGaps.filter(g => g.severity === s).length;
-        return acc;
-      }, {})
-    : null;
+  const safeGaps = useMemo(() => (Array.isArray(result?.gaps) ? result.gaps : []), [result]);
+
+  const gapCounts = useMemo(() => {
+    if (!result) return null;
+    return SEVERITY_ORDER.reduce((acc, s) => {
+      acc[s] = safeGaps.filter((g) => g.severity === s).length;
+      return acc;
+    }, {});
+  }, [result, safeGaps]);
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -162,7 +164,7 @@ export default function ComplianceChecker() {
 
       {/* Upload Zone */}
       <div
-        onDragOver={e => { e.preventDefault(); setDragging(true); }}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         onClick={() => inputRef.current.click()}
@@ -172,7 +174,7 @@ export default function ComplianceChecker() {
       >
         <input ref={inputRef} type="file" className="hidden"
           accept=".pdf,.docx,.png,.jpg,.jpeg,.xlsx"
-          onChange={e => e.target.files[0] && handleFile(e.target.files[0])} />
+          onChange={(e) => e.target.files[0] && handleFile(e.target.files[0])} />
         <HiOutlineUpload className="mb-3 text-4xl text-zinc-400" />
         {file ? (
           <div className="flex items-center gap-2 text-sm text-emerald-700">
@@ -211,7 +213,14 @@ export default function ComplianceChecker() {
         </div>
       )}
 
-      {result && (
+      {loading && (
+        <div className="space-y-4 animate-pulse">
+          <div className="h-36 w-full rounded-xl bg-slate-100" />
+          <div className="h-44 w-full rounded-xl bg-slate-100" />
+        </div>
+      )}
+
+      {!loading && result && (
         <div className="flex flex-col gap-6">
           {/* Score + Summary */}
           <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
@@ -223,10 +232,10 @@ export default function ComplianceChecker() {
 
                 {/* Severity counts */}
                 <div className="mt-4 flex flex-wrap gap-3">
-                  {SEVERITY_ORDER.map(s => (
+                  {SEVERITY_ORDER.map((s) => (
                     <div key={s} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${SEVERITY_BADGE[s]}`}>
                       <span className="capitalize">{s}</span>
-                      <span className="rounded-full bg-emerald-50 px-1.5">{gapCounts[s]}</span>
+                      <span className="rounded-full bg-emerald-50 px-1.5">{gapCounts ? gapCounts[s] : 0}</span>
                     </div>
                   ))}
                 </div>

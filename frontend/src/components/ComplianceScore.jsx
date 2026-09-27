@@ -1,4 +1,6 @@
-export default function ComplianceScore() {
+import React from 'react';
+
+function ComplianceScore() {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
       <p className="text-sm text-zinc-500">Compliance Health Score</p>
@@ -9,3 +11,5 @@ export default function ComplianceScore() {
     </div>
   );
 }
+
+export default React.memo(ComplianceScore);

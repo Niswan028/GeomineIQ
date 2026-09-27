@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback, useDeferredValue } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HiOutlineSearch, HiOutlineAdjustments, HiOutlineExclamationCircle, HiOutlineMap, HiOutlineSparkles } from 'react-icons/hi';
 import api from '../api/client';
@@ -99,6 +99,7 @@ export default function PlantTwin() {
   const [equipment, setEquipment] = useState([]);
   const [selectedEquipment, setSelectedEquipment] = useState(demoEquipment[1]);
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [filter, setFilter] = useState('All Equipment');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -145,19 +146,19 @@ export default function PlantTwin() {
     fetchEquipment();
   }, []);
 
-  const handleSelectEquipment = (item) => {
+  const handleSelectEquipment = useCallback((item) => {
     setSelectedEquipment(item);
     navigate(`/equipment/${encodeURIComponent(item.name || item.id || 'Pump-04')}`);
-  };
+  }, [navigate]);
 
   const filteredEquipment = useMemo(() => {
-    const term = searchTerm.toLowerCase();
+    const term = deferredSearchTerm.toLowerCase();
     return equipment.filter((item) => {
       const matchesSearch = !term || item.name.toLowerCase().includes(term) || item.assetId.toLowerCase().includes(term) || item.healthStatus.toLowerCase().includes(term);
       const matchesFilter = filter === 'All Equipment' || (filter === 'High Risk' && item.riskScore >= 70) || (filter === 'Maintenance Due' && ['orange', 'red', 'yellow'].includes(item.state)) || (filter === 'Compliance Issue' && item.healthStatus.toLowerCase().includes('risk'));
       return matchesSearch && matchesFilter;
     });
-  }, [equipment, searchTerm, filter]);
+  }, [equipment, deferredSearchTerm, filter]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">

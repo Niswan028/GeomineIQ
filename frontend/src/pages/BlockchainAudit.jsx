@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   HiOutlineLink,
   HiOutlineRefresh,
@@ -9,8 +9,7 @@ import {
   HiOutlineShieldCheck,
   HiOutlineDocumentSearch,
   HiOutlineServer,
-  HiOutlineCube,
-  HiOutlineSparkles
+  HiOutlineCube
 } from 'react-icons/hi';
 import api from '../api/client';
 import AuditTimeline from '../components/AuditTimeline';
@@ -28,7 +27,7 @@ function trunc(str, n) {
   return str.length > n ? str.substring(0, n) + '…' : str;
 }
 
-function StatusBadge({ status }) {
+const StatusBadge = React.memo(function StatusBadge({ status }) {
   const normalized = status === 'processed' || status === 'verified' || status === 'secured'
     ? 'verified'
     : status === 'pending' || status === 'uploaded' || status === 'embedded' || status === 'extracted'
@@ -42,7 +41,56 @@ function StatusBadge({ status }) {
       {displayStatus}
     </span>
   );
-}
+});
+
+const DocumentRow = React.memo(function DocumentRow({ doc }) {
+  return (
+    <tr className="border-b border-zinc-100 transition hover:bg-zinc-50">
+      <td className="px-5 py-3 font-medium text-zinc-900">{trunc(doc.originalName, 28)}</td>
+      <td className="px-5 py-3 font-mono text-[11px] text-zinc-700">{trunc(doc.hash, 24)}</td>
+      <td className="px-5 py-3">
+        <StatusBadge status={doc.status} />
+      </td>
+      <td className="px-5 py-3 text-zinc-700">
+        {doc.uploadDate
+          ? new Date(doc.uploadDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '—'}
+      </td>
+    </tr>
+  );
+});
+
+const MetricCard = React.memo(function MetricCard({ title, value, subtitle, icon }) {
+  return (
+    <article className="group h-[140px] rounded-xl border border-zinc-200 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)]">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-zinc-500">{title}</p>
+          <p className="mt-3 text-2xl font-semibold text-zinc-900">{value}</p>
+        </div>
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-100">
+          {icon}
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-zinc-600">{subtitle}</p>
+    </article>
+  );
+});
+
+const TableSkeleton = React.memo(function TableSkeleton() {
+  return (
+    <div className="divide-y divide-zinc-100 animate-pulse">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="flex items-center justify-between px-5 py-3.5">
+          <div className="h-4 w-48 rounded bg-slate-100" />
+          <div className="h-4 w-32 rounded bg-slate-100" />
+          <div className="h-5 w-16 rounded-full bg-slate-100" />
+          <div className="h-4 w-24 rounded bg-slate-100" />
+        </div>
+      ))}
+    </div>
+  );
+});
 
 export default function BlockchainAudit() {
   const [docs, setDocs] = useState([]);
@@ -51,9 +99,8 @@ export default function BlockchainAudit() {
   const [verifyHash, setVerifyHash] = useState('');
   const [verifyResult, setVerifyResult] = useState(null);
   const [verifyLoading, setVerifyLoading] = useState(false);
-  const [tooltip, setTooltip] = useState(null);
 
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -64,11 +111,13 @@ export default function BlockchainAudit() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchLogs(); }, []);
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
 
-  const handleVerify = async () => {
+  const handleVerify = useCallback(async () => {
     if (!verifyHash.trim()) return;
     setVerifyLoading(true);
     setVerifyResult(null);
@@ -84,14 +133,12 @@ export default function BlockchainAudit() {
     } finally {
       setVerifyLoading(false);
     }
-  };
+  }, [verifyHash]);
 
-  const safeDocs = Array.isArray(docs) ? docs : [];
-  const verifiedCount = safeDocs.filter(d => d.blockchainTx).length;
-  const contractDisplay = CONTRACT_ADDRESS ? CONTRACT_ADDRESS.substring(0, 10) + '…' : 'Not Configured';
-  const contractStatus = CONTRACT_ADDRESS ? 'Connected' : 'Not Configured';
+  const safeDocs = useMemo(() => (Array.isArray(docs) ? docs : []), [docs]);
+  const verifiedCount = useMemo(() => safeDocs.filter((d) => d.blockchainTx).length, [safeDocs]);
 
-  const metrics = [
+  const metrics = useMemo(() => [
     {
       title: 'Verified Records',
       value: loading ? '—' : verifiedCount,
@@ -110,7 +157,7 @@ export default function BlockchainAudit() {
       subtitle: 'Document integrity verification enabled',
       icon: <HiOutlineCube className="text-emerald-600" />
     }
-  ];
+  ], [loading, verifiedCount]);
 
   return (
     <div className="mx-auto max-w-6xl px-1 pb-8">
@@ -135,21 +182,13 @@ export default function BlockchainAudit() {
 
       <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {metrics.map((metric) => (
-          <article
+          <MetricCard
             key={metric.title}
-            className="group h-[140px] rounded-xl border border-zinc-200 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.08)]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-zinc-500">{metric.title}</p>
-                <p className="mt-3 text-2xl font-semibold text-zinc-900">{metric.value}</p>
-              </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-100">
-                {metric.icon}
-              </div>
-            </div>
-            <p className="mt-3 text-sm text-zinc-600">{metric.subtitle}</p>
-          </article>
+            title={metric.title}
+            value={metric.value}
+            subtitle={metric.subtitle}
+            icon={metric.icon}
+          />
         ))}
       </section>
 
@@ -166,8 +205,11 @@ export default function BlockchainAudit() {
           <input
             type="text"
             value={verifyHash}
-            onChange={e => { setVerifyHash(e.target.value); setVerifyResult(null); }}
-            onKeyDown={e => e.key === 'Enter' && handleVerify()}
+            onChange={(e) => {
+              setVerifyHash(e.target.value);
+              setVerifyResult(null);
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
             placeholder="Enter SHA-256 fingerprint"
             className="h-12 flex-1 rounded-xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 placeholder-zinc-500 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
           />
@@ -243,13 +285,7 @@ export default function BlockchainAudit() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-zinc-600">
-            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-            </svg>
-            Loading records…
-          </div>
+          <TableSkeleton />
         ) : safeDocs.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
             <HiOutlineLink className="mb-3 text-5xl text-zinc-400" />
@@ -268,17 +304,8 @@ export default function BlockchainAudit() {
                 </tr>
               </thead>
               <tbody>
-                {safeDocs.map(doc => (
-                  <tr key={doc._id} className="border-b border-zinc-100 transition hover:bg-zinc-50">
-                    <td className="px-5 py-3 font-medium text-zinc-900">{trunc(doc.originalName, 28)}</td>
-                    <td className="px-5 py-3 font-mono text-[11px] text-zinc-700">{trunc(doc.hash, 24)}</td>
-                    <td className="px-5 py-3">
-                      <StatusBadge status={doc.status} />
-                    </td>
-                    <td className="px-5 py-3 text-zinc-700">
-                      {new Date(doc.uploadDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </td>
-                  </tr>
+                {safeDocs.map((doc) => (
+                  <DocumentRow key={doc._id || doc.hash} doc={doc} />
                 ))}
               </tbody>
             </table>

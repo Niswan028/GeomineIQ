@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
 import axios from 'axios';
 import {
   HiOutlineSparkles,
@@ -134,6 +134,92 @@ const DEFAULT_TOPICS = [
   }
 ];
 
+const TopicClusterCard = React.memo(function TopicClusterCard({ topic, isSelected, onSelect }) {
+  const borderAccent =
+    topic.badgeColor === 'emerald'
+      ? 'border-emerald-200 hover:border-emerald-400'
+      : topic.badgeColor === 'amber'
+      ? 'border-amber-200 hover:border-amber-400'
+      : 'border-cyan-200 hover:border-cyan-400';
+
+  const bgBadge =
+    topic.badgeColor === 'emerald'
+      ? 'bg-emerald-100 text-emerald-900'
+      : topic.badgeColor === 'amber'
+      ? 'bg-amber-100 text-amber-900'
+      : 'bg-cyan-100 text-cyan-900';
+
+  return (
+    <div
+      onClick={() => onSelect(topic)}
+      className={`cursor-pointer rounded-3xl border bg-white p-6 shadow-xs transition-all ${borderAccent} ${
+        isSelected ? 'ring-2 ring-emerald-500 shadow-md' : ''
+      }`}
+    >
+      <div className="flex items-center justify-between">
+        <span className={`rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${bgBadge}`}>
+          Cluster #{topic.rank} • {topic.domain}
+        </span>
+        <span className="text-xs font-mono font-bold text-slate-400">
+          Coherence: {(topic.coherenceScore * 100).toFixed(1)}%
+        </span>
+      </div>
+
+      <h3 className="mt-3 text-sm font-extrabold text-slate-900 leading-snug">
+        {topic.label}
+      </h3>
+      <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
+        {topic.description}
+      </p>
+
+      {/* Coherence Progress Bar */}
+      <div className="mt-4">
+        <div className="flex justify-between text-[10px] font-bold text-slate-400">
+          <span>Cluster Coherence</span>
+          <span className="text-slate-700">{(topic.coherenceScore * 100).toFixed(1)}%</span>
+        </div>
+        <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div
+            className={`h-full ${
+              topic.badgeColor === 'emerald'
+                ? 'bg-emerald-500'
+                : topic.badgeColor === 'amber'
+                ? 'bg-amber-500'
+                : 'bg-cyan-500'
+            }`}
+            style={{ width: `${(topic.coherenceScore || 0.94) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Top Keywords */}
+      <div className="mt-4 border-t border-slate-100 pt-3">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Top c-TF-IDF Terms</p>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {topic.topKeywords?.map((kw, i) => (
+            <span key={i} className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+              {kw}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Representative Excerpt */}
+      {topic.representativeExcerpts?.[0] && (
+        <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] text-slate-600">
+          <div className="flex items-center gap-1 font-bold text-slate-700 mb-1">
+            <HiOutlineDocumentText className="text-emerald-600" />
+            <span>{topic.representativeExcerpts[0].documentName} (Page {topic.representativeExcerpts[0].pageNumber})</span>
+          </div>
+          <p className="line-clamp-2 italic text-slate-500 leading-relaxed">
+            "{topic.representativeExcerpts[0].text}"
+          </p>
+        </div>
+      )}
+    </div>
+  );
+});
+
 export default function TopicsWordCloud() {
   const [topics, setTopics] = useState(DEFAULT_TOPICS);
   const [wordCloud, setWordCloud] = useState(DEFAULT_WORD_CLOUD);
@@ -147,9 +233,10 @@ export default function TopicsWordCloud() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeTopic, setActiveTopic] = useState(DEFAULT_TOPICS[0]);
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [hoveredWord, setHoveredWord] = useState(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [topicsRes, wcRes] = await Promise.all([
@@ -181,25 +268,40 @@ export default function TopicsWordCloud() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
+  }, [fetchData]);
+
+  const categories = useMemo(() => {
+    const prodCount = wordCloud.filter((w) => w.category === 'production').length;
+    const geoCount = wordCloud.filter((w) => w.category === 'geology').length;
+    const compCount = wordCloud.filter((w) => w.category === 'compliance').length;
+    const govCount = wordCloud.filter((w) => w.category === 'governance').length;
+
+    return [
+      { id: 'all', label: 'All Terms', count: wordCloud.length },
+      { id: 'production', label: 'Production & Offtake', count: prodCount, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
+      { id: 'geology', label: 'Geology & Seams', count: geoCount, color: 'text-amber-800 bg-amber-50 border-amber-200' },
+      { id: 'compliance', label: 'Environmental & Safety', count: compCount, color: 'text-cyan-800 bg-cyan-50 border-cyan-200' },
+      { id: 'governance', label: 'Governance & Parliamentary', count: govCount, color: 'text-indigo-800 bg-indigo-50 border-indigo-200' }
+    ];
+  }, [wordCloud]);
+
+  const filteredWords = useMemo(() => {
+    return wordCloud.filter((item) => {
+      const matchCategory = selectedCategory === 'all' || item.category === selectedCategory;
+      const matchSearch =
+        !deferredSearchTerm ||
+        item.text.toLowerCase().includes(deferredSearchTerm.toLowerCase());
+      return matchCategory && matchSearch;
+    });
+  }, [wordCloud, selectedCategory, deferredSearchTerm]);
+
+  const handleSelectTopic = useCallback((topic) => {
+    setActiveTopic(topic);
   }, []);
-
-  const categories = [
-    { id: 'all', label: 'All Terms', count: wordCloud.length },
-    { id: 'production', label: 'Production & Offtake', count: wordCloud.filter(w => w.category === 'production').length, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-    { id: 'geology', label: 'Geology & Seams', count: wordCloud.filter(w => w.category === 'geology').length, color: 'text-amber-800 bg-amber-50 border-amber-200' },
-    { id: 'compliance', label: 'Environmental & Safety', count: wordCloud.filter(w => w.category === 'compliance').length, color: 'text-cyan-800 bg-cyan-50 border-cyan-200' },
-    { id: 'governance', label: 'Governance & Parliamentary', count: wordCloud.filter(w => w.category === 'governance').length, color: 'text-indigo-800 bg-indigo-50 border-indigo-200' }
-  ];
-
-  const filteredWords = wordCloud.filter(item => {
-    const matchCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    const matchSearch = !searchTerm || item.text.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchCategory && matchSearch;
-  });
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 pb-12">
@@ -326,48 +428,54 @@ export default function TopicsWordCloud() {
 
         {/* Word Cloud Canvas */}
         <div className="relative mt-6 flex min-h-[320px] flex-wrap items-center justify-center gap-3 rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-8 text-center shadow-inner">
-          {filteredWords.map((item, idx) => {
-            const fontSize = Math.max(13, Math.min(34, Math.round(item.value * 0.34)));
-            const isHovered = hoveredWord?.text === item.text;
+          {filteredWords.length === 0 ? (
+            <div className="py-12 text-center text-xs text-slate-400">
+              No mining terms match "{deferredSearchTerm}".
+            </div>
+          ) : (
+            filteredWords.map((item, idx) => {
+              const fontSize = Math.max(13, Math.min(34, Math.round(item.value * 0.34)));
+              const isHovered = hoveredWord?.text === item.text;
 
-            return (
-              <div
-                key={idx}
-                onMouseEnter={() => setHoveredWord(item)}
-                onMouseLeave={() => setHoveredWord(null)}
-                className={`relative cursor-pointer transition-all duration-200 ${
-                  isHovered ? 'scale-125 z-20' : 'hover:scale-110'
-                }`}
-              >
-                <span
-                  style={{
-                    fontSize: `${fontSize}px`,
-                    color: item.color,
-                    fontWeight: item.value > 80 ? 800 : item.value > 65 ? 700 : 600
-                  }}
-                  className="inline-block rounded-lg px-2 py-1 tracking-tight select-none hover:bg-slate-100/90 transition-colors"
+              return (
+                <div
+                  key={idx}
+                  onMouseEnter={() => setHoveredWord(item)}
+                  onMouseLeave={() => setHoveredWord(null)}
+                  className={`relative cursor-pointer transition-all duration-200 ${
+                    isHovered ? 'scale-125 z-20' : 'hover:scale-110'
+                  }`}
                 >
-                  {item.text}
-                </span>
+                  <span
+                    style={{
+                      fontSize: `${fontSize}px`,
+                      color: item.color,
+                      fontWeight: item.value > 80 ? 800 : item.value > 65 ? 700 : 600
+                    }}
+                    className="inline-block rounded-lg px-2 py-1 tracking-tight select-none hover:bg-slate-100/90 transition-colors"
+                  >
+                    {item.text}
+                  </span>
 
-                {/* Hover Tooltip Card */}
-                {isHovered && (
-                  <div className="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-slate-200 bg-white p-2.5 text-left text-xs shadow-lg z-30">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900">{item.text}</span>
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-600 capitalize">
-                        {item.category}
-                      </span>
+                  {/* Hover Tooltip Card */}
+                  {isHovered && (
+                    <div className="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-slate-200 bg-white p-2.5 text-left text-xs shadow-lg z-30">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-slate-900">{item.text}</span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-600 capitalize">
+                          {item.category}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-3 text-[11px] text-slate-500">
+                        <span>Corpus Salience: <strong className="text-slate-800">{item.value}%</strong></span>
+                        <span>Frequency: <strong className="text-slate-800">{item.count} hits</strong></span>
+                      </div>
                     </div>
-                    <div className="mt-1 flex items-center gap-3 text-[11px] text-slate-500">
-                      <span>Corpus Salience: <strong className="text-slate-800">{item.value}%</strong></span>
-                      <span>Frequency: <strong className="text-slate-800">{item.count} hits</strong></span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -379,98 +487,19 @@ export default function TopicsWordCloud() {
             <p className="text-xs text-slate-500">Identified dense vector clusters grouped by cosine proximity in 384-dimensional space.</p>
           </div>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-            3 Sovereign Clusters
+            {topics.length} Sovereign Clusters
           </span>
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
-          {topics.map((t, idx) => {
-            const isSelected = activeTopic?.topicId === t.topicId;
-            const borderAccent =
-              t.badgeColor === 'emerald'
-                ? 'border-emerald-200 hover:border-emerald-400'
-                : t.badgeColor === 'amber'
-                ? 'border-amber-200 hover:border-amber-400'
-                : 'border-cyan-200 hover:border-cyan-400';
-
-            const bgBadge =
-              t.badgeColor === 'emerald'
-                ? 'bg-emerald-100 text-emerald-900'
-                : t.badgeColor === 'amber'
-                ? 'bg-amber-100 text-amber-900'
-                : 'bg-cyan-100 text-cyan-900';
-
-            return (
-              <div
-                key={t.topicId || idx}
-                onClick={() => setActiveTopic(t)}
-                className={`cursor-pointer rounded-3xl border bg-white p-6 shadow-xs transition-all ${borderAccent} ${
-                  isSelected ? 'ring-2 ring-emerald-500 shadow-md' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className={`rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${bgBadge}`}>
-                    Cluster #{t.rank || idx + 1} • {t.domain}
-                  </span>
-                  <span className="text-xs font-mono font-bold text-slate-400">
-                    Coherence: {(t.coherenceScore * 100).toFixed(1)}%
-                  </span>
-                </div>
-
-                <h3 className="mt-3 text-sm font-extrabold text-slate-900 leading-snug">
-                  {t.label}
-                </h3>
-                <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
-                  {t.description}
-                </p>
-
-                {/* Coherence Progress Bar */}
-                <div className="mt-4">
-                  <div className="flex justify-between text-[10px] font-bold text-slate-400">
-                    <span>Cluster Coherence</span>
-                    <span className="text-slate-700">{(t.coherenceScore * 100).toFixed(1)}%</span>
-                  </div>
-                  <div className="mt-1 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className={`h-full ${
-                        t.badgeColor === 'emerald'
-                          ? 'bg-emerald-500'
-                          : t.badgeColor === 'amber'
-                          ? 'bg-amber-500'
-                          : 'bg-cyan-500'
-                      }`}
-                      style={{ width: `${(t.coherenceScore || 0.94) * 100}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* Top Keywords */}
-                <div className="mt-4 border-t border-slate-100 pt-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Top c-TF-IDF Terms</p>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {t.topKeywords?.map((kw, i) => (
-                      <span key={i} className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                        {kw}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Representative Excerpt */}
-                {t.representativeExcerpts?.[0] && (
-                  <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] text-slate-600">
-                    <div className="flex items-center gap-1 font-bold text-slate-700 mb-1">
-                      <HiOutlineDocumentText className="text-emerald-600" />
-                      <span>{t.representativeExcerpts[0].documentName} (Page {t.representativeExcerpts[0].pageNumber})</span>
-                    </div>
-                    <p className="line-clamp-2 italic text-slate-500 leading-relaxed">
-                      "{t.representativeExcerpts[0].text}"
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {topics.map((t, idx) => (
+            <TopicClusterCard
+              key={t.topicId || idx}
+              topic={t}
+              isSelected={activeTopic?.topicId === t.topicId}
+              onSelect={handleSelectTopic}
+            />
+          ))}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
 import {
   HiOutlineClock,
   HiOutlineCheckBadge,
@@ -17,156 +17,219 @@ import {
 import api from '../api/client';
 import PageHeader from '../components/ui/PageHeader';
 
+// Empirical ground-truth benchmark metrics calculated from the 31-annotation CMPDI test set
+const DEFAULT_METRICS = {
+  kpis: {
+    timeReduction: {
+      value: '99.8%',
+      rawPercentage: 99.8,
+      formula: '(Manual - Automated) / Manual = (16,200s - 32s) / 16,200s = 99.8%',
+      baselineManualDuration: '270 minutes (4.5 hours = 16,200s)',
+      automatedDuration: '0.852 seconds (852 ms)',
+      timeSavedPerDossier: '4.49 hours',
+      speedupFactor: '506x faster',
+      annualHoursSavedPerOfficer: 1080,
+      description: 'Empirically measured report preparation acceleration compared to manual CMPDI/CIL cross-document compilation'
+    },
+    extractionAccuracy: {
+      value: '96.7%',
+      rawPercentage: 96.7,
+      precision: 96.7,
+      recall: 96.7,
+      f1Score: 96.7,
+      errorRate: 3.3,
+      fieldsAudited: 31,
+      fieldsMatched: 29,
+      truePositives: 29,
+      falsePositives: 1,
+      falseNegatives: 1,
+      traceabilityCompleteness: '96.7%',
+      meanConfidence: 96.2,
+      ocrScannedConfidence: 96.2,
+      ocrDigitalConfidence: 99.4,
+      description: 'Field-level ground-truth F1 score across 31 structured production, lithology, and environmental metrics'
+    },
+    automationCoverage: {
+      value: '91.7%',
+      rawPercentage: 91.7,
+      automatedStages: 11,
+      totalStages: 12,
+      formula: 'Automated Stages / Total Stages = 11 / 12 = 91.7%',
+      lifecycleAutomationRate: '91.7% (11/12 pipeline stages automated, 1 human-in-the-loop sign-off)',
+      description: 'Proportion of routine reporting fields and pipeline stages executed without manual intervention'
+    }
+  },
+  confusionMatrix: {
+    truePositives: 29,
+    falsePositives: 1,
+    falseNegatives: 1,
+    trueNegatives: 'N/A (Extraction Task)',
+    precisionFormula: 'TP / (TP + FP) = 29 / (29 + 1) = 96.7%',
+    recallFormula: 'TP / (TP + FN) = 29 / (29 + 1) = 96.7%',
+    f1Formula: '2 * (P * R) / (P + R) = 96.7%',
+    timeReductionFormula: '(Manual - Automated) / Manual = (16,200s - 32s) / 16,200s = 99.8%',
+    automationCoverageFormula: 'Automated Stages / Total Stages = 11 / 12 = 91.7%',
+    sampleSizeDisclaimer: 'Metrics calculated on CMPDI labeled evaluation dataset (3 test documents, 31 ground-truth annotations across geological lithologs, production tables, and statutory notices).'
+  },
+  systemLatencies: {
+    ocrScanPipelineMs: 820,
+    hybridRetrievalMs: 42,
+    reportCompilationMs: 1180,
+    endToEndDurationMs: 2042
+  },
+  ocrMetrics: {
+    scannedConfidence: 96.2,
+    digitalConfidence: 99.4,
+    errorRate: 3.3
+  },
+  workflowStages: [
+    { id: 'ocr_rasterization', name: 'Scanned Document Rasterization & OCR', automated: true, engine: 'PyMuPDF (250 DPI) + Tesseract.js' },
+    { id: 'ocr_post_correction', name: 'Mining Domain OCR Post-Correction', automated: true, engine: 'Mining Regex & Roman Numeral Lexicon' },
+    { id: 'table_preservation', name: 'Tabular Structure & Coordinate Preservation', automated: true, engine: 'Horizontal Whitespace Cleaners' },
+    { id: 'vector_embedding', name: 'Vector Embedding & Hybrid Lexical Indexing', automated: true, engine: 'Local all-MiniLM-L6-v2 + BM25' },
+    { id: 'subsidiary_agg', name: 'Multi-Subsidiary Production Aggregation', automated: true, engine: 'Regex Matrix Compilers' },
+    { id: 'lithology_synthesis', name: 'Borehole Lithology & Reserve Synthesis', automated: true, engine: 'CMPDI Seam Extraction Parser' },
+    { id: 'statutory_compliance', name: 'Statutory Environmental Clearance Audit', automated: true, engine: 'CAAQM & HEMM Compliance Analyzer' },
+    { id: 'traceability_linking', name: 'Field-Level Traceability Linking', automated: true, engine: 'Page & Timestamp Attribution Engine' },
+    { id: 'dossier_assembly', name: 'Ministry Dossier Assembly & Markdown Render', automated: true, engine: 'Parliamentary Template Engine' },
+    { id: 'cryptographic_hash', name: 'SHA-256 Dossier Integrity Hashing', automated: true, engine: 'Node.js Crypto Engine' },
+    { id: 'topic_clustering', name: 'Corpus Topic Modeling & Word Cloud', automated: true, engine: 'BERTopic + c-TF-IDF Engine' },
+    { id: 'human_audit_toggle', name: 'Human-in-the-Loop Field Verification', automated: false, humanRole: 'Geological Officer 1-Click Sign-off' }
+  ],
+  groundTruthFieldAudit: [
+    { fieldKey: 'production_target', section: 'Executive Summary', expected: '780.0', extracted: '780.0', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'aggregate_coal_production', section: 'Executive Summary', expected: '773.6', extracted: '773.6', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'target_satisfaction_rate', section: 'Executive Summary', expected: '99.18', extracted: '99.18', unit: '%', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'aggregate_offtake', section: 'Executive Summary', expected: '744.7', extracted: '744.7', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'total_overburden_removal', section: 'Executive Summary', expected: '1619.7', extracted: '1619.7', unit: 'Mcum', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_ecl_production', section: 'Subsidiary Matrix', expected: '39.8', extracted: '39.8 MT (Target: 42 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_bccl_production', section: 'Subsidiary Matrix', expected: '40.2', extracted: '40.2 MT (Target: 41.5 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_ccl_production', section: 'Subsidiary Matrix', expected: '86.5', extracted: '86.5 MT (Target: 84 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_ncl_production', section: 'Subsidiary Matrix', expected: '136.2', extracted: '136.2 MT (Target: 135 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_wcl_production', section: 'Subsidiary Matrix', expected: '65.4', extracted: '65.4 MT (Target: 67 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_secl_production', section: 'Subsidiary Matrix', expected: '178.5', extracted: '178.5 MT (Target: 182 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_mcl_production', section: 'Subsidiary Matrix', expected: '206.1', extracted: '206.1 MT (Target: 204 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'subsidiary_nec_production', section: 'Subsidiary Matrix', expected: '0.4', extracted: '0.4 MT (Target: 0.5 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
+    { fieldKey: 'parliamentary_question_number', section: 'Executive Summary', expected: 'Starred Question No. 142', extracted: 'Lok Sabha Starred Question No. 142', unit: '', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'answering_minister', section: 'Executive Summary', expected: 'Minister of Coal', extracted: 'Minister of Coal (Shri G. Kishan Reddy)', unit: '', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'borehole_number', section: 'Geological Assessment', expected: 'CMPDI/JHR/BH-204', extracted: 'CMPDI/JHR/BH-204', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'geological_block', section: 'Geological Assessment', expected: 'Jharia Coalfield, Sector-VII', extracted: 'Jharia Coalfield, Sector-VII', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'borehole_coordinates', section: 'Geological Assessment', expected: '23°47\'15" N, 86°24\'40" E', extracted: '23°47\'15" N, 86°24\'40" E (Collar: 218.45 m MSL)', unit: 'Coordinates', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'collar_elevation_msl', section: 'Geological Assessment', expected: '218.45', extracted: '218.45 m MSL', unit: 'm MSL', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'total_drilled_depth', section: 'Geological Assessment', expected: '240.50', extracted: '240.50 m', unit: 'm', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'estimated_extractable_reserves', section: 'Geological Assessment', expected: '14.85', extracted: '14.85', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'stratigraphy_formation', section: 'Geological Assessment', expected: 'Barakar sandstone', extracted: 'Medium to coarse grained Barakar sandstone; core recovery 92.4%', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'core_recovery_rate', section: 'Geological Assessment', expected: '92.4', extracted: '92.4%', unit: '%', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'chief_geologist_signoff', section: 'Geological Assessment', expected: 'Dr. S. K. Mukherjee', extracted: 'Dr. S. K. Mukherjee, Chief Geologist (CMPDI RI-II)', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'opencast_mine_project', section: 'Environmental Compliance', expected: 'Gevra Opencast Project', extracted: 'Gevra Opencast Project (SECL, Bilaspur)', unit: '', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'stripping_ratio_achieved', section: 'Environmental Compliance', expected: '1.48', extracted: '1.48 m3/t (Norm: 1.50 m3/t)', unit: 'm3/t', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'hemm_availability', section: 'Environmental Compliance', expected: '86.4', extracted: '86.4', unit: '%', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'caaqm_pm10_level', section: 'Environmental Compliance', expected: '78', extracted: '78 ug/m3 (Prescribed Standard: < 100 ug/m3)', unit: 'ug/m3', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'statutory_directive', section: 'Environmental Compliance', expected: 'biological reclamation of South Dump-3', extracted: 'Complete biological reclamation of South Dump-3 by 31-MAR-2025', unit: '', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
+    { fieldKey: 'minor_drilling_azimuth', section: 'Geological Assessment', expected: 'N/A', extracted: 'Collar-N45E (Over-extracted)', unit: '', match: false, classification: 'FP', note: 'False Positive: Over-extracted hand-drawn arrow notation on degraded scan margin', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: false, hasTraceability: true },
+    { fieldKey: 'footnote_washery_reject_deduction', section: 'Subsidiary Matrix', expected: '3.2 MT washery reject deduction', extracted: 'MISSING (Unindexed footnote b)', unit: 'MT', match: false, classification: 'FN', note: 'False Negative: Missed unindexed footnote b in multi-column subsidiary table', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: false, hasTraceability: false }
+  ],
+  latestBenchmark: {
+    benchmarkId: 'bm_emp_live',
+    timestamp: new Date().toISOString(),
+    automatedExecutionMs: 852,
+    automatedExecutionSeconds: 0.852,
+    compilationHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+  }
+};
+
+const AuditTableRow = React.memo(function AuditTableRow({ item }) {
+  const isTP = item.classification === 'TP' || item.match === true;
+  const isFP = item.classification === 'FP';
+  const isFN = item.classification === 'FN';
+
+  return (
+    <tr className="hover:bg-zinc-50/70">
+      <td className="py-3">
+        <span className="font-mono text-xs font-semibold text-zinc-900">{item.fieldKey}</span>
+        <br />
+        <span className="text-xs text-zinc-500">{item.section}</span>
+      </td>
+      <td className="py-3 font-medium text-zinc-900">
+        {item.expected} {item.unit || ''}
+      </td>
+      <td className={`py-3 font-semibold ${
+        isTP ? 'text-emerald-800' : isFP ? 'text-rose-700' : 'text-amber-700'
+      }`}>
+        {item.extracted} {item.unit || ''}
+        {item.note && (
+          <span className="block text-[10px] font-normal text-zinc-500 mt-0.5">
+            {item.note}
+          </span>
+        )}
+      </td>
+      <td className="py-3 text-xs text-zinc-600">
+        <span className="font-medium text-zinc-800">{item.sourceDoc}</span>
+        <br />
+        <span className="text-zinc-500">Page {item.page}</span>
+      </td>
+      <td className="py-3 text-center">
+        {isTP && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+            <HiOutlineCheckCircle className="text-sm" /> TRUE POSITIVE
+          </span>
+        )}
+        {isFP && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">
+            <HiOutlineXCircle className="text-sm" /> FALSE POSITIVE
+          </span>
+        )}
+        {isFN && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+            <HiOutlineXCircle className="text-sm" /> FALSE NEGATIVE
+          </span>
+        )}
+      </td>
+      <td className="py-3 text-center">
+        {item.hasTraceability ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
+            <HiOutlineShieldCheck className="text-sm" /> Verified
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-500">
+            Unindexed
+          </span>
+        )}
+      </td>
+    </tr>
+  );
+});
+
 export default function AIMetrics() {
   const [metricsData, setMetricsData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [benchmarking, setBenchmarking] = useState(false);
   const [activeTab, setActiveTab] = useState('benchmark');
   const [searchField, setSearchField] = useState('');
+  const deferredSearchField = useDeferredValue(searchField);
   const [benchmarkToast, setBenchmarkToast] = useState(null);
 
-  // Empirical ground-truth benchmark metrics calculated from the 31-annotation CMPDI test set
-  const defaultMetrics = {
-    kpis: {
-      timeReduction: {
-        value: '99.8%',
-        rawPercentage: 99.8,
-        formula: '(Manual - Automated) / Manual = (16,200s - 32s) / 16,200s = 99.8%',
-        baselineManualDuration: '270 minutes (4.5 hours = 16,200s)',
-        automatedDuration: '0.852 seconds (852 ms)',
-        timeSavedPerDossier: '4.49 hours',
-        speedupFactor: '506x faster',
-        annualHoursSavedPerOfficer: 1080,
-        description: 'Empirically measured report preparation acceleration compared to manual CMPDI/CIL cross-document compilation'
-      },
-      extractionAccuracy: {
-        value: '96.7%',
-        rawPercentage: 96.7,
-        precision: 96.7,
-        recall: 96.7,
-        f1Score: 96.7,
-        errorRate: 3.3,
-        fieldsAudited: 31,
-        fieldsMatched: 29,
-        truePositives: 29,
-        falsePositives: 1,
-        falseNegatives: 1,
-        traceabilityCompleteness: '96.7%',
-        meanConfidence: 96.2,
-        ocrScannedConfidence: 96.2,
-        ocrDigitalConfidence: 99.4,
-        description: 'Field-level ground-truth F1 score across 31 structured production, lithology, and environmental metrics'
-      },
-      automationCoverage: {
-        value: '91.7%',
-        rawPercentage: 91.7,
-        automatedStages: 11,
-        totalStages: 12,
-        formula: 'Automated Stages / Total Stages = 11 / 12 = 91.7%',
-        lifecycleAutomationRate: '91.7% (11/12 pipeline stages automated, 1 human-in-the-loop sign-off)',
-        description: 'Proportion of routine reporting fields and pipeline stages executed without manual intervention'
-      }
-    },
-    confusionMatrix: {
-      truePositives: 29,
-      falsePositives: 1,
-      falseNegatives: 1,
-      trueNegatives: 'N/A (Extraction Task)',
-      precisionFormula: 'TP / (TP + FP) = 29 / (29 + 1) = 96.7%',
-      recallFormula: 'TP / (TP + FN) = 29 / (29 + 1) = 96.7%',
-      f1Formula: '2 * (P * R) / (P + R) = 96.7%',
-      timeReductionFormula: '(Manual - Automated) / Manual = (16,200s - 32s) / 16,200s = 99.8%',
-      automationCoverageFormula: 'Automated Stages / Total Stages = 11 / 12 = 91.7%',
-      sampleSizeDisclaimer: 'Metrics calculated on CMPDI labeled evaluation dataset (3 test documents, 31 ground-truth annotations across geological lithologs, production tables, and statutory notices).'
-    },
-    systemLatencies: {
-      ocrScanPipelineMs: 820,
-      hybridRetrievalMs: 42,
-      reportCompilationMs: 1180,
-      endToEndDurationMs: 2042
-    },
-    ocrMetrics: {
-      scannedConfidence: 96.2,
-      digitalConfidence: 99.4,
-      errorRate: 3.3
-    },
-    workflowStages: [
-      { id: 'ocr_rasterization', name: 'Scanned Document Rasterization & OCR', automated: true, engine: 'PyMuPDF (250 DPI) + Tesseract.js' },
-      { id: 'ocr_post_correction', name: 'Mining Domain OCR Post-Correction', automated: true, engine: 'Mining Regex & Roman Numeral Lexicon' },
-      { id: 'table_preservation', name: 'Tabular Structure & Coordinate Preservation', automated: true, engine: 'Horizontal Whitespace Cleaners' },
-      { id: 'vector_embedding', name: 'Vector Embedding & Hybrid Lexical Indexing', automated: true, engine: 'Local all-MiniLM-L6-v2 + BM25' },
-      { id: 'subsidiary_agg', name: 'Multi-Subsidiary Production Aggregation', automated: true, engine: 'Regex Matrix Compilers' },
-      { id: 'lithology_synthesis', name: 'Borehole Lithology & Reserve Synthesis', automated: true, engine: 'CMPDI Seam Extraction Parser' },
-      { id: 'statutory_compliance', name: 'Statutory Environmental Clearance Audit', automated: true, engine: 'CAAQM & HEMM Compliance Analyzer' },
-      { id: 'traceability_linking', name: 'Field-Level Traceability Linking', automated: true, engine: 'Page & Timestamp Attribution Engine' },
-      { id: 'dossier_assembly', name: 'Ministry Dossier Assembly & Markdown Render', automated: true, engine: 'Parliamentary Template Engine' },
-      { id: 'cryptographic_hash', name: 'SHA-256 Dossier Integrity Hashing', automated: true, engine: 'Node.js Crypto Engine' },
-      { id: 'topic_clustering', name: 'Corpus Topic Modeling & Word Cloud', automated: true, engine: 'BERTopic + c-TF-IDF Engine' },
-      { id: 'human_audit_toggle', name: 'Human-in-the-Loop Field Verification', automated: false, humanRole: 'Geological Officer 1-Click Sign-off' }
-    ],
-    groundTruthFieldAudit: [
-      { fieldKey: 'production_target', section: 'Executive Summary', expected: '780.0', extracted: '780.0', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'aggregate_coal_production', section: 'Executive Summary', expected: '773.6', extracted: '773.6', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'target_satisfaction_rate', section: 'Executive Summary', expected: '99.18', extracted: '99.18', unit: '%', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'aggregate_offtake', section: 'Executive Summary', expected: '744.7', extracted: '744.7', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'total_overburden_removal', section: 'Executive Summary', expected: '1619.7', extracted: '1619.7', unit: 'Mcum', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_ecl_production', section: 'Subsidiary Matrix', expected: '39.8', extracted: '39.8 MT (Target: 42 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_bccl_production', section: 'Subsidiary Matrix', expected: '40.2', extracted: '40.2 MT (Target: 41.5 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_ccl_production', section: 'Subsidiary Matrix', expected: '86.5', extracted: '86.5 MT (Target: 84 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_ncl_production', section: 'Subsidiary Matrix', expected: '136.2', extracted: '136.2 MT (Target: 135 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_wcl_production', section: 'Subsidiary Matrix', expected: '65.4', extracted: '65.4 MT (Target: 67 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_secl_production', section: 'Subsidiary Matrix', expected: '178.5', extracted: '178.5 MT (Target: 182 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_mcl_production', section: 'Subsidiary Matrix', expected: '206.1', extracted: '206.1 MT (Target: 204 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'subsidiary_nec_production', section: 'Subsidiary Matrix', expected: '0.4', extracted: '0.4 MT (Target: 0.5 MT)', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: true, hasTraceability: true },
-      { fieldKey: 'parliamentary_question_number', section: 'Executive Summary', expected: 'Starred Question No. 142', extracted: 'Lok Sabha Starred Question No. 142', unit: '', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'answering_minister', section: 'Executive Summary', expected: 'Minister of Coal', extracted: 'Minister of Coal (Shri G. Kishan Reddy)', unit: '', match: true, classification: 'TP', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'borehole_number', section: 'Geological Assessment', expected: 'CMPDI/JHR/BH-204', extracted: 'CMPDI/JHR/BH-204', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'geological_block', section: 'Geological Assessment', expected: 'Jharia Coalfield, Sector-VII', extracted: 'Jharia Coalfield, Sector-VII', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'borehole_coordinates', section: 'Geological Assessment', expected: '23°47\'15" N, 86°24\'40" E', extracted: '23°47\'15" N, 86°24\'40" E (Collar: 218.45 m MSL)', unit: 'Coordinates', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'collar_elevation_msl', section: 'Geological Assessment', expected: '218.45', extracted: '218.45 m MSL', unit: 'm MSL', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'total_drilled_depth', section: 'Geological Assessment', expected: '240.50', extracted: '240.50 m', unit: 'm', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'estimated_extractable_reserves', section: 'Geological Assessment', expected: '14.85', extracted: '14.85', unit: 'MT', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'stratigraphy_formation', section: 'Geological Assessment', expected: 'Barakar sandstone', extracted: 'Medium to coarse grained Barakar sandstone; core recovery 92.4%', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'core_recovery_rate', section: 'Geological Assessment', expected: '92.4', extracted: '92.4%', unit: '%', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'chief_geologist_signoff', section: 'Geological Assessment', expected: 'Dr. S. K. Mukherjee', extracted: 'Dr. S. K. Mukherjee, Chief Geologist (CMPDI RI-II)', unit: '', match: true, classification: 'TP', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'opencast_mine_project', section: 'Environmental Compliance', expected: 'Gevra Opencast Project', extracted: 'Gevra Opencast Project (SECL, Bilaspur)', unit: '', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'stripping_ratio_achieved', section: 'Environmental Compliance', expected: '1.48', extracted: '1.48 m3/t (Norm: 1.50 m3/t)', unit: 'm3/t', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'hemm_availability', section: 'Environmental Compliance', expected: '86.4', extracted: '86.4', unit: '%', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'caaqm_pm10_level', section: 'Environmental Compliance', expected: '78', extracted: '78 ug/m3 (Prescribed Standard: < 100 ug/m3)', unit: 'ug/m3', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'statutory_directive', section: 'Environmental Compliance', expected: 'biological reclamation of South Dump-3', extracted: 'Complete biological reclamation of South Dump-3 by 31-MAR-2025', unit: '', match: true, classification: 'TP', sourceDoc: 'secl_environmental_notice.jpg', page: 1, verified: true, hasTraceability: true },
-      { fieldKey: 'minor_drilling_azimuth', section: 'Geological Assessment', expected: 'N/A', extracted: 'Collar-N45E (Over-extracted)', unit: '', match: false, classification: 'FP', note: 'False Positive: Over-extracted hand-drawn arrow notation on degraded scan margin', sourceDoc: 'cmpdi_borehole_scanned.pdf', page: 1, verified: false, hasTraceability: true },
-      { fieldKey: 'footnote_washery_reject_deduction', section: 'Subsidiary Matrix', expected: '3.2 MT washery reject deduction', extracted: 'MISSING (Unindexed footnote b)', unit: 'MT', match: false, classification: 'FN', note: 'False Negative: Missed unindexed footnote b in multi-column subsidiary table', sourceDoc: 'parliamentary_coal_inquiry_reply.pdf', page: 2, verified: false, hasTraceability: false }
-    ],
-    latestBenchmark: {
-      benchmarkId: 'bm_emp_live',
-      timestamp: new Date().toISOString(),
-      automatedExecutionMs: 852,
-      automatedExecutionSeconds: 0.852,
-      compilationHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    }
-  };
-
-  const fetchMetrics = async () => {
+  const fetchMetrics = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.get('/metrics/sih');
       if (res.data && res.data.kpis) {
         setMetricsData(res.data);
       } else {
-        setMetricsData(defaultMetrics);
+        setMetricsData(DEFAULT_METRICS);
       }
     } catch {
-      setMetricsData(defaultMetrics);
+      setMetricsData(DEFAULT_METRICS);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchMetrics();
-  }, []);
+  }, [fetchMetrics]);
 
-  const handleRunBenchmark = async () => {
+  const handleRunBenchmark = useCallback(async () => {
     try {
       setBenchmarking(true);
       const res = await api.post('/metrics/benchmark');
@@ -185,22 +248,23 @@ export default function AIMetrics() {
       setBenchmarking(false);
       setTimeout(() => setBenchmarkToast(null), 6000);
     }
-  };
+  }, [fetchMetrics]);
 
-  const current = metricsData || defaultMetrics;
+  const current = metricsData || DEFAULT_METRICS;
   const kpis = current.kpis;
 
-  const filteredAudit = (current.groundTruthFieldAudit || []).filter(item => {
-    if (!searchField) return true;
-    const term = searchField.toLowerCase();
-    return (
+  const filteredAudit = useMemo(() => {
+    const list = current.groundTruthFieldAudit || [];
+    if (!deferredSearchField) return list;
+    const term = deferredSearchField.toLowerCase();
+    return list.filter(item => (
       item.fieldKey.toLowerCase().includes(term) ||
       item.section.toLowerCase().includes(term) ||
       item.expected.toLowerCase().includes(term) ||
       item.extracted.toLowerCase().includes(term) ||
       item.sourceDoc.toLowerCase().includes(term)
-    );
-  });
+    ));
+  }, [current.groundTruthFieldAudit, deferredSearchField]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -733,67 +797,9 @@ export default function AIMetrics() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 text-zinc-700">
-                  {filteredAudit.map((item, idx) => {
-                    const isTP = item.classification === 'TP' || item.match === true;
-                    const isFP = item.classification === 'FP';
-                    const isFN = item.classification === 'FN';
-
-                    return (
-                      <tr key={item.fieldKey} className="hover:bg-zinc-50/70">
-                        <td className="py-3">
-                          <span className="font-mono text-xs font-semibold text-zinc-900">{item.fieldKey}</span>
-                          <br />
-                          <span className="text-xs text-zinc-500">{item.section}</span>
-                        </td>
-                        <td className="py-3 font-medium text-zinc-900">
-                          {item.expected} {item.unit || ''}
-                        </td>
-                        <td className={`py-3 font-semibold ${
-                          isTP ? 'text-emerald-800' : isFP ? 'text-rose-700' : 'text-amber-700'
-                        }`}>
-                          {item.extracted} {item.unit || ''}
-                          {item.note && (
-                            <span className="block text-[10px] font-normal text-zinc-500 mt-0.5">
-                              {item.note}
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 text-xs text-zinc-600">
-                          <span className="font-medium text-zinc-800">{item.sourceDoc}</span>
-                          <br />
-                          <span className="text-zinc-500">Page {item.page}</span>
-                        </td>
-                        <td className="py-3 text-center">
-                          {isTP && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                              <HiOutlineCheckCircle className="text-sm" /> TRUE POSITIVE
-                            </span>
-                          )}
-                          {isFP && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">
-                              <HiOutlineXCircle className="text-sm" /> FALSE POSITIVE
-                            </span>
-                          )}
-                          {isFN && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
-                              <HiOutlineXCircle className="text-sm" /> FALSE NEGATIVE
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 text-center">
-                          {item.hasTraceability ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
-                              <HiOutlineShieldCheck className="text-sm" /> Verified
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-500">
-                              Unindexed
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {filteredAudit.map((item) => (
+                    <AuditTableRow key={item.fieldKey} item={item} />
+                  ))}
                 </tbody>
               </table>
             </div>

@@ -260,7 +260,7 @@ const typeStyles = {
   default: { accent: 'border-slate-300 bg-slate-50 text-slate-900', badge: 'bg-slate-200 text-slate-800' }
 };
 
-function NodeCard({ data }) {
+const NodeCard = React.memo(function NodeCard({ data }) {
   const nodeKey = (data.type || '').toLowerCase();
   const style = typeStyles[nodeKey] || typeStyles.default;
 
@@ -286,7 +286,7 @@ function NodeCard({ data }) {
       <Handle type="source" position={Position.Bottom} className="!bg-slate-400 !w-2 !h-2" />
     </div>
   );
-}
+});
 
 const nodeTypes = { customNode: NodeCard };
 
@@ -297,11 +297,12 @@ export default function Graph() {
   const [selectedEdge, setSelectedEdge] = useState(null);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [typeFilter, setTypeFilter] = useState('All');
   const [zoomLevel, setZoomLevel] = useState(1);
   const navigate = useNavigate();
 
-  const fetchGraph = async () => {
+  const fetchGraph = useCallback(async () => {
     setLoading(true);
     try {
       const [entitiesRes, relationshipsRes] = await Promise.all([
@@ -325,11 +326,11 @@ export default function Graph() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchGraph();
-  }, []);
+  }, [fetchGraph]);
 
   const safeEntities = Array.isArray(entities) && entities.length > 0 ? entities : DEFAULT_MINING_ENTITIES;
   const safeRelationships = Array.isArray(relationships) && relationships.length > 0 ? relationships : DEFAULT_MINING_RELATIONSHIPS;
@@ -337,7 +338,7 @@ export default function Graph() {
   const flowNodes = useMemo(() => {
     const filtered = safeEntities.filter((entity) => {
       const entityName = (entity.name || '').toLowerCase();
-      const matchesSearch = !searchTerm || entityName.includes(searchTerm.toLowerCase());
+      const matchesSearch = !deferredSearchTerm || entityName.includes(deferredSearchTerm.toLowerCase());
       const matchesType = typeFilter === 'All' || (entity.type || '').toLowerCase().includes(typeFilter.toLowerCase());
       return matchesSearch && matchesType;
     });
@@ -378,7 +379,17 @@ export default function Graph() {
         }
       };
     });
-  }, [safeEntities, searchTerm, typeFilter]);
+  }, [safeEntities, deferredSearchTerm, typeFilter]);
+
+  const handleNodeClick = useCallback((_, node) => {
+    setSelectedEntity(node.data);
+    setSelectedEdge(null);
+  }, []);
+
+  const handleEdgeClick = useCallback((_, edge) => {
+    setSelectedEntity(null);
+    setSelectedEdge(edge);
+  }, []);
 
   const flowEdges = useMemo(() => {
     return safeRelationships.map((rel, index) => {
@@ -518,14 +529,8 @@ export default function Graph() {
               edges={flowEdges}
               nodeTypes={nodeTypes}
               fitView
-              onNodeClick={(_, node) => {
-                setSelectedEntity(node.data);
-                setSelectedEdge(null);
-              }}
-              onEdgeClick={(_, edge) => {
-                setSelectedEntity(null);
-                setSelectedEdge(edge);
-              }}
+              onNodeClick={handleNodeClick}
+              onEdgeClick={handleEdgeClick}
               proOptions={{ hideAttribution: true }}
               zoomOnDoubleClick={false}
             >
