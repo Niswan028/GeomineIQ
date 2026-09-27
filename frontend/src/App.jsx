@@ -111,11 +111,11 @@ function App() {
 
         {showInstall && (
           <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-            <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-[#1E3A5F] px-4 py-3 text-white shadow-lg shadow-slate-950/20">
+            <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-800 px-4 py-3 text-white shadow-lg shadow-slate-950/20">
               <span>Install GeoMineIQ on your device for offline geological access</span>
               <button
                 type="button"
-                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#1E3A5F] transition hover:bg-slate-100"
+                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-slate-100"
                 onClick={handleInstall}
               >
                 Install

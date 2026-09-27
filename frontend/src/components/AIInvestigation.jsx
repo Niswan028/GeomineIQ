@@ -60,8 +60,8 @@ export default function AIInvestigation({ isOpen = false, onClose }) {
               {steps.map((step, index) => {
                 const status = index < activeStep ? 'done' : index === activeStep ? 'current' : 'pending';
                 return (
-                  <div key={step} className={`flex items-center gap-3 rounded-2xl border px-3 py-3 ${status === 'done' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : status === 'current' ? 'border-blue-200 bg-blue-50 text-blue-900' : 'border-zinc-200 bg-white text-zinc-600'}`}>
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-full ${status === 'done' ? 'bg-emerald-100 text-emerald-700' : status === 'current' ? 'bg-blue-100 text-blue-700' : 'bg-zinc-100 text-zinc-500'}`}>
+                  <div key={step} className={`flex items-center gap-3 rounded-2xl border px-3 py-3 ${status === 'done' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : status === 'current' ? 'border-emerald-400 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300' : 'border-zinc-200 bg-white text-zinc-600'}`}>
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-full ${status === 'done' ? 'bg-emerald-100 text-emerald-700' : status === 'current' ? 'bg-emerald-200 text-emerald-800 font-bold' : 'bg-zinc-100 text-zinc-500'}`}>
                       {status === 'done' ? <HiOutlineCheckCircle className="text-lg" /> : index + 1}
                     </div>
                     <span className="text-sm">{step}</span>

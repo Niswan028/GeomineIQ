@@ -192,7 +192,7 @@ export default function ComplianceChecker() {
       <button
         onClick={handleSubmit}
         disabled={!file || loading}
-        className="mb-8 flex w-full items-center justify-center gap-2 rounded-full bg-[#1E3A5F] py-3 text-sm font-semibold text-white transition hover:bg-[#152B47] disabled:opacity-40"
+        className="mb-8 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-40"
       >
         {loading ? (
           <>

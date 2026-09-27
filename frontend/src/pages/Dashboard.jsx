@@ -155,7 +155,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setShowInvestigation(true)}
-            className="rounded-xl bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#152B47] shadow-sm"
+            className="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 shadow-sm"
           >
             Launch AI Investigation
           </button>
@@ -164,7 +164,7 @@ export default function Dashboard() {
 
       {/* 6 Top Metric Cards */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <MetricCard label="Total Documents Ingested" value={stats?.totalDocuments?.toLocaleString() ?? '3'} description="Indexed geological corpus" icon={HiOutlineDocumentText} accent="text-blue-600" bg="bg-blue-50" />
+        <MetricCard label="Total Documents Ingested" value={stats?.totalDocuments?.toLocaleString() ?? '3'} description="Indexed geological corpus" icon={HiOutlineDocumentText} accent="text-emerald-700" bg="bg-emerald-50" />
         <MetricCard label="Entities Discovered" value={stats?.totalEntities?.toLocaleString() ?? '48'} description="Equipment, seams & compliance assets" icon={HiOutlineCube} accent="text-emerald-700" bg="bg-emerald-50" />
         <MetricCard label="Knowledge Chunks" value={stats?.totalChunks?.toLocaleString() ?? '4'} description="384-d dense vector embeddings" icon={HiOutlineDatabase} accent="text-emerald-600" bg="bg-emerald-50" />
         <MetricCard label="Inquiries Answered" value={stats?.totalQueries?.toLocaleString() ?? '18'} description="Grounded multi-lingual queries" icon={HiOutlineChatAlt2} accent="text-amber-600" bg="bg-amber-50" />
@@ -263,7 +263,7 @@ export default function Dashboard() {
                   <XAxis dataKey="day" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(15,23,42,0.02)' }} />
-                  <Bar dataKey="queries" fill="#1E3A5F" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="queries" fill="#059669" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

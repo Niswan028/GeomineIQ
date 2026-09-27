@@ -189,13 +189,13 @@ export default function Chat() {
       {/* Header */}
       <header className="flex flex-col gap-4 border-b border-zinc-200 bg-zinc-50 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-[#1E3A5F]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700">
             <HiOutlineSparkles className="text-xl" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-semibold text-zinc-900">CMPDI / CIL Grounded Inquiry Copilot</h1>
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-[#1E3A5F] border border-slate-200">
+              <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                 Module 3 • CMPDI / CIL
               </span>
             </div>
@@ -305,7 +305,7 @@ export default function Chat() {
                 ? 'ಕಲ್ಲಿದ್ದಲು ಉತ್ಪಾದನೆ ಅಥವಾ ಭೂವೈಜ್ಞಾನಿಕ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ...'
                 : 'Ask a geological, production, or environmental inquiry (e.g. SECL target vs actual)...'
             }
-            className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-[#1E3A5F] focus:bg-white focus:ring-1 focus:ring-[#1E3A5F]"
+            className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500"
           />
 
           <button
@@ -323,7 +323,7 @@ export default function Chat() {
           <button
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E3A5F] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#152B47] disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-40"
           >
             <HiOutlinePaperAirplane className="text-base" />
             Ask

@@ -187,7 +187,7 @@ const AuditTableRow = React.memo(function AuditTableRow({ item }) {
       </td>
       <td className="py-3 text-center">
         {item.hasTraceability ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
             <HiOutlineShieldCheck className="text-sm" /> Verified
           </span>
         ) : (
@@ -283,7 +283,7 @@ export default function AIMetrics() {
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all ${
               benchmarking
                 ? 'cursor-not-allowed bg-slate-400'
-                : 'bg-[#1E3A5F] hover:bg-[#152B47] active:scale-95'
+                : 'bg-emerald-700 hover:bg-emerald-800 active:scale-95'
             }`}
           >
             <HiOutlineArrowPath className={`text-base ${benchmarking ? 'animate-spin' : ''}`} />
@@ -352,12 +352,12 @@ export default function AIMetrics() {
         </div>
 
         {/* KPI 2: Field Extraction & Report Accuracy (F1-Score) */}
-        <div className="relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-white p-6 shadow-sm">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
               <HiOutlineCheckBadge className="text-sm" /> KPI 2 • Verified
             </span>
-            <span className="text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
               {kpis.extractionAccuracy.truePositives || 29} TP / {kpis.extractionAccuracy.fieldsAudited || 31} Labeled
             </span>
           </div>
@@ -366,25 +366,25 @@ export default function AIMetrics() {
               Extraction & Report Accuracy (F1)
             </p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-5xl font-extrabold tracking-tight text-blue-700">
+              <span className="text-5xl font-extrabold tracking-tight text-emerald-700">
                 {kpis.extractionAccuracy.value || '96.7%'}
               </span>
             </div>
-            <div className="mt-2 inline-block rounded-md bg-blue-100/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-800">
+            <div className="mt-2 inline-block rounded-md bg-emerald-100/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
               P: 96.7% | R: 96.7% | Error: 3.3%
             </div>
             <p className="mt-3 text-xs leading-relaxed text-zinc-600">
               Calculated on labeled dataset: <strong>29 True Positives</strong>, <strong>1 False Positive</strong> (scan arrow notation), <strong>1 False Negative</strong> (footnote b).
             </p>
           </div>
-          <div className="mt-4 border-t border-blue-100 pt-3">
+          <div className="mt-4 border-t border-emerald-100 pt-3">
             <div className="flex items-center justify-between text-xs text-zinc-600">
               <span>Traceability completeness:</span>
-              <strong className="text-blue-800 font-semibold">{kpis.extractionAccuracy.traceabilityCompleteness || '96.7%'}</strong>
+              <strong className="text-emerald-800 font-semibold">{kpis.extractionAccuracy.traceabilityCompleteness || '96.7%'}</strong>
             </div>
             <div className="mt-1 flex items-center justify-between text-xs text-zinc-600">
               <span>OCR Scanned / Digital:</span>
-              <strong className="text-blue-800 font-semibold">96.2% / 99.4%</strong>
+              <strong className="text-emerald-800 font-semibold">96.2% / 99.4%</strong>
             </div>
           </div>
         </div>
@@ -503,7 +503,7 @@ export default function AIMetrics() {
             </div>
             <div className="rounded-lg bg-zinc-50 p-2.5 font-mono text-zinc-700 flex justify-between items-center">
               <span>F1-Score: 2 * (P * R) / (P + R)</span>
-              <strong className="text-blue-700 font-bold">96.7%</strong>
+              <strong className="text-emerald-700 font-bold">96.7%</strong>
             </div>
             <div className="rounded-lg bg-zinc-50 p-2.5 font-mono text-zinc-700 flex justify-between items-center">
               <span>Empirical Error Rate: (FP + FN) / 31</span>
@@ -522,7 +522,7 @@ export default function AIMetrics() {
               </h3>
               <p className="text-xs text-zinc-500 mt-0.5">Empirical Step Latencies on Real Scans</p>
             </div>
-            <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-blue-800">
+            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
               Total: ~2.04s
             </span>
           </div>
@@ -544,7 +544,7 @@ export default function AIMetrics() {
                 <strong className="text-zinc-900 font-mono">~42 ms</strong>
               </div>
               <div className="h-2 w-full rounded-full bg-zinc-100 overflow-hidden">
-                <div className="h-full bg-blue-500 rounded-full" style={{ width: '5%' }} />
+                <div className="h-full bg-emerald-600 rounded-full" style={{ width: '5%' }} />
               </div>
             </div>
 
@@ -580,7 +580,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('benchmark')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'benchmark'
-              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
+              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >
@@ -592,7 +592,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('accuracy')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'accuracy'
-              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
+              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >
@@ -604,7 +604,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('stages')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'stages'
-              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
+              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >
@@ -616,7 +616,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('guarantees')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'guarantees'
-              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
+              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >
@@ -873,7 +873,7 @@ export default function AIMetrics() {
         <div className="space-y-6">
           <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
             <h3 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
-              <HiOutlineShieldCheck className="text-blue-600 text-xl" />
+              <HiOutlineShieldCheck className="text-emerald-700 text-xl" />
               Hard Non-Negotiable Traceability Architecture
             </h3>
             <p className="mt-1 text-sm text-zinc-600">
@@ -883,7 +883,7 @@ export default function AIMetrics() {
             <div className="mt-6 grid gap-6 md:grid-cols-2">
               <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 space-y-4">
                 <h4 className="font-semibold text-zinc-900 text-sm flex items-center gap-2">
-                  <HiOutlineDocumentMagnifyingGlass className="text-blue-600 text-base" />
+                  <HiOutlineDocumentMagnifyingGlass className="text-emerald-700 text-base" />
                   Mandatory Field Metadata Guarantee
                 </h4>
                 <p className="text-xs text-zinc-600 leading-relaxed">

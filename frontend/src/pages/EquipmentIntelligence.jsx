@@ -273,7 +273,7 @@ export default function EquipmentIntelligencePage() {
 
           <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
             <div className="rounded-[1.75rem] border border-zinc-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 text-blue-700">
+              <div className="flex items-center gap-2 text-emerald-700">
                 <HiOutlineClipboardDocumentList className="text-lg" />
                 <h3 className="text-xl font-semibold text-zinc-900">Failure History Timeline</h3>
               </div>

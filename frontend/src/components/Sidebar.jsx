@@ -50,7 +50,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
   const linkClass = ({ isActive }) =>
     `group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-all ${
       isActive
-        ? 'bg-[#1E3A5F] text-white font-semibold shadow-xs border border-[#1E3A5F]'
+        ? 'bg-emerald-700 text-white font-semibold shadow-xs border border-emerald-700'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
@@ -69,7 +69,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
         {/* Executive Government Brand Header */}
         <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1E3A5F] text-white shadow-xs">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-xs">
               <span className="font-extrabold text-sm tracking-wider">GM</span>
               <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-amber-400 ring-2 ring-white text-[7px] font-black text-amber-950">
                 ★
@@ -78,7 +78,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
-                  GeoMine<span className="text-[#1E3A5F]">IQ</span>
+                  GeoMine<span className="text-emerald-700">IQ</span>
                 </span>
                 <span className="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[9px] font-bold text-slate-700 border border-slate-300/60 uppercase">
                   Enterprise
@@ -128,7 +128,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
         <div className="mt-auto border-t border-slate-200 pt-3">
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-center">
             <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-800">
-              <HiOutlineShieldCheck className="text-[#1E3A5F] text-sm" />
+              <HiOutlineShieldCheck className="text-emerald-700 text-sm" />
               <span>Ministry of Coal • Government of India</span>
             </div>
             <p className="text-[10px] text-slate-500 mt-0.5">CMPDI & CIL Official Intelligence Platform</p>

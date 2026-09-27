@@ -80,7 +80,7 @@ export default function Landing() {
         {/* Navigation Header */}
         <header className="flex items-center justify-between rounded-full border border-zinc-200 bg-white px-5 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1E3A5F] text-white font-bold text-sm shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-white font-bold text-sm shadow-sm">
               GM
             </div>
             <div>
@@ -96,7 +96,7 @@ export default function Landing() {
             <Link to="/metrics" className="hover:text-slate-900 transition">Performance Metrics</Link>
           </div>
 
-          <Link to="/dashboard" className="rounded-full bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#152B47] shadow-sm">
+          <Link to="/dashboard" className="rounded-full bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 shadow-sm">
             Open Platform
           </Link>
         </header>
@@ -106,7 +106,7 @@ export default function Landing() {
           <section className="grid gap-8 rounded-[2rem] border border-zinc-200 bg-white p-8 shadow-[0_24px_80px_rgba(15,23,42,0.06)] lg:grid-cols-[1.1fr_0.9fr] lg:p-12">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-800">
-                <span className="h-2 w-2 rounded-full bg-[#1E3A5F]" />
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
                 Ministry of Coal • CMPDI / CIL Enterprise Edition
               </div>
 
@@ -121,12 +121,12 @@ export default function Landing() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/reports" className="inline-flex items-center gap-2 rounded-full bg-[#1E3A5F] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#152B47] shadow-md active:scale-95">
+                <Link to="/reports" className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800 shadow-md active:scale-95">
                   Launch Report Generator
                   <HiOutlineArrowRight className="text-base" />
                 </Link>
                 <Link to="/metrics" className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-5 py-3.5 text-sm font-semibold text-zinc-700 transition hover:border-slate-300 hover:text-zinc-900 active:scale-95">
-                  <HiOutlineClock className="text-base text-[#1E3A5F]" />
+                  <HiOutlineClock className="text-base text-emerald-700" />
                   View Measured KPIs
                 </Link>
               </div>
@@ -136,8 +136,8 @@ export default function Landing() {
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-emerald-800 font-semibold">
                   <HiOutlineCheckBadge className="text-emerald-600 text-sm" /> 100% Field Traceability
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-200/80 px-2.5 py-1 text-blue-800 font-semibold">
-                  <HiOutlineShieldCheck className="text-blue-600 text-sm" /> SHA-256 Tamper-Proof
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-emerald-800 font-semibold">
+                  <HiOutlineShieldCheck className="text-emerald-700 text-sm" /> SHA-256 Tamper-Proof
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-emerald-800 font-semibold">
                   <HiOutlineCpuChip className="text-emerald-600 text-sm" /> Local Transformers (Air-Gapped)
@@ -163,7 +163,7 @@ export default function Landing() {
                 </div>
 
                 <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-                  <div className="flex items-center gap-2 text-blue-700">
+                  <div className="flex items-center gap-2 text-emerald-700">
                     <HiOutlineCheckBadge className="text-lg" />
                     <span className="text-xs font-semibold uppercase tracking-wider">Extraction Accuracy</span>
                   </div>

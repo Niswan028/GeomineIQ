@@ -42,8 +42,8 @@ function StepItem({ label, index, status }) {
   const isCurrent = status === 'current';
 
   return (
-    <div className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${isDone ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : isCurrent ? 'border-blue-300 bg-blue-50 text-blue-900' : 'border-zinc-300 bg-zinc-50 text-zinc-700'}`}>
-      <div className={`flex h-8 w-8 items-center justify-center rounded-full ${isDone ? 'bg-emerald-200 text-emerald-700' : isCurrent ? 'bg-blue-200 text-blue-700' : 'bg-zinc-200 text-zinc-600'}`}>
+    <div className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${isDone ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : isCurrent ? 'border-emerald-400 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300' : 'border-zinc-300 bg-zinc-50 text-zinc-700'}`}>
+      <div className={`flex h-8 w-8 items-center justify-center rounded-full ${isDone ? 'bg-emerald-200 text-emerald-700' : isCurrent ? 'bg-emerald-200 text-emerald-800 font-bold' : 'bg-zinc-200 text-zinc-600'}`}>
         {isDone ? <HiOutlineCheckCircle className="text-lg" /> : index + 1}
       </div>
       <span className="text-sm">{label}</span>
@@ -146,7 +146,7 @@ export default function AIInvestigationMode({ isOpen = false, onClose }) {
 
                   {currentStep === 2 && (
                     <div className="space-y-4">
-                      <div className="flex items-center gap-2 text-blue-600">
+                      <div className="flex items-center gap-2 text-emerald-700">
                         <HiOutlineLightBulb className="text-lg" />
                         <span className="text-sm font-semibold uppercase tracking-[0.24em]">Intelligence discovery complete</span>
                       </div>
@@ -196,7 +196,7 @@ export default function AIInvestigationMode({ isOpen = false, onClose }) {
 
                   {currentStep === 4 && (
                     <div className="space-y-4">
-                      <div className="flex items-center gap-2 text-blue-600">
+                      <div className="flex items-center gap-2 text-emerald-700">
                         <HiOutlineClipboardDocumentList className="text-lg" />
                         <span className="text-sm font-semibold uppercase tracking-[0.24em]">Evidence panel</span>
                       </div>

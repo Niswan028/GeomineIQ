@@ -36,8 +36,8 @@ function StepProgress({ activeStep }) {
         const done = index < activeStep;
         const current = index === activeStep;
         return (
-          <div key={step} className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${done ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : current ? 'border-blue-300 bg-blue-50 text-blue-900' : 'border-zinc-300 bg-zinc-50 text-zinc-700'}`}>
-            <div className={`flex h-8 w-8 items-center justify-center rounded-full ${done ? 'bg-emerald-200 text-emerald-700' : current ? 'bg-blue-200 text-blue-700' : 'bg-zinc-200 text-zinc-600'}`}>
+          <div key={step} className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${done ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : current ? 'border-emerald-400 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300' : 'border-zinc-300 bg-zinc-50 text-zinc-700'}`}>
+            <div className={`flex h-8 w-8 items-center justify-center rounded-full ${done ? 'bg-emerald-200 text-emerald-700' : current ? 'bg-emerald-200 text-emerald-800 font-bold' : 'bg-zinc-200 text-zinc-600'}`}>
               {done ? <HiOutlineCheckCircle className="text-lg" /> : index + 1}
             </div>
             <span className="text-sm">{step}</span>
@@ -110,7 +110,7 @@ export default function AIInvestigationPanel({ isOpen, onClose }) {
                   <p className="text-sm font-semibold uppercase tracking-[0.24em] text-zinc-600">Step</p>
                   <h3 className="mt-1 text-xl font-semibold text-zinc-900">{currentStepTitle}</h3>
                 </div>
-                <div className="rounded-full border border-blue-300 bg-blue-50 px-3 py-1 text-sm text-blue-700">
+                <div className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm text-emerald-800">
                   Live AI analysis
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function AIInvestigationPanel({ isOpen, onClose }) {
               {activeStep >= 3 && (
                 <div className="mt-6 rounded-[1.25rem] border border-zinc-200 bg-white p-5 shadow-sm">
                   <div className="flex items-center gap-2">
-                    <HiOutlineShieldCheck className="text-lg text-blue-600" />
+                    <HiOutlineShieldCheck className="text-lg text-emerald-700" />
                     <p className="text-sm font-semibold uppercase tracking-[0.24em] text-zinc-600">Evidence Sources</p>
                   </div>
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
