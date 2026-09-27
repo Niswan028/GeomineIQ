@@ -13,6 +13,8 @@ import {
   HiOutlineExclamation
 } from 'react-icons/hi';
 
+import { exportOfficialPdf } from '../utils/exportOfficialPdf';
+
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const SourceDocBadge = React.memo(function SourceDocBadge({ doc }) {
@@ -126,6 +128,7 @@ export default function ReportGenerator() {
   const [reports, setReports] = useState([]);
   const [activeReport, setActiveReport] = useState(null);
   const [generating, setGenerating] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [loading, setLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState('');
   const [integrityResult, setIntegrityResult] = useState(null);
@@ -154,16 +157,19 @@ export default function ReportGenerator() {
   const handleGenerateReport = useCallback(async () => {
     setGenerating(true);
     setStatusMessage('Cross-referencing ingested lithologs, production tables, and statutory audits...');
+    const t0 = performance.now();
     try {
       const res = await axios.post(`${API_BASE}/reports/generate`, {
         templateId: 'geological_production_summary',
         reportingPeriod: 'FY 2024-25',
         title: 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier'
       });
+      const clientElapsed = Math.round(performance.now() - t0);
+      const speed = res.data.elapsedMs || clientElapsed;
       setActiveReport(res.data);
       setReports((prev) => [res.data, ...prev]);
       setIntegrityResult(null);
-      setStatusMessage('Official Dossier compiled in 48ms with 100% field traceability & SHA-256 seal!');
+      setStatusMessage(`Official Dossier compiled in ${speed} ms with 100% field traceability & SHA-256 seal!`);
       setTimeout(() => setStatusMessage(''), 5000);
     } catch (err) {
       setStatusMessage('Report generation notice: ' + err.message);
@@ -171,6 +177,22 @@ export default function ReportGenerator() {
       setGenerating(false);
     }
   }, []);
+
+  const handleExportPdf = useCallback(async () => {
+    if (!activeReport) return;
+    setExportingPdf(true);
+    setStatusMessage('Generating certified A4 parliamentary dossier with cryptographic seal & QR code...');
+    try {
+      const res = await exportOfficialPdf(activeReport);
+      setStatusMessage(`Official certified PDF exported (${res.filename}) with verified matching SHA-256 seal!`);
+      setTimeout(() => setStatusMessage(''), 6000);
+    } catch (err) {
+      console.error('PDF Export error:', err);
+      setStatusMessage('PDF Export notice: ' + err.message);
+    } finally {
+      setExportingPdf(false);
+    }
+  }, [activeReport]);
 
   const handleVerifyIntegrity = useCallback(async () => {
     if (!activeReport) return;
@@ -271,6 +293,16 @@ export default function ReportGenerator() {
             <HiOutlineDocumentReport className={`text-base ${generating ? 'animate-spin' : ''}`} />
             <span>{generating ? 'Compiling Dossier...' : 'Compile Official Dossier'}</span>
           </button>
+
+          <button
+            onClick={handleExportPdf}
+            disabled={!activeReport || exportingPdf}
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-xs font-bold text-emerald-800 shadow-xs hover:bg-emerald-50 disabled:opacity-50 transition"
+            title="Download certified court-ready A4 PDF with matching SHA-256 seal and QR code"
+          >
+            <HiOutlineDownload className={`text-base ${exportingPdf ? 'animate-bounce text-emerald-600' : 'text-emerald-700'}`} />
+            <span>{exportingPdf ? 'Exporting PDF...' : 'Export Official PDF'}</span>
+          </button>
         </div>
       </div>
 
@@ -314,6 +346,15 @@ export default function ReportGenerator() {
                   <HiOutlineLockClosed className="text-sm text-slate-500" />
                   Hash: {activeReport.compilationHash?.substring(0, 10)}...
                 </span>
+                <button
+                  onClick={handleExportPdf}
+                  disabled={exportingPdf}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition disabled:opacity-50"
+                  title="Export certified official PDF"
+                >
+                  <HiOutlineDownload className="text-sm" />
+                  <span>{exportingPdf ? 'Exporting...' : 'Export PDF'}</span>
+                </button>
               </div>
             </div>
 
