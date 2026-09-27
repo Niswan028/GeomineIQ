@@ -10,8 +10,20 @@ import {
   HiOutlineLockClosed,
   HiOutlineShieldCheck,
   HiOutlineSparkles,
-  HiOutlineExclamation
+  HiOutlineExclamation,
+  HiOutlineChartBar,
+  HiOutlineTable
 } from 'react-icons/hi';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend
+} from 'recharts';
 
 import { exportOfficialPdf } from '../utils/exportOfficialPdf';
 
@@ -67,7 +79,138 @@ const FieldCard = React.memo(function FieldCard({ field, sectionId, onToggle }) 
   );
 });
 
+const COLUMN_LABELS = {
+  subsidiary: 'Subsidiary',
+  targetMT: 'Target (MT)',
+  actualMT: 'Actual (MT)',
+  obrMcum: 'OBR (Mcum)',
+  offtakeMT: 'Offtake (MT)',
+  status: 'Performance Status',
+  seam: 'Coal Seam',
+  depthFromM: 'Depth From (m)',
+  depthToM: 'Depth To (m)',
+  thicknessM: 'Thickness (m)',
+  ashPct: 'Ash (%)',
+  moisturePct: 'Moisture (%)',
+  gcvKcalKg: 'GCV (kcal/kg)',
+  grade: 'Coal Grade'
+};
+
+const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
+  if (!data || data.length === 0) return null;
+  return (
+    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 border-b border-slate-200/80 pb-3">
+        <div>
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
+            <HiOutlineChartBar className="text-emerald-700 text-sm" />
+            <span>Subsidiary Target vs Actual Production KPI Chart</span>
+          </div>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            Operational yield breakdown across all CIL subsidiaries for FY 2024-25.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-[11px] font-semibold">
+          <span className="flex items-center gap-1 text-emerald-800">
+            <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600 inline-block" /> Actual Output
+          </span>
+          <span className="flex items-center gap-1 text-amber-800">
+            <span className="h-2.5 w-2.5 rounded-sm bg-amber-500 inline-block" /> Target Quota
+          </span>
+        </div>
+      </div>
+      <div className="h-64 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="subsidiary" tick={{ fill: '#334155', fontSize: 11, fontWeight: 700 }} />
+            <YAxis tick={{ fill: '#64748b', fontSize: 10 }} unit=" MT" />
+            <Tooltip
+              content={({ active, payload }) => {
+                if (active && payload && payload.length) {
+                  const d = payload[0].payload;
+                  return (
+                    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-md text-xs">
+                      <p className="font-extrabold text-slate-900">{d.subsidiary}</p>
+                      <p className="text-emerald-700 font-semibold mt-1">Actual: {d.actualMT} MT</p>
+                      <p className="text-amber-700 font-semibold">Target: {d.targetMT} MT</p>
+                      <p className="text-cyan-700">OBR: {d.obrMcum} Mcum</p>
+                      <p className="text-slate-500">Status: {d.status}</p>
+                    </div>
+                  );
+                }
+                return null;
+              }}
+            />
+            <Bar dataKey="actualMT" name="Actual (MT)" fill="#059669" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="targetMT" name="Target (MT)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+});
+
+const SeamQualityKpiChart = React.memo(function SeamQualityKpiChart({ data }) {
+  if (!data || data.length === 0) return null;
+  return (
+    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 border-b border-slate-200/80 pb-3">
+        <div>
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
+            <HiOutlineChartBar className="text-amber-700 text-sm" />
+            <span>Lithological Seams Quality Profile: GCV & Ash Matrix</span>
+          </div>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            Stratigraphic column quality grading for Borehole CMPDI/JHR/BH-204.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-[11px] font-semibold">
+          <span className="flex items-center gap-1 text-amber-800">
+            <span className="h-2.5 w-2.5 rounded-sm bg-amber-600 inline-block" /> GCV (kcal/kg)
+          </span>
+          <span className="flex items-center gap-1 text-slate-700">
+            <span className="h-2.5 w-2.5 rounded-sm bg-slate-500 inline-block" /> Ash Content (%)
+          </span>
+        </div>
+      </div>
+      <div className="h-64 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 10, right: 10, left: -5, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="seam" tick={{ fill: '#334155', fontSize: 11, fontWeight: 700 }} />
+            <YAxis yAxisId="left" tick={{ fill: '#d97706', fontSize: 10 }} unit=" kcal" />
+            <YAxis yAxisId="right" orientation="right" tick={{ fill: '#64748b', fontSize: 10 }} unit="%" />
+            <Tooltip
+              content={({ active, payload }) => {
+                if (active && payload && payload.length) {
+                  const d = payload[0].payload;
+                  return (
+                    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-md text-xs">
+                      <p className="font-extrabold text-slate-900">{d.seam} ({d.grade})</p>
+                      <p className="text-amber-700 font-semibold mt-1">GCV: {d.gcvKcalKg} kcal/kg</p>
+                      <p className="text-slate-700 font-semibold">Ash: {d.ashPct}%</p>
+                      <p className="text-cyan-700">Thickness: {d.thicknessM} m</p>
+                      <p className="text-slate-500">Depth: {d.depthFromM}m - {d.depthToM}m</p>
+                    </div>
+                  );
+                }
+                return null;
+              }}
+            />
+            <Bar yAxisId="left" dataKey="gcvKcalKg" name="GCV (kcal/kg)" fill="#d97706" radius={[4, 4, 0, 0]} />
+            <Bar yAxisId="right" dataKey="ashPct" name="Ash (%)" fill="#64748b" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+});
+
 const SectionCard = React.memo(function SectionCard({ section, onToggleField }) {
+  const isSubsidiarySection = section.sectionId === 'subsidiary_breakdown';
+  const isGeologicalSection = section.sectionId === 'geological_litholog_profile';
+
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
       <div className="border-b border-slate-100 pb-4">
@@ -87,27 +230,73 @@ const SectionCard = React.memo(function SectionCard({ section, onToggleField }) 
         ))}
       </div>
 
-      {/* Embedded Matrix Table if present */}
+      {/* Interactive KPI Chart for Subsidiary Breakdown */}
+      {isSubsidiarySection && section.tableData && (
+        <SubsidiaryKpiChart data={section.tableData} />
+      )}
+
+      {/* Interactive KPI Chart for Seam Stratigraphy Profile */}
+      {isGeologicalSection && section.tableData && (
+        <SeamQualityKpiChart data={section.tableData} />
+      )}
+
+      {/* Formatted Matrix Table with High-Contrast Typography & Status Badges */}
       {section.tableData && section.tableData.length > 0 && (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-100/90 uppercase tracking-wider text-slate-700 font-bold text-[10px]">
-              <tr>
-                {Object.keys(section.tableData[0] || {}).map((col, cIdx) => (
-                  <th key={cIdx} className="px-4 py-3">{col}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-800">
-              {section.tableData.map((row, rIdx) => (
-                <tr key={rIdx} className="hover:bg-slate-50/80 transition-colors">
-                  {Object.values(row).map((val, vIdx) => (
-                    <td key={vIdx} className="px-4 py-3 font-medium">{String(val)}</td>
+        <div className="mt-6">
+          <div className="flex items-center gap-1.5 mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+            <HiOutlineTable className="text-emerald-700 text-sm" />
+            <span>Structured Tabular Dataset ({section.tableData.length} Records)</span>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-100/90 uppercase tracking-wider text-slate-700 font-bold text-[10px]">
+                <tr>
+                  {Object.keys(section.tableData[0] || {}).map((col, cIdx) => (
+                    <th key={cIdx} className="px-4 py-3 whitespace-nowrap">{COLUMN_LABELS[col] || col}</th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-800">
+                {section.tableData.map((row, rIdx) => (
+                  <tr key={rIdx} className="hover:bg-slate-50/80 transition-colors">
+                    {Object.entries(row).map(([key, val], vIdx) => {
+                      if (key === 'status') {
+                        const isSurplus = String(val).includes('Surplus');
+                        const isDeficit = String(val).includes('Deficit');
+                        return (
+                          <td key={vIdx} className="px-4 py-3 whitespace-nowrap">
+                            <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                              isSurplus
+                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                : isDeficit
+                                ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                                : 'bg-slate-100 text-slate-700 border border-slate-200'
+                            }`}>
+                              {String(val)}
+                            </span>
+                          </td>
+                        );
+                      }
+                      if (key === 'grade') {
+                        return (
+                          <td key={vIdx} className="px-4 py-3 whitespace-nowrap">
+                            <span className="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 border border-amber-200">
+                              {String(val)}
+                            </span>
+                          </td>
+                        );
+                      }
+                      return (
+                        <td key={vIdx} className="px-4 py-3 font-medium whitespace-nowrap">
+                          {String(val)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
