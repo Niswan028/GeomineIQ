@@ -271,7 +271,7 @@ export default function AIMetrics() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <PageHeader
-          label="SMART INDIA HACKATHON 2026 • CMPDI / CIL"
+          label="ENTERPRISE METRICS • CMPDI / CIL"
           title="Ministry of Coal Performance & Instrumentation Dashboard"
           description="Empirically measured KPIs across report preparation speed, field extraction accuracy, and repetitive workflow automation coverage."
           badge="Real Measured Numbers"
@@ -282,8 +282,8 @@ export default function AIMetrics() {
             disabled={benchmarking}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all ${
               benchmarking
-                ? 'cursor-not-allowed bg-emerald-400'
-                : 'bg-emerald-600 hover:bg-emerald-700 active:scale-95'
+                ? 'cursor-not-allowed bg-slate-400'
+                : 'bg-[#1E3A5F] hover:bg-[#152B47] active:scale-95'
             }`}
           >
             <HiOutlineArrowPath className={`text-base ${benchmarking ? 'animate-spin' : ''}`} />
@@ -309,7 +309,7 @@ export default function AIMetrics() {
         </div>
       )}
 
-      {/* THREE PRIMARY REQUIRED SIH KPIS */}
+      {/* THREE PRIMARY REQUIRED PLATFORM KPIS */}
       <section className="grid gap-6 md:grid-cols-3">
         {/* KPI 1: Report Preparation Time Reduction */}
         <div className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-6 shadow-sm">
@@ -580,7 +580,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('benchmark')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'benchmark'
-              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
+              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >
@@ -592,7 +592,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('accuracy')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'accuracy'
-              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
+              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >
@@ -604,7 +604,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('stages')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'stages'
-              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
+              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >
@@ -616,7 +616,7 @@ export default function AIMetrics() {
           onClick={() => setActiveTab('guarantees')}
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-all ${
             activeTab === 'guarantees'
-              ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-lg'
+              ? 'border-[#1E3A5F] text-[#1E3A5F] bg-slate-50 rounded-t-lg'
               : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-zinc-300'
           }`}
         >

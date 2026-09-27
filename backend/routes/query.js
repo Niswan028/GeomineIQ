@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Groq = require('groq-sdk');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const Query = require('../models/Query');
@@ -250,7 +251,12 @@ GROUNDED ANSWER:`;
  */
 router.get('/query/history', async (req, res) => {
   try {
-    const history = await Query.find().sort({ timestamp: -1 }).limit(25);
+    let history = [];
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        history = await Query.find().sort({ timestamp: -1 }).limit(25).maxTimeMS(1500);
+      } catch (e) {}
+    }
     res.json(history);
   } catch (err) {
     res.status(500).json({ error: err.message });

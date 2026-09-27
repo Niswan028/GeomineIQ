@@ -232,8 +232,8 @@ export default function Upload() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-200/80">
-              Module 1 • SIH CMPDI / CIL
+            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-[#1E3A5F] border border-slate-200">
+              Module 1 • CMPDI / CIL
             </span>
             <span className="text-xs font-semibold text-slate-500">Dual-Mode OCR & Tabular Normalizer</span>
           </div>
@@ -250,7 +250,7 @@ export default function Upload() {
             <HiOutlineArrowPath className={`h-4 w-4 text-slate-500 ${loadingDocs ? 'animate-spin' : ''}`} />
             <span>Refresh Archive</span>
           </Button>
-          <Button type="button" variant="primary" onClick={handleBrowse} className="bg-emerald-700 hover:bg-emerald-800 text-white">
+          <Button type="button" variant="primary" onClick={handleBrowse} className="bg-[#1E3A5F] hover:bg-[#152B47] text-white">
             <HiOutlineCloudArrowUp className="h-4 w-4" />
             <span>Browse Files</span>
           </Button>
@@ -311,14 +311,14 @@ export default function Upload() {
         onClick={handleBrowse}
         role="button"
         tabIndex={0}
-        className="group relative cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed border-slate-300 bg-white p-10 text-center shadow-xs transition-all hover:border-emerald-500 hover:bg-emerald-50/30"
+        className="group relative cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed border-slate-300 bg-white p-10 text-center shadow-xs transition-all hover:border-slate-400 hover:bg-slate-50/50"
       >
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 shadow-inner group-hover:scale-110 transition-transform">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-[#1E3A5F] shadow-inner group-hover:scale-110 transition-transform">
           <HiOutlineCloudArrowUp className="h-8 w-8" />
         </div>
 
         <h3 className="mt-4 text-base font-bold text-slate-900 sm:text-lg">
-          Drag & Drop Mining Documents or <span className="text-emerald-700 underline decoration-emerald-300 underline-offset-4">Browse Files</span>
+          Drag & Drop Mining Documents or <span className="text-[#1E3A5F] underline decoration-slate-300 underline-offset-4">Browse Files</span>
         </h3>
         <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto">
           Automatic text layer detection with high-resolution PyMuPDF rasterization (250 DPI) for degraded scans.
@@ -344,10 +344,10 @@ export default function Upload() {
 
       {/* Upload Progress & Active File Selection */}
       {selectedFile && (
-        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm animate-fade-in">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm animate-fade-in">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-[#1E3A5F]">
                 <SelectedIcon className="h-6 w-6" />
               </div>
               <div>
@@ -369,7 +369,7 @@ export default function Upload() {
                 type="button"
                 onClick={handleUpload}
                 disabled={uploading}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#152B47] disabled:opacity-50 transition"
               >
                 {uploading ? (
                   <>

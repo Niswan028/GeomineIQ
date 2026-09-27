@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 
 /**
  * Exports an Official CMPDI / Coal India Limited Parliamentary Dossier as a certified PDF.
- * Meets all 10 specifications for the SIH 2026 Coal India Limited problem statement.
+ * Meets official specifications for the CMPDI / Coal India Limited dossier compliance standards.
  */
 export async function exportOfficialPdf(report) {
   if (!report) return;
@@ -327,7 +327,7 @@ export async function exportOfficialPdf(report) {
   doc.setFontSize(7);
   doc.setTextColor(80, 80, 80);
   doc.text(
-    'METHODOLOGY DISCLAIMER: This official dossier was autonomously compiled and cross-referenced from archival PDFs, scanned borehole logs, and statutory notices by GeoMineIQ (Ministry of Coal SIH Problem Statement). All metrics reflect active human sign-off toggles.',
+    'METHODOLOGY DISCLAIMER: This official dossier was autonomously compiled and cross-referenced from archival PDFs, scanned borehole logs, and statutory notices by GeoMineIQ (Ministry of Coal • CMPDI / CIL Enterprise Portal). All metrics reflect active human sign-off toggles.',
     margin,
     certY + 3.5,
     { maxWidth: contentWidth }

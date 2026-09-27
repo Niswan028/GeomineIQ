@@ -264,7 +264,7 @@ export default function IncidentIntelligence() {
           <button
             onClick={handleIngest}
             disabled={ingestLoading}
-            className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:border-slate-300 hover:text-[#1E3A5F] disabled:opacity-50"
           >
             <HiOutlineDatabase className={ingestLoading ? 'animate-pulse' : ''} />
             {ingestLoading ? 'Loading…' : 'Load Sample DGFASLI Incidents'}
@@ -357,7 +357,7 @@ export default function IncidentIntelligence() {
           <button
             onClick={handlePatterns}
             disabled={patternLoading || safeIncidents.length === 0}
-            className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-40"
+            className="flex items-center gap-2 rounded-lg bg-[#1E3A5F] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#152B47] disabled:opacity-40"
           >
             {patternLoading ? (
               <>

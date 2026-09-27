@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -53,9 +54,14 @@ router.post('/compliance/check', upload.single('file'), async (req, res) => {
     if (!extractedText.trim()) return res.status(400).json({ error: 'Could not extract text from file' });
 
     // Fetch regulation/safety docs and their chunks
-    const regDocs = await Document.find({ documentType: { $in: ['regulation', 'safety'] } });
-    const regDocIds = regDocs.map(d => d._id);
-    const regulationChunks = await Chunk.find({ documentId: { $in: regDocIds } }).limit(20);
+    let regulationChunks = [];
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        const regDocs = await Document.find({ documentType: { $in: ['regulation', 'safety'] } }).maxTimeMS(1500);
+        const regDocIds = regDocs.map(d => d._id);
+        regulationChunks = await Chunk.find({ documentId: { $in: regDocIds } }).limit(20).maxTimeMS(1500);
+      } catch (e) {}
+    }
 
     // Embed uploaded text and rank regulation chunks by similarity
     const geminiApiKey = process.env.GEMINI_API_KEY;

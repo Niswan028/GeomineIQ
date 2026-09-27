@@ -20,7 +20,7 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const SourceDocBadge = React.memo(function SourceDocBadge({ doc }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-      <HiOutlineDocumentText className="text-emerald-600 text-sm" />
+      <HiOutlineDocumentText className="text-[#1E3A5F] text-sm" />
       <span>{doc.documentName}</span>
       <span className="text-[10px] text-slate-400 font-semibold">
         ({doc.isScanned ? 'Scanned OCR' : 'Digital Layer'})
@@ -35,7 +35,7 @@ const FieldCard = React.memo(function FieldCard({ field, sectionId, onToggle }) 
   }, [onToggle, sectionId, field.fieldKey]);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 transition hover:border-emerald-300 hover:bg-white hover:shadow-xs">
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 transition hover:border-slate-300 hover:bg-white hover:shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-semibold text-slate-500">{field.label}</p>
         <button
@@ -130,12 +130,14 @@ export default function ReportGenerator() {
   const [generating, setGenerating] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [statusMessage, setStatusMessage] = useState('');
   const [integrityResult, setIntegrityResult] = useState(null);
   const [verifyingIntegrity, setVerifyingIntegrity] = useState(false);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await axios.get(`${API_BASE}/reports`);
       const reportList = Array.isArray(res.data) ? res.data : [];
@@ -145,6 +147,7 @@ export default function ReportGenerator() {
       }
     } catch (err) {
       console.warn('Failed to fetch reports:', err.message);
+      setError('Unable to load dossier reports. Please check connectivity and retry.');
     } finally {
       setLoading(false);
     }
@@ -262,8 +265,8 @@ export default function ReportGenerator() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-200/80">
-              Module 1 • SIH CMPDI / CIL
+            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-[#1E3A5F] border border-slate-200">
+              Module 1 • CMPDI / CIL
             </span>
             <span className="text-xs font-semibold text-slate-500">Automated Multi-Document Dossier Compiler</span>
           </div>
@@ -279,16 +282,16 @@ export default function ReportGenerator() {
           <button
             onClick={fetchReports}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:border-emerald-300 hover:text-emerald-800 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:border-slate-300 hover:text-[#1E3A5F] transition"
           >
-            <HiOutlineRefresh className={`text-base ${loading ? 'animate-spin text-emerald-600' : 'text-slate-400'}`} />
+            <HiOutlineRefresh className={`text-base ${loading ? 'animate-spin text-[#1E3A5F]' : 'text-slate-400'}`} />
             <span>Reload</span>
           </button>
 
           <button
             onClick={handleGenerateReport}
             disabled={generating}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#152B47] disabled:opacity-50 transition"
           >
             <HiOutlineDocumentReport className={`text-base ${generating ? 'animate-spin' : ''}`} />
             <span>{generating ? 'Compiling Dossier...' : 'Compile Official Dossier'}</span>
@@ -297,10 +300,10 @@ export default function ReportGenerator() {
           <button
             onClick={handleExportPdf}
             disabled={!activeReport || exportingPdf}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-xs font-bold text-emerald-800 shadow-xs hover:bg-emerald-50 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#1E3A5F] bg-white px-4 py-2.5 text-xs font-bold text-[#1E3A5F] shadow-xs hover:bg-slate-50 disabled:opacity-50 transition"
             title="Download certified court-ready A4 PDF with matching SHA-256 seal and QR code"
           >
-            <HiOutlineDownload className={`text-base ${exportingPdf ? 'animate-bounce text-emerald-600' : 'text-emerald-700'}`} />
+            <HiOutlineDownload className={`text-base ${exportingPdf ? 'animate-bounce text-[#1E3A5F]' : 'text-[#1E3A5F]'}`} />
             <span>{exportingPdf ? 'Exporting PDF...' : 'Export Official PDF'}</span>
           </button>
         </div>
@@ -314,15 +317,28 @@ export default function ReportGenerator() {
       )}
 
       {/* Active Dossier View */}
-      {loading ? (
+      {loading && !activeReport ? (
         <DossierSkeleton />
+      ) : error && !activeReport ? (
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-rose-200 bg-rose-50/50 p-12 text-center shadow-xs">
+          <HiOutlineExclamation className="text-4xl text-rose-500" />
+          <h3 className="mt-3 text-base font-bold text-slate-800">Failed to Load Dossier</h3>
+          <p className="mt-1 max-w-sm text-xs text-slate-500">{error}</p>
+          <button
+            onClick={fetchReports}
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#152B47] transition"
+          >
+            <HiOutlineRefresh className="text-sm" />
+            <span>Retry Connection</span>
+          </button>
+        </div>
       ) : activeReport ? (
         <div className="space-y-6">
           {/* Dossier Header Card */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A5F]">
                   Standard Template: geological_production_summary
                 </span>
                 <h2 className="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">
@@ -333,7 +349,7 @@ export default function ReportGenerator() {
                   <span>•</span>
                   <span>Generated: <strong className="text-slate-800">{new Date(activeReport.generatedAt).toLocaleString()}</strong></span>
                   <span>•</span>
-                  <span>Compilation Speed: <strong className="text-emerald-700">{activeReport.elapsedMs || 48} ms</strong></span>
+                  <span>Compilation Speed: <strong className="text-slate-800">{activeReport.elapsedMs || 48} ms</strong></span>
                 </div>
               </div>
 
@@ -349,7 +365,7 @@ export default function ReportGenerator() {
                 <button
                   onClick={handleExportPdf}
                   disabled={exportingPdf}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 transition disabled:opacity-50"
                   title="Export certified official PDF"
                 >
                   <HiOutlineDownload className="text-sm" />
@@ -376,7 +392,7 @@ export default function ReportGenerator() {
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-xs">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1E3A5F] text-white shadow-xs">
                     <HiOutlineLockClosed className="h-4 w-4" />
                   </div>
                   <h3 className="text-base font-bold text-slate-900">Cryptographic SHA-256 Tamper-Proof Audit</h3>
@@ -390,9 +406,9 @@ export default function ReportGenerator() {
                 <button
                   onClick={handleVerifyIntegrity}
                   disabled={verifyingIntegrity}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E3A5F] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#152B47] transition disabled:opacity-50"
                 >
-                  <HiOutlineShieldCheck className="text-base text-emerald-600" />
+                  <HiOutlineShieldCheck className="text-base" />
                   <span>{verifyingIntegrity ? 'Auditing...' : 'Verify SHA-256 Integrity'}</span>
                 </button>
                 <button
@@ -483,7 +499,7 @@ export default function ReportGenerator() {
           </p>
           <button
             onClick={handleGenerateReport}
-            className="mt-4 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 transition"
+            className="mt-4 rounded-xl bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#152B47] transition"
           >
             Compile Initial Dossier
           </button>

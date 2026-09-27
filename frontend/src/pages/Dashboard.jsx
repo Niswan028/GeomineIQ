@@ -155,7 +155,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setShowInvestigation(true)}
-            className="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 shadow-sm"
+            className="rounded-xl bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#152B47] shadow-sm"
           >
             Launch AI Investigation
           </button>
@@ -263,7 +263,7 @@ export default function Dashboard() {
                   <XAxis dataKey="day" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(15,23,42,0.02)' }} />
-                  <Bar dataKey="queries" fill="#059669" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="queries" fill="#1E3A5F" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

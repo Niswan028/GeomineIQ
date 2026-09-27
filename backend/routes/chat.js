@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Groq = require('groq-sdk');
 const Chunk = require('../models/Chunk');
 const Document = require('../models/Document');
@@ -57,15 +58,17 @@ router.post('/chat', async (req, res) => {
     // Step 2: Get related incidents
     const keywords = question.toLowerCase().split(' ').filter(w => w.length > 3);
     let incidents = [];
-    try {
-      incidents = await Incident.find({
-        $or: [
-          { description: { $regex: keywords.join('|'), $options: 'i' } },
-          { equipmentTag: { $regex: keywords.join('|'), $options: 'i' } },
-          { title: { $regex: keywords.join('|'), $options: 'i' } }
-        ]
-      }).limit(3);
-    } catch (e) {}
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        incidents = await Incident.find({
+          $or: [
+            { description: { $regex: keywords.join('|'), $options: 'i' } },
+            { equipmentTag: { $regex: keywords.join('|'), $options: 'i' } },
+            { title: { $regex: keywords.join('|'), $options: 'i' } }
+          ]
+        }).limit(3).maxTimeMS(1500);
+      } catch (e) {}
+    }
 
     // Step 3: Answer generation
     const { groq: groqClient } = getClients();

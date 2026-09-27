@@ -89,35 +89,33 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <Suspense fallback={<PageFallback />}>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route element={<Layout />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/reports" element={<ReportGenerator />} />
-              <Route path="/topics" element={<TopicsWordCloud />} />
-              <Route path="/upload" element={<Upload />} />
-              <Route path="/chat" element={<Chat />} />
-              <Route path="/graph" element={<Graph />} />
-              <Route path="/equipment" element={<EquipmentProfile />} />
-              <Route path="/equipment/:id" element={<EquipmentIntelligencePage />} />
-              <Route path="/compliance" element={<ComplianceChecker />} />
-              <Route path="/incidents" element={<IncidentIntelligence />} />
-              <Route path="/blockchain" element={<BlockchainAudit />} />
-              <Route path="/metrics" element={<AIMetrics />} />
-              <Route path="/vision" element={<IndustrialVision />} />
-              <Route path="/plant-twin" element={<PlantTwin />} />
-            </Route>
-          </Routes>
-        </Suspense>
+        <Routes>
+          <Route path="/" element={<Suspense fallback={<PageFallback />}><Landing /></Suspense>} />
+          <Route element={<Layout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/reports" element={<ReportGenerator />} />
+            <Route path="/topics" element={<TopicsWordCloud />} />
+            <Route path="/upload" element={<Upload />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/graph" element={<Graph />} />
+            <Route path="/equipment" element={<EquipmentProfile />} />
+            <Route path="/equipment/:id" element={<EquipmentIntelligencePage />} />
+            <Route path="/compliance" element={<ComplianceChecker />} />
+            <Route path="/incidents" element={<IncidentIntelligence />} />
+            <Route path="/blockchain" element={<BlockchainAudit />} />
+            <Route path="/metrics" element={<AIMetrics />} />
+            <Route path="/vision" element={<IndustrialVision />} />
+            <Route path="/plant-twin" element={<PlantTwin />} />
+          </Route>
+        </Routes>
 
         {showInstall && (
           <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-            <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-4 py-3 text-white shadow-lg shadow-emerald-950/30">
+            <div className="flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl bg-[#1E3A5F] px-4 py-3 text-white shadow-lg shadow-slate-950/20">
               <span>Install GeoMineIQ on your device for offline geological access</span>
               <button
                 type="button"
-                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-slate-100"
+                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#1E3A5F] transition hover:bg-slate-100"
                 onClick={handleInstall}
               >
                 Install

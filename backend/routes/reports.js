@@ -54,6 +54,8 @@ router.post('/reports/generate', async (req, res) => {
   }
 });
 
+const mongoose = require('mongoose');
+
 /**
  * GET /api/reports
  * Fetch list of generated reports.
@@ -61,12 +63,18 @@ router.post('/reports/generate', async (req, res) => {
 router.get('/reports', async (req, res) => {
   try {
     let reports = [];
-    try {
-      reports = await Report.find().sort({ createdAt: -1 });
-    } catch (e) {}
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        reports = await Report.find().sort({ createdAt: -1 }).maxTimeMS(1500);
+      } catch (e) {}
+    }
 
     if (!reports || reports.length === 0) {
       reports = getCompiledReports();
+      if (!reports || reports.length === 0) {
+        const defaultReport = await compileGeologicalProductionReport({});
+        reports = [defaultReport];
+      }
     }
     res.json(reports);
   } catch (err) {
@@ -81,9 +89,11 @@ router.get('/reports', async (req, res) => {
 router.get('/reports/:id', async (req, res) => {
   try {
     let report = null;
-    try {
-      report = await Report.findById(req.params.id);
-    } catch (e) {}
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        report = await Report.findById(req.params.id).maxTimeMS(1500);
+      } catch (e) {}
+    }
 
     if (!report) {
       report = getReportById(req.params.id);

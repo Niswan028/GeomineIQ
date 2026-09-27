@@ -80,7 +80,7 @@ export default function Landing() {
         {/* Navigation Header */}
         <header className="flex items-center justify-between rounded-full border border-zinc-200 bg-white px-5 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-700 to-emerald-500 text-white font-bold text-sm shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1E3A5F] text-white font-bold text-sm shadow-sm">
               GM
             </div>
             <div>
@@ -90,13 +90,13 @@ export default function Landing() {
           </div>
 
           <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-zinc-600">
-            <Link to="/reports" className="hover:text-emerald-700 transition">Report Compiler</Link>
-            <Link to="/topics" className="hover:text-emerald-700 transition">Topics & Word Cloud</Link>
-            <Link to="/chat" className="hover:text-emerald-700 transition">Grounded Inquiry</Link>
-            <Link to="/metrics" className="hover:text-emerald-700 transition">SIH KPI Metrics</Link>
+            <Link to="/reports" className="hover:text-slate-900 transition">Report Compiler</Link>
+            <Link to="/topics" className="hover:text-slate-900 transition">Topics & Word Cloud</Link>
+            <Link to="/chat" className="hover:text-slate-900 transition">Grounded Inquiry</Link>
+            <Link to="/metrics" className="hover:text-slate-900 transition">Performance Metrics</Link>
           </div>
 
-          <Link to="/dashboard" className="rounded-full bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 shadow-sm shadow-emerald-700/20">
+          <Link to="/dashboard" className="rounded-full bg-[#1E3A5F] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#152B47] shadow-sm">
             Open Platform
           </Link>
         </header>
@@ -105,9 +105,9 @@ export default function Landing() {
         <main className="flex-1 pt-8 space-y-12 pb-16">
           <section className="grid gap-8 rounded-[2rem] border border-zinc-200 bg-white p-8 shadow-[0_24px_80px_rgba(15,23,42,0.06)] lg:grid-cols-[1.1fr_0.9fr] lg:p-12">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800">
-                <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
-                Smart India Hackathon 2026 • Ministry of Coal
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-800">
+                <span className="h-2 w-2 rounded-full bg-[#1E3A5F]" />
+                Ministry of Coal • CMPDI / CIL Enterprise Edition
               </div>
 
               <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-zinc-950 sm:text-5xl lg:text-5xl leading-tight">
@@ -121,12 +121,12 @@ export default function Landing() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/reports" className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-700 shadow-md shadow-emerald-700/20 active:scale-95">
+                <Link to="/reports" className="inline-flex items-center gap-2 rounded-full bg-[#1E3A5F] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#152B47] shadow-md active:scale-95">
                   Launch Report Generator
                   <HiOutlineArrowRight className="text-base" />
                 </Link>
-                <Link to="/metrics" className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-5 py-3.5 text-sm font-semibold text-zinc-700 transition hover:border-emerald-300 hover:text-zinc-900 active:scale-95">
-                  <HiOutlineClock className="text-base text-emerald-600" />
+                <Link to="/metrics" className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-5 py-3.5 text-sm font-semibold text-zinc-700 transition hover:border-slate-300 hover:text-zinc-900 active:scale-95">
+                  <HiOutlineClock className="text-base text-[#1E3A5F]" />
                   View Measured KPIs
                 </Link>
               </div>
@@ -200,7 +200,7 @@ export default function Landing() {
           {/* Problem Statement vs GeoMineIQ Solution */}
           <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
             <div className="rounded-[1.5rem] border border-rose-200 bg-gradient-to-br from-rose-50/40 via-white to-white p-6 shadow-sm">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-rose-700">SIH Problem Statement</span>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-rose-700">Problem & Operational Bottlenecks</span>
               <h2 className="mt-2 text-xl font-bold text-zinc-900">Challenges in CMPDI / CIL Document Processing</h2>
               <div className="mt-5 space-y-3">
                 {problemCards.map((item, idx) => (

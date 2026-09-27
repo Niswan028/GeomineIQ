@@ -42,7 +42,9 @@ mongoose.model('Alert', Alert.schema);
 mongoose.model('Query', Query.schema);
 mongoose.model('ComplianceGap', ComplianceGap.schema);
 
-mongoose.connect(mongoUri)
+mongoose.set('bufferCommands', false);
+
+mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 1000 })
   .then(() => console.log('MongoDB connected successfully'))
   .catch(err => {
     console.warn(`[MongoDB Warning] Could not connect to MongoDB at "${mongoUri}": ${err.message}`);

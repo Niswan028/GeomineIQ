@@ -1,6 +1,6 @@
 const VARIANT_CLASSES = {
-  primary: 'bg-emerald-600 text-white hover:bg-emerald-500',
-  secondary: 'border border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700',
+  primary: 'bg-[#1E3A5F] text-white hover:bg-[#152B47]',
+  secondary: 'border border-zinc-200 bg-white text-zinc-700 hover:border-slate-300 hover:text-[#1E3A5F]',
   danger: 'bg-red-500 text-white hover:bg-red-400'
 };
 
