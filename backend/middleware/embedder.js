@@ -1,7 +1,7 @@
 const { pipeline } = require('@xenova/transformers');
 const Chunk = require('../models/Chunk');
 const Document = require('../models/Document');
-const { registerInMemoryChunk } = require('./memoryStore');
+const { registerInMemoryChunk, removeInMemoryChunksForDocument } = require('./memoryStore');
 
 let embedder = null;
 
@@ -57,6 +57,12 @@ async function generateEmbedding(text) {
  */
 async function chunkAndEmbed(documentId, pagesOrText, documentName = '') {
   console.log('[embedder] Starting chunking and embedding for document:', documentId);
+
+  // Clear previous chunks for this document to prevent duplicate entries on re-upload
+  removeInMemoryChunksForDocument(documentId);
+  try {
+    await Chunk.deleteMany({ documentId });
+  } catch (e) {}
 
   // Normalize pages input
   let pageList = [];

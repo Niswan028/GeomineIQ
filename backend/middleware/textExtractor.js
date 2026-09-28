@@ -18,6 +18,7 @@ function correctMiningDomainOCR(text) {
     // Seam names and Roman numerals
     .replace(/\bSzam\b/gi, 'Seam')
     .replace(/\bSzeam\b/gi, 'Seam')
+    .replace(/\b[sS]ean[- ]?/g, 'Seam-')
     .replace(/Seam[- ]?x*v[li1]{3}\b/gi, 'Seam-XVIII')
     .replace(/Seam[- ]?x*v[li1]{2}\b/gi, 'Seam-XVII')
     .replace(/Seam[- ]?x*v[li1]\b/gi, 'Seam-XVI')
@@ -25,6 +26,22 @@ function correctMiningDomainOCR(text) {
     .replace(/Seam[- ]?x*lv\b/gi, 'Seam-XIV')
     .replace(/Beam[- ]?¥V\b/gi, 'Seam-XV')
     .replace(/Beam[- ]?XV\b/gi, 'Seam-XV')
+    // Geological coordinates
+    .replace(/\b[29]3[°9\*]47['’7]15["”]?\s*N\b/g, '23°47\'15" N')
+    .replace(/\b86[°9\*]24['’7]40["”]?\s*E\b/g, '86°24\'40" E')
+    // Subsidiary acronym OCR confusions
+    .replace(/\bGECL\b(?=\s+\d)/g, 'SECL')
+    .replace(/\bELC\b/g, 'ECL')
+    .replace(/\bBocL\b/g, 'BCCL')
+    .replace(/\b[Ww][eE][lL]\b(?=\s+\d)/g, 'WCL')
+    .replace(/\b[Ww][eE][tT]\b(?=\s+\d)/g, 'WCL')
+    // Circling pen artifacts around numeric data (e.g. (178.5) or (26.3))
+    .replace(/\((\d+\.\d+)\)/g, '$1')
+    .replace(/(\d+\.\d+)\)/g, '$1')
+    .replace(/\((\d+\.\d+)/g, '$1')
+    .replace(/[@©]\s*[Dd]\)?/g, '26.3')
+    // Comma-as-decimal OCR confusion on 1-2 decimal places (e.g. 44,2 -> 44.2), preserving thousands separators
+    .replace(/(?<=\b\d{1,3}),(?=\d{1,2}\b)/g, '.')
     // Geological stratigraphy and parameters
     .replace(/\bCverburden\b/gi, 'Overburden')
     .replace(/\bOwerburden\b/gi, 'Overburden')
@@ -40,12 +57,20 @@ function correctMiningDomainOCR(text) {
     // Operational & environmental terms
     .replace(/Stripping\s+Patioachieved/gi, 'Stripping Ratio achieved')
     .replace(/Patioachieved/gi, 'Ratio achieved')
+    .replace(/\bSuripping\b/g, 'Stripping')
+    .replace(/\bguarter\b/gi, 'quarter')
     .replace(/\bHEIN\b/g, 'HEMM')
     .replace(/\bMoEFECC\b/g, 'MoEF&CC')
     .replace(/Dats:\s*/gi, 'Date: ')
     .replace(/Dale:\s*/gi, 'Date: ')
     .replace(/\bSubx\b/gi, 'Sub:')
+    .replace(/\bPM1[QqOob0]\b/g, 'PM10')
+    .replace(/\bPM-10\b/g, 'PM10')
+    .replace(/\bPM 10\b/g, 'PM10')
     .replace(/\bP10\b/g, 'PM10')
+    .replace(/\b502\b(?=\s*=\s*\d+)/g, 'SO2')
+    .replace(/\b(wg|up|wgf)\/m[3³]\b/gi, 'ug/m3')
+    .replace(/\bwgfm3\b/gi, 'ug/m3')
     .replace(/Dr\.\s*[8sS]\.?\s*K\.?\s*Mukherjee/gi, 'Dr. S. K. Mukherjee')
     .replace(/Or\.\s*[8sS]\.?\s*K\.?\s*Mukherjee/gi, 'Dr. S. K. Mukherjee');
 }

@@ -26,8 +26,17 @@ function getInMemoryDocuments() {
   return inMemoryDocuments;
 }
 
+function removeInMemoryChunksForDocument(documentId) {
+  for (let i = inMemoryChunks.length - 1; i >= 0; i--) {
+    if (inMemoryChunks[i].documentId === documentId) {
+      inMemoryChunks.splice(i, 1);
+    }
+  }
+}
+
 module.exports = {
   registerInMemoryChunk,
+  removeInMemoryChunksForDocument,
   clearInMemoryStore,
   getInMemoryChunks,
   registerInMemoryDocument,
