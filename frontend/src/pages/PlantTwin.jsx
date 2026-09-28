@@ -8,91 +8,91 @@ import PageHeader from '../components/ui/PageHeader';
 
 const demoEquipment = [
   {
-    id: 'Pump-01',
-    name: 'Pump-01',
-    assetId: 'P-101',
+    id: 'Dragline-DL204',
+    name: 'Dragline DL-204 (Marion 8050)',
+    assetId: 'HEMM-DL-204',
     zone: 'Zone A',
     state: 'green',
-    healthStatus: 'Stable',
-    riskScore: 24,
-    connectedDocuments: 12,
-    previousIncidents: 1,
-    maintenanceStatus: 'Within service interval',
-    recommendation: 'Maintain current monitoring cadence.',
-    insight: 'Reliable circulation asset with minimal deviation.',
-    x: 18,
-    y: 28
-  },
-  {
-    id: 'Boiler-01',
-    name: 'Boiler-01',
-    assetId: 'B-201',
-    zone: 'Zone B',
-    state: 'red',
-    healthStatus: 'High Risk',
-    riskScore: 87,
-    connectedDocuments: 17,
-    previousIncidents: 3,
-    maintenanceStatus: 'Overdue',
-    recommendation: 'Schedule preventive inspection immediately.',
-    insight: 'Critical pressure trend linked to past overheating events.',
-    x: 68,
-    y: 28
-  },
-  {
-    id: 'Motor-04',
-    name: 'Motor-04',
-    assetId: 'M-401',
-    zone: 'Zone A',
-    state: 'green',
-    healthStatus: 'Healthy',
-    riskScore: 16,
-    connectedDocuments: 9,
+    healthStatus: 'Operational',
+    riskScore: 21,
+    connectedDocuments: 18,
     previousIncidents: 0,
-    maintenanceStatus: 'On schedule',
-    recommendation: 'Continue standard operational monitoring.',
-    insight: 'Low-risk motor with normal vibration profile.',
+    maintenanceStatus: 'Within 500h service interval',
+    recommendation: 'Maintain walking mechanism and drag rope lubrication.',
+    insight: 'Primary overburden stripping workhorse in Gevra Opencast Project.',
     x: 18,
-    y: 60
+    y: 28
   },
   {
-    id: 'Tank-02',
-    name: 'Tank-02',
-    assetId: 'T-202',
-    zone: 'Zone B',
+    id: 'RopeShovel-SH102',
+    name: 'Electric Rope Shovel SH-102 (P&H 4100XPC)',
+    assetId: 'HEMM-SH-102',
+    zone: 'Zone A',
     state: 'yellow',
     healthStatus: 'Attention Required',
-    riskScore: 58,
-    connectedDocuments: 11,
+    riskScore: 54,
+    connectedDocuments: 14,
+    previousIncidents: 1,
+    maintenanceStatus: 'Crowd drive inspection due',
+    recommendation: 'Inspect crowd machinery pinion and dipper teeth wear.',
+    insight: 'Overburden bench loading unit paired with 240T haulers.',
+    x: 18,
+    y: 60
+  },
+  {
+    id: 'SurfaceMiner-SM04',
+    name: 'Surface Miner SM-04 (Wirtgen 2200 SM)',
+    assetId: 'HEMM-SM-004',
+    zone: 'Zone B',
+    state: 'green',
+    healthStatus: 'High Yield',
+    riskScore: 16,
+    connectedDocuments: 12,
+    previousIncidents: 0,
+    maintenanceStatus: 'On schedule',
+    recommendation: 'Continue standard continuous mining shift monitoring.',
+    insight: 'Direct cutting of Seams XVII & XVIII with zero blast vibration.',
+    x: 68,
+    y: 28
+  },
+  {
+    id: 'HaulDumper-HD88',
+    name: 'Haul Dumper HD-88 (CAT 793D 240T)',
+    assetId: 'HEMM-HD-088',
+    zone: 'Zone B',
+    state: 'orange',
+    healthStatus: 'Maintenance Due',
+    riskScore: 68,
+    connectedDocuments: 15,
     previousIncidents: 2,
-    maintenanceStatus: 'Inspection due this week',
-    recommendation: 'Review level controls and inspect seals.',
-    insight: 'Potential degradation in containment instrumentation.',
+    maintenanceStatus: 'Brake cooling circuit check',
+    recommendation: 'Inspect retarder cooling loop before next pit haulage cycle.',
+    insight: 'Critical coal hauler cycling between pit floor and rail siding.',
     x: 68,
     y: 60
   },
   {
-    id: 'Compressor-03',
-    name: 'Compressor-03',
-    assetId: 'C-303',
+    id: 'CoreDrill-DR07',
+    name: 'Exploratory Core Drill Rig DR-07',
+    assetId: 'CMPDI-RIG-007',
     zone: 'Zone C',
-    state: 'orange',
-    healthStatus: 'Maintenance Recommended',
-    riskScore: 63,
-    connectedDocuments: 14,
-    previousIncidents: 2,
-    maintenanceStatus: 'Maintenance recommended',
-    recommendation: 'Plan maintenance window and confirm lubrication.',
-    insight: 'Trending vibration indicates a maintenance intervention window.',
+    state: 'green',
+    healthStatus: 'Active Exploration',
+    riskScore: 12,
+    connectedDocuments: 22,
+    previousIncidents: 0,
+    maintenanceStatus: 'Drilling at 218m MSL',
+    recommendation: 'Verify diamond bit core barrel recovery parameters.',
+    insight: 'Active exploratory drilling for Jharia Sector-VII litholog audits.',
     x: 44,
     y: 82
   }
 ];
 
 const demoHeatmap = {
-  'Zone A': 'Low Risk',
-  'Zone B': 'Critical Risk',
-  'Zone C': 'Medium Risk'
+  'Zone A': 'Overburden Stripping (Stable)',
+  'Zone B': 'Coal Production Face (Active)',
+  'Zone C': 'Exploratory & Despatch (Normal)'
 };
 
 export default function PlantTwin() {
@@ -163,10 +163,10 @@ export default function PlantTwin() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        label="Digital Plant Twin"
-        title="Operational Twin Intelligence"
-        description="Track equipment health, risk heatmaps and AI-driven operational insights for the full plant floor."
-        badge="Prototype simulation data"
+        label="Mine Operations Digital Twin"
+        title="HEMM Fleet & Mine Bench Intelligence"
+        description="Monitor Dragline, Shovel, and Haul Dumper fleet availability, pit bench cycle times, and DGMS statutory compliance."
+        badge="Live Telemetry Simulation"
       />
 
       {error && (

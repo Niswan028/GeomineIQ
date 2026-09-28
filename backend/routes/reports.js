@@ -5,7 +5,8 @@ const {
   getCompiledReports,
   getReportById,
   toggleFieldVerification,
-  verifyReportIntegrity
+  verifyReportIntegrity,
+  AVAILABLE_TEMPLATES
 } = require('../middleware/reportCompiler');
 const Report = require('../models/Report');
 
@@ -14,7 +15,7 @@ const Report = require('../models/Report');
  * List available standard report templates.
  */
 router.get('/reports/templates', (req, res) => {
-  res.json([
+  res.json(AVAILABLE_TEMPLATES || [
     {
       templateId: 'geological_production_summary',
       name: 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier',
@@ -42,7 +43,8 @@ router.post('/reports/generate', async (req, res) => {
     console.log(`[reports] Generating report with template: ${templateId}`);
 
     const report = await compileGeologicalProductionReport({
-      title: title || 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier',
+      title,
+      templateId,
       reportingPeriod,
       documentIds
     });

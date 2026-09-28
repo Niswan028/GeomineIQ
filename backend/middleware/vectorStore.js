@@ -48,7 +48,11 @@ const MULTILINGUAL_SYNONYMS = {
   'ಉತ್ಪಾದನೆ': ['production', 'target', 'actual', 'offtake'],
   'ಗುರಿ': ['target'],
   'ಗಣಿ': ['mine', 'mining', 'opencast'],
+  'ಗೆವ್ರ': ['gevra', 'secl'],
+  'ಗೆವ್ರಾ': ['gevra', 'secl'],
   'ಪರಿಸರ': ['environmental', 'clearance'],
+  'ಮಾಲಿನ್ಯ': ['pollution', 'emission', 'caaqm', 'pm10'],
+  'ನಿಯಂತ್ರಣ': ['compliance', 'control'],
   'ದಾಖಲೆ': ['record', 'report', 'litholog'],
   'ಮೀಸಲು': ['reserves']
 };

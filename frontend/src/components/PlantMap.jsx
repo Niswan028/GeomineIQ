@@ -13,11 +13,11 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
     <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-4">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-zinc-900">Factory Floor</h2>
-          <p className="text-sm text-zinc-600">Interactive facility map with linked health intelligence.</p>
+          <h2 className="text-lg font-semibold text-zinc-900">Mine Operations & HEMM Fleet Layout</h2>
+          <p className="text-sm text-zinc-600">Spatial telemetry and statutory health monitoring of Heavy Earth Moving Machinery.</p>
         </div>
         <div className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs uppercase tracking-[0.24em] text-zinc-600">
-          Digital Twin
+          Mine Twin
         </div>
       </div>
 
@@ -25,9 +25,9 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:32px_32px]" />
         <div className="relative grid gap-4 xl:grid-cols-[1fr_1fr]">
           <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
-            <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600">
+            <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600 font-bold">
               <HiOutlineCube className="text-emerald-700" />
-              Zone A
+              Pit Bench 3 (Overburden Stripping)
             </div>
             <div className="space-y-3">
               {equipment.filter((item) => item.zone === 'Zone A').map((item) => (
@@ -44,9 +44,9 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
 
           <div className="space-y-4">
             <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
-              <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600">
+              <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600 font-bold">
                 <HiOutlineCube className="text-amber-700" />
-                Zone B
+                Coal Seam Working Face (Seams XIV-XVIII)
               </div>
               <div className="space-y-3">
                 {equipment.filter((item) => item.zone === 'Zone B').map((item) => (
@@ -62,9 +62,9 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
             </div>
 
             <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
-              <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600">
+              <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600 font-bold">
                 <HiOutlineExclamationCircle className="text-red-600" />
-                Zone C
+                Coal Handling Plant (CHP) & Siding
               </div>
               <div className="space-y-3">
                 {equipment.filter((item) => item.zone === 'Zone C').map((item) => (

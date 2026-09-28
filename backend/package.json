@@ -26,7 +26,12 @@
     "mongoose": "^9.7.2",
     "multer": "^2.2.0",
     "pdf-parse": "^2.4.5",
+    "sharp": "^0.35.5",
     "tesseract.js": "^7.0.0",
     "xlsx": "^0.18.5"
+  },
+  "allowScripts": {
+    "sharp@0.32.6": true,
+    "sharp@0.35.5": true
   }
 }

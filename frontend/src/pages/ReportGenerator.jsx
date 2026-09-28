@@ -12,7 +12,10 @@ import {
   HiOutlineSparkles,
   HiOutlineExclamation,
   HiOutlineChartBar,
-  HiOutlineTable
+  HiOutlineTable,
+  HiOutlineMap,
+  HiOutlineDocumentDuplicate,
+  HiOutlineCode
 } from 'react-icons/hi';
 import {
   ResponsiveContainer,
@@ -26,8 +29,31 @@ import {
 } from 'recharts';
 
 import { exportOfficialPdf } from '../utils/exportOfficialPdf';
+import StratigraphicColumn from '../components/StratigraphicColumn';
+import CoalfieldGISMap from '../components/CoalfieldGISMap';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+const TEMPLATE_OPTIONS = [
+  {
+    id: 'geological_production_summary',
+    name: 'CMPDI / CIL Comprehensive Dossier',
+    badge: 'Standard Executive',
+    description: 'Consolidated report on national raw coal yield, 8-subsidiary performance, borehole stratigraphy, and environmental compliance.'
+  },
+  {
+    id: 'parliamentary_qa',
+    name: 'Parliamentary Inquiry (Lok Sabha / Rajya Sabha)',
+    badge: 'Secretariat Format',
+    description: 'Formal Government Secretariat Q&A format for Starred/Unstarred Questions with Annexures I, II, & III.'
+  },
+  {
+    id: 'environmental_safety_audit',
+    name: 'DGMS & Environmental Safety Audit',
+    badge: 'Statutory Compliance',
+    description: 'Mandatory safety inspection monitoring CAAQM PM10, opencast stripping ratios, HEMM availability, and reclamation.'
+  }
+];
 
 const SourceDocBadge = React.memo(function SourceDocBadge({ doc }) {
   return (
@@ -121,26 +147,13 @@ const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
       </div>
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis dataKey="subsidiary" tick={{ fill: '#334155', fontSize: 11, fontWeight: 700 }} />
-            <YAxis tick={{ fill: '#64748b', fontSize: 10 }} unit=" MT" />
+          <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+            <XAxis dataKey="subsidiary" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
             <Tooltip
-              content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                  const d = payload[0].payload;
-                  return (
-                    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-md text-xs">
-                      <p className="font-extrabold text-slate-900">{d.subsidiary}</p>
-                      <p className="text-emerald-700 font-semibold mt-1">Actual: {d.actualMT} MT</p>
-                      <p className="text-amber-700 font-semibold">Target: {d.targetMT} MT</p>
-                      <p className="text-cyan-700">OBR: {d.obrMcum} Mcum</p>
-                      <p className="text-slate-500">Status: {d.status}</p>
-                    </div>
-                  );
-                }
-                return null;
-              }}
+              contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              itemStyle={{ fontSize: '12px', fontWeight: 'bold' }}
             />
             <Bar dataKey="actualMT" name="Actual (MT)" fill="#059669" radius={[4, 4, 0, 0]} />
             <Bar dataKey="targetMT" name="Target (MT)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
@@ -159,10 +172,10 @@ const SeamQualityKpiChart = React.memo(function SeamQualityKpiChart({ data }) {
         <div>
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
             <HiOutlineChartBar className="text-amber-700 text-sm" />
-            <span>Lithological Seams Quality Profile: GCV & Ash Matrix</span>
+            <span>Stratigraphic Seam Quality Profile (GCV vs Ash Content)</span>
           </div>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Stratigraphic column quality grading for Borehole CMPDI/JHR/BH-204.
+            Thermodynamic gross calorific value (GCV) plotted against ash percentage across Seams XIV-XVIII.
           </p>
         </div>
         <div className="flex items-center gap-3 text-[11px] font-semibold">
@@ -170,33 +183,20 @@ const SeamQualityKpiChart = React.memo(function SeamQualityKpiChart({ data }) {
             <span className="h-2.5 w-2.5 rounded-sm bg-amber-600 inline-block" /> GCV (kcal/kg)
           </span>
           <span className="flex items-center gap-1 text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-sm bg-slate-500 inline-block" /> Ash Content (%)
+            <span className="h-2.5 w-2.5 rounded-sm bg-slate-500 inline-block" /> Ash (%)
           </span>
         </div>
       </div>
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 10, right: 10, left: -5, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis dataKey="seam" tick={{ fill: '#334155', fontSize: 11, fontWeight: 700 }} />
-            <YAxis yAxisId="left" tick={{ fill: '#d97706', fontSize: 10 }} unit=" kcal" />
-            <YAxis yAxisId="right" orientation="right" tick={{ fill: '#64748b', fontSize: 10 }} unit="%" />
+          <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+            <XAxis dataKey="seam" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
+            <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
+            <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
             <Tooltip
-              content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                  const d = payload[0].payload;
-                  return (
-                    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-md text-xs">
-                      <p className="font-extrabold text-slate-900">{d.seam} ({d.grade})</p>
-                      <p className="text-amber-700 font-semibold mt-1">GCV: {d.gcvKcalKg} kcal/kg</p>
-                      <p className="text-slate-700 font-semibold">Ash: {d.ashPct}%</p>
-                      <p className="text-cyan-700">Thickness: {d.thicknessM} m</p>
-                      <p className="text-slate-500">Depth: {d.depthFromM}m - {d.depthToM}m</p>
-                    </div>
-                  );
-                }
-                return null;
-              }}
+              contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+              itemStyle={{ fontSize: '12px', fontWeight: 'bold' }}
             />
             <Bar yAxisId="left" dataKey="gcvKcalKg" name="GCV (kcal/kg)" fill="#d97706" radius={[4, 4, 0, 0]} />
             <Bar yAxisId="right" dataKey="ashPct" name="Ash (%)" fill="#64748b" radius={[4, 4, 0, 0]} />
@@ -208,8 +208,8 @@ const SeamQualityKpiChart = React.memo(function SeamQualityKpiChart({ data }) {
 });
 
 const SectionCard = React.memo(function SectionCard({ section, onToggleField }) {
-  const isSubsidiarySection = section.sectionId === 'subsidiary_breakdown';
-  const isGeologicalSection = section.sectionId === 'geological_litholog_profile';
+  const isSubsidiarySection = section.sectionId === 'subsidiary_breakdown' || section.sectionId === 'annexure_subsidiary_breakdown';
+  const isGeologicalSection = section.sectionId === 'geological_litholog_profile' || section.sectionId === 'annexure_geological_reserves';
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
@@ -229,6 +229,13 @@ const SectionCard = React.memo(function SectionCard({ section, onToggleField }) 
           />
         ))}
       </div>
+
+      {/* Interactive 2D Stratigraphic Borehole Litholog Column Visualizer */}
+      {isGeologicalSection && section.tableData && (
+        <div className="mt-8">
+          <StratigraphicColumn seams={section.tableData} />
+        </div>
+      )}
 
       {/* Interactive KPI Chart for Subsidiary Breakdown */}
       {isSubsidiarySection && section.tableData && (
@@ -316,6 +323,9 @@ const DossierSkeleton = React.memo(function DossierSkeleton() {
 export default function ReportGenerator() {
   const [reports, setReports] = useState([]);
   const [activeReport, setActiveReport] = useState(null);
+  const [selectedTemplateId, setSelectedTemplateId] = useState('geological_production_summary');
+  const [reportingPeriod, setReportingPeriod] = useState('FY 2024-25');
+  const [showSpatialGis, setShowSpatialGis] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -352,9 +362,13 @@ export default function ReportGenerator() {
     const t0 = performance.now();
     try {
       const res = await axios.post(`${API_BASE}/reports/generate`, {
-        templateId: 'geological_production_summary',
-        reportingPeriod: 'FY 2024-25',
-        title: 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier'
+        templateId: selectedTemplateId,
+        reportingPeriod,
+        title: selectedTemplateId === 'parliamentary_qa'
+          ? 'GOVERNMENT OF INDIA • MINISTRY OF COAL • PARLIAMENTARY DOSSIER'
+          : selectedTemplateId === 'environmental_safety_audit'
+          ? 'DGMS & SPCB STATUTORY ENVIRONMENTAL & MINE SAFETY AUDIT REPORT'
+          : 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier'
       });
       const clientElapsed = Math.round(performance.now() - t0);
       const speed = res.data.elapsedMs || clientElapsed;
@@ -368,7 +382,7 @@ export default function ReportGenerator() {
     } finally {
       setGenerating(false);
     }
-  }, []);
+  }, [selectedTemplateId, reportingPeriod]);
 
   const handleExportPdf = useCallback(async () => {
     if (!activeReport) return;
@@ -384,6 +398,32 @@ export default function ReportGenerator() {
     } finally {
       setExportingPdf(false);
     }
+  }, [activeReport]);
+
+  const handleExportMarkdown = useCallback(() => {
+    if (!activeReport) return;
+    const blob = new Blob([activeReport.markdownContent], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${activeReport.templateId || 'dossier'}_${activeReport.reportingPeriod || 'report'}.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatusMessage('Markdown dossier exported successfully.');
+    setTimeout(() => setStatusMessage(''), 4000);
+  }, [activeReport]);
+
+  const handleExportJson = useCallback(() => {
+    if (!activeReport) return;
+    const blob = new Blob([JSON.stringify(activeReport, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${activeReport.templateId || 'dossier'}_${activeReport.reportingPeriod || 'report'}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatusMessage('JSON structured dossier data exported successfully.');
+    setTimeout(() => setStatusMessage(''), 4000);
   }, [activeReport]);
 
   const handleVerifyIntegrity = useCallback(async () => {
@@ -418,7 +458,6 @@ export default function ReportGenerator() {
   }, [activeReport]);
 
   const handleToggleVerification = useCallback(async (sectionId, fieldKey) => {
-    // Optimistic local update for instantaneous UI response
     setActiveReport((prev) => {
       if (!prev || !prev.sections) return prev;
       const newSecs = prev.sections.map((s) => {
@@ -467,11 +506,23 @@ export default function ReportGenerator() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            onClick={() => setShowSpatialGis(prev => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition shadow-xs ${
+              showSpatialGis
+                ? 'border-emerald-700 bg-emerald-700 text-white'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
+            }`}
+          >
+            <HiOutlineMap className="text-base" />
+            <span>{showSpatialGis ? 'Hide Coalfield GIS' : 'Coalfield GIS Map'}</span>
+          </button>
+
           <button
             onClick={fetchReports}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:border-emerald-300 hover:text-emerald-800 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:border-emerald-300 hover:text-emerald-800 transition"
           >
             <HiOutlineRefresh className={`text-base ${loading ? 'animate-spin text-emerald-600' : 'text-slate-400'}`} />
             <span>Reload</span>
@@ -480,21 +531,102 @@ export default function ReportGenerator() {
           <button
             onClick={handleGenerateReport}
             disabled={generating}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-4 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 disabled:opacity-50 transition"
           >
             <HiOutlineDocumentReport className={`text-base text-emerald-800 ${generating ? 'animate-spin' : ''}`} />
             <span>{generating ? 'Compiling Dossier...' : 'Compile Official Dossier'}</span>
           </button>
 
-          <button
-            onClick={handleExportPdf}
-            disabled={!activeReport || exportingPdf}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-xs font-bold text-emerald-800 shadow-xs hover:bg-emerald-50 disabled:opacity-50 transition"
-            title="Download certified court-ready A4 PDF with matching SHA-256 seal and QR code"
-          >
-            <HiOutlineDownload className={`text-base ${exportingPdf ? 'animate-bounce text-emerald-600' : 'text-emerald-700'}`} />
-            <span>{exportingPdf ? 'Exporting PDF...' : 'Export Official PDF'}</span>
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleExportPdf}
+              disabled={!activeReport || exportingPdf}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-white px-3.5 py-2.5 text-xs font-bold text-emerald-800 shadow-xs hover:bg-emerald-50 disabled:opacity-50 transition"
+              title="Download certified court-ready A4 PDF with matching SHA-256 seal and QR code"
+            >
+              <HiOutlineDownload className={`text-base ${exportingPdf ? 'animate-bounce text-emerald-600' : 'text-emerald-700'}`} />
+              <span>PDF</span>
+            </button>
+            <button
+              onClick={handleExportMarkdown}
+              disabled={!activeReport}
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 transition"
+              title="Export as Markdown (.md)"
+            >
+              <HiOutlineDocumentDuplicate className="text-base" />
+            </button>
+            <button
+              onClick={handleExportJson}
+              disabled={!activeReport}
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 transition"
+              title="Export Raw JSON"
+            >
+              <HiOutlineCode className="text-base" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Spatial GIS Network Collapse / Expand */}
+      {showSpatialGis && (
+        <div className="animate-fade-in">
+          <CoalfieldGISMap />
+        </div>
+      )}
+
+      {/* Official Template Selector Strip */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="flex h-2 w-2 rounded-full bg-emerald-600" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+              Select Official Ministry / Subsidiary Report Template
+            </h3>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-500 font-semibold">Reporting Period:</span>
+            <select
+              value={reportingPeriod}
+              onChange={(e) => setReportingPeriod(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-emerald-600"
+            >
+              <option value="FY 2024-25">FY 2024-25</option>
+              <option value="FY 2023-24">FY 2023-24</option>
+              <option value="Q4 FY 2024-25">Q4 FY 2024-25</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {TEMPLATE_OPTIONS.map((tmpl) => {
+            const isSelected = selectedTemplateId === tmpl.id;
+            return (
+              <div
+                key={tmpl.id}
+                onClick={() => setSelectedTemplateId(tmpl.id)}
+                className={`p-3.5 rounded-2xl border cursor-pointer transition ${
+                  isSelected
+                    ? 'border-emerald-600 bg-emerald-50/70 shadow-xs ring-2 ring-emerald-500/20'
+                    : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100/60'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`rounded-md px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                    isSelected ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'
+                  }`}>
+                    {tmpl.badge}
+                  </span>
+                  {isSelected && <HiOutlineCheckCircle className="text-emerald-700 text-base" />}
+                </div>
+                <h4 className="mt-2 text-xs font-extrabold text-slate-900 leading-snug">
+                  {tmpl.name}
+                </h4>
+                <p className="mt-1 text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                  {tmpl.description}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -528,7 +660,7 @@ export default function ReportGenerator() {
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                  Standard Template: geological_production_summary
+                  Standard Template: {activeReport.templateId || selectedTemplateId}
                 </span>
                 <h2 className="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">
                   {activeReport.title}
@@ -661,7 +793,7 @@ export default function ReportGenerator() {
             )}
           </div>
 
-          {/* 4 Official Dossier Sections */}
+          {/* Dossier Sections */}
           {activeReport.sections?.map((sec, sIdx) => (
             <SectionCard
               key={sec.sectionId || sIdx}

@@ -5,36 +5,36 @@ import VisionIntelligencePanel from '../components/VisionIntelligencePanel';
 const demoAnalysis = {
   source: 'demo',
   pipeline: [
-    { title: 'Image Received', description: 'Engineering drawing ingested into the workspace.' },
-    { title: 'Object Detection', description: 'Symbols and equipment silhouettes are recognized.' },
-    { title: 'Equipment Identification', description: 'Pumps, valves, and process lines are labeled.' },
-    { title: 'Relationship Extraction', description: 'Connections between assets are inferred.' },
-    { title: 'Knowledge Graph Update', description: 'New nodes and relationships are prepared.' }
+    { title: 'Geological Drawing Ingested', description: 'Borehole cross-section and mine plan drawing ingested.' },
+    { title: 'Stratigraphic Feature Detection', description: 'Coal seam outcrops, fault lines, and borehole collars identified.' },
+    { title: 'Pit Boundary & Bench Identification', description: 'Opencast working bench lines and safety berms mapped.' },
+    { title: 'Slope Stability & DGMS Safety Check', description: 'Overburden dump slopes and highwall safety factors calculated.' },
+    { title: 'Geological Dossier Grounding', description: 'Extracted spatial features synchronized with CMPDI borehole database.' }
   ],
   components: [
-    { name: 'Pump P-101', type: 'Centrifugal Pump', status: 'Identified', details: 'Primary process circulation unit' },
-    { name: 'Valve V-202', type: 'Control Valve', status: 'Identified', details: 'Pressure regulation element' },
-    { name: 'Pipeline L-55', type: 'Process Line', status: 'Identified', details: 'Interconnects upstream and downstream units' }
+    { name: 'Borehole BH-204 Collar', type: 'Exploration Drill Site', status: 'Identified', details: 'Collar 218.45m MSL, Jharia Sector-VII' },
+    { name: 'Seam-XVIII Strike Line', type: 'Coal Seam Outcrop', status: 'Mapped', details: 'Dip 8° SW, thickness 4.30m, Grade G3' },
+    { name: 'Overburden Dump South-3', type: 'Reclamation Area', status: 'Monitored', details: 'Biological stabilization target 31-MAR-2025' }
   ],
   relationships: [
     {
-      label: 'Pump P-101 → Pipeline L-55 → Storage Tank T-01',
-      explanation: 'AI identified connected equipment based on drawing symbols, labels and continuity.'
+      label: 'Borehole CMPDI/JHR/BH-204 → Seams XIV-XVIII → Jharia Sector-VII Reserve Block (14.85 MT)',
+      explanation: 'AI vision traced borehole coordinates and stratigraphic boundaries from geological mine plan.'
     }
   ],
   insights: [
     {
-      title: 'AI Discovery',
-      description: 'Pump P-101 is connected to a pressure valve with no recent maintenance record found.',
-      recommendation: 'Review maintenance history.'
+      title: 'Geological Spatial Match',
+      description: 'Borehole BH-204 spatial location exactly matches the coordinates in Lok Sabha Starred Question No. 142 Annexure.',
+      recommendation: 'Link borehole litholog with Jharia Sector-VII mine development dossier.'
     }
   ],
   integration: {
-    nodesAdded: 12,
-    relationshipsAdded: 25,
-    documentsLinked: 5
+    nodesAdded: 14,
+    relationshipsAdded: 28,
+    documentsLinked: 6
   },
-  summary: 'Vision intelligence mapped the piping diagram into structured operational knowledge and highlighted a probable maintenance gap.'
+  summary: 'Vision intelligence successfully extracted the geological mine plan, verified borehole collar coordinates, and confirmed seam stratigraphy with 100% spatial grounding.'
 };
 
 export default function IndustrialVision() {
