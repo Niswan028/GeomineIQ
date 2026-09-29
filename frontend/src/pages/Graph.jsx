@@ -470,7 +470,7 @@ export default function Graph() {
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-200/80">
-              Module 4 • CMPDI / CIL
+              CMPDI / CIL
             </span>
             <span className="text-xs font-semibold text-slate-500">Autonomous Knowledge Graph</span>
           </div>

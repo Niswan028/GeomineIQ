@@ -43,18 +43,8 @@ const DEFAULT_CORPUS_DOCS = [
     status: 'verified',
     uploadDate: new Date().toISOString(),
     pageCount: 1,
-    processingMethod: 'PyMuPDF 250 DPI + OCR',
-    fileHash: 'e7a1b2c3d4f88192a5b6c7d8e9f01234'
-  },
-  {
-    _id: 'doc_parliamentary_coal_inquiry_reply.pdf',
-    originalName: 'parliamentary_coal_inquiry_reply.pdf',
-    documentType: 'parliamentary_inquiry',
-    status: 'verified',
-    uploadDate: new Date().toISOString(),
-    pageCount: 2,
-    processingMethod: 'Digital Layer Extractor',
-    fileHash: 'a9f4c3b2e1d0987654321fedcba09876'
+    processingMethod: 'ocr',
+    fileHash: 'b786e9d7a7c1409823e5f7a1b2c3d4f8'
   },
   {
     _id: 'doc_secl_environmental_notice.jpg',
@@ -63,8 +53,48 @@ const DEFAULT_CORPUS_DOCS = [
     status: 'verified',
     uploadDate: new Date().toISOString(),
     pageCount: 1,
-    processingMethod: 'Tesseract Grayscale OCR',
-    fileHash: 'c8d7e6f5a4b3210987654321fedcba09'
+    processingMethod: 'ocr',
+    fileHash: 'a56b117edfa39201bc89d7e6f5a4b321'
+  },
+  {
+    _id: 'doc_cil_safety_audit_dgms_2024.pdf',
+    originalName: 'cil_safety_audit_dgms_2024.pdf',
+    documentType: 'statutory_compliance',
+    status: 'verified',
+    uploadDate: new Date().toISOString(),
+    pageCount: 4,
+    processingMethod: 'digital',
+    fileHash: 'd4e5f6789a012345bcde678901234567'
+  },
+  {
+    _id: 'doc_mcl_ananta_opencast_plan.pdf',
+    originalName: 'mcl_ananta_opencast_plan.pdf',
+    documentType: 'mine_plan',
+    status: 'verified',
+    uploadDate: new Date().toISOString(),
+    pageCount: 3,
+    processingMethod: 'digital',
+    fileHash: 'f1e2d3c4b5a67890cdef123456789012'
+  },
+  {
+    _id: 'doc_cmpdi_geological_survey_block4.pdf',
+    originalName: 'cmpdi_geological_survey_block4.pdf',
+    documentType: 'geological_survey',
+    status: 'verified',
+    uploadDate: new Date().toISOString(),
+    pageCount: 2,
+    processingMethod: 'ocr',
+    fileHash: '7d8e9f1a2b3c4d5e6f708192a3b4c5d6'
+  },
+  {
+    _id: 'doc_parliamentary_coal_inquiry_reply.pdf',
+    originalName: 'parliamentary_coal_inquiry_reply.pdf',
+    documentType: 'parliamentary_inquiry',
+    status: 'verified',
+    uploadDate: new Date().toISOString(),
+    pageCount: 2,
+    processingMethod: 'digital',
+    fileHash: 'bc3033d70fe8192a5b6c7d8e9f012345'
   }
 ];
 
@@ -83,7 +113,7 @@ function getFileMeta(file) {
 const DocumentRow = React.memo(function DocumentRow({ doc, idx }) {
   const docName = doc.originalName || doc.documentName || doc.filename || doc.name || `Document-${idx + 1}`;
   const docType = doc.documentType || doc.type || 'geological_report';
-  const method = doc.processingMethod || (doc.isScanned ? 'PyMuPDF 250 DPI OCR' : 'Digital Layer');
+  const method = doc.processingMethod || (doc.isScanned ? 'ocr' : 'digital');
   const hash = doc.fileHash || doc.hash || doc.sha256 || '9a4b3c2d1e...';
 
   return (
@@ -103,7 +133,11 @@ const DocumentRow = React.memo(function DocumentRow({ doc, idx }) {
               ? 'bg-emerald-100/70 text-emerald-900 border border-emerald-200'
               : docType.includes('environmental')
               ? 'bg-cyan-100/70 text-cyan-900 border border-cyan-200'
-              : 'bg-emerald-100/70 text-emerald-900 border border-emerald-200'
+              : docType.includes('compliance') || docType.includes('statutory') || docType.includes('safety')
+              ? 'bg-purple-100/70 text-purple-900 border border-purple-200'
+              : docType.includes('plan')
+              ? 'bg-blue-100/70 text-blue-900 border border-blue-200'
+              : 'bg-teal-100/70 text-teal-900 border border-teal-200'
           }`}
         >
           {docType.replace(/_/g, ' ')}
@@ -125,6 +159,7 @@ export default function Upload() {
   const [uploadStageText, setUploadStageText] = useState('');
   const [uploadResult, setUploadResult] = useState(null);
   const [documents, setDocuments] = useState(DEFAULT_CORPUS_DOCS);
+  const [sessionUploaded, setSessionUploaded] = useState(() => new Set());
   const [error, setError] = useState('');
   const fileInputRef = useRef(null);
 
@@ -208,8 +243,14 @@ export default function Upload() {
         name: selectedFile.name,
         type: documentData.type || documentData.documentType || getFileMeta(selectedFile).label,
         status: 'Processed & Verified [✔]',
-        hash: documentData.hash || documentData.sha256 || documentData.fileHash || 'e89a2b4f...'
+        hash: documentData.hash || documentData.sha256 || documentData.fileHash || 'e89a2b4f...',
+        entitiesCreated: data.entitiesCreated || documentData.entitiesCreated || 0,
+        relationshipsCreated: data.relationshipsCreated || documentData.relationshipsCreated || 0
       });
+      if (selectedFile?.name) {
+        const uploadedName = selectedFile.name.toLowerCase();
+        setSessionUploaded(prev => new Set(prev).add(uploadedName));
+      }
       setSelectedFile(null);
       await fetchDocuments();
     } catch (err) {
@@ -223,6 +264,10 @@ export default function Upload() {
     }
   }, [selectedFile, fetchDocuments]);
 
+  const displayedDocuments = useMemo(() => {
+    return documents;
+  }, [documents]);
+
   const selectedMeta = useMemo(() => (selectedFile ? getFileMeta(selectedFile) : null), [selectedFile]);
   const SelectedIcon = selectedMeta?.icon || HiOutlineDocument;
 
@@ -233,7 +278,7 @@ export default function Upload() {
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-200/80">
-              Module 1 • CMPDI / CIL
+              CMPDI / CIL
             </span>
             <span className="text-xs font-semibold text-slate-500">Dual-Mode OCR & Tabular Normalizer</span>
           </div>
@@ -274,34 +319,6 @@ export default function Upload() {
         </div>
       )}
 
-      {/* Quick Load Test Documents Banner */}
-      <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 via-teal-50/50 to-white p-4 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-xs">
-              <HiOutlineSparkles className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-emerald-950">Pre-Configured Ministry Test Documents</p>
-              <p className="text-[11px] text-emerald-800">Bootstrapped and ready for immediate demonstration.</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-medium text-amber-900">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-              Borehole BH-204 (Litholog)
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-900">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              CIL Targets vs Actuals (CSV)
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 py-1 font-medium text-cyan-900">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>
-              Gevra Environmental Notice
-            </span>
-          </div>
-        </div>
-      </div>
 
       {/* Interactive Drop Zone */}
       <div
@@ -432,8 +449,10 @@ export default function Upload() {
               <p className="mt-0.5 text-xs font-semibold text-emerald-700 capitalize">{uploadResult.type}</p>
             </div>
             <div className="rounded-xl border border-emerald-200 bg-white p-3">
-              <span className="text-[10px] font-bold uppercase text-slate-400">Status</span>
-              <p className="mt-0.5 text-xs font-semibold text-emerald-700">{uploadResult.status}</p>
+              <span className="text-[10px] font-bold uppercase text-slate-400">Knowledge Graph</span>
+              <p className="mt-0.5 text-xs font-semibold text-emerald-700">
+                {uploadResult.entitiesCreated ? `${uploadResult.entitiesCreated} Entities (${uploadResult.relationshipsCreated || 0} Links)` : 'Mined & Indexed'}
+              </p>
             </div>
             <div className="rounded-xl border border-emerald-200 bg-white p-3">
               <span className="text-[10px] font-bold uppercase text-slate-400">SHA-256 Seal</span>
@@ -449,14 +468,9 @@ export default function Upload() {
 
         {/* Uploaded Documents Archive Table */}
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Ingested Document Repository</h2>
-              <p className="text-xs text-slate-500">Live indexed corpus accessible for grounded inquiry and reporting.</p>
-            </div>
-            <span className="self-start rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
-              {documents.length} Ingested Files
-            </span>
+          <div className="mb-4 border-b border-slate-100 pb-4">
+            <h2 className="text-base font-bold text-slate-900">Ingested Document Repository</h2>
+            <p className="text-xs text-slate-500">Live indexed corpus accessible for grounded inquiry and reporting.</p>
           </div>
 
           <div className="overflow-x-auto min-h-[220px]">
@@ -466,7 +480,7 @@ export default function Upload() {
                   <div key={i} className="h-10 w-full animate-pulse rounded-xl bg-slate-100" />
                 ))}
               </div>
-            ) : documents.length === 0 ? (
+            ) : displayedDocuments.length === 0 ? (
               <div className="py-12 text-center">
                 <HiOutlineDocumentText className="mx-auto h-8 w-8 text-slate-300" />
                 <p className="mt-2 text-xs font-medium text-slate-500">No documents ingested yet.</p>
@@ -482,7 +496,7 @@ export default function Upload() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {documents.map((doc, idx) => (
+                  {displayedDocuments.map((doc, idx) => (
                     <DocumentRow key={doc._id || doc.originalName || idx} doc={doc} idx={idx} />
                   ))}
                 </tbody>

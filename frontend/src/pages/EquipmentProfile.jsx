@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   HiOutlineSearch,
   HiOutlineCog,
@@ -86,6 +86,11 @@ export default function EquipmentProfile() {
   const handleChipSelect = useCallback((tag) => {
     setQuery(tag);
     executeSearch(tag);
+  }, [executeSearch]);
+
+  useEffect(() => {
+    setQuery('DL-204');
+    executeSearch('DL-204');
   }, [executeSearch]);
 
   const overview = data?.overview || {};

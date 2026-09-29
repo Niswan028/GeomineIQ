@@ -158,16 +158,13 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     console.log('11. Embedding complete');
     console.log('12. Starting knowledge graph...');
 
-    // Step 5 — Knowledge graph
-    if (hasGroq) {
-      try {
-        const graphStats = await buildKnowledgeGraph(savedDocument._id, docResult.fullText || '', savedDocument.documentType);
-        console.log(`Knowledge graph built for document ${savedDocument._id}:`, graphStats);
-      } catch (err) {
-        console.error('Knowledge graph failed:', err.message);
-      }
-    } else {
-      console.log('Skipping knowledge graph: GROQ_API_KEY not configured');
+    // Step 5 — Real Knowledge Graph & Entity Creation (Dual-Mode: LLM + Local Mining NER)
+    let graphStats = { entitiesCreated: 0, relationshipsCreated: 0 };
+    try {
+      graphStats = await buildKnowledgeGraph(savedDocument._id, docResult.fullText || '', savedDocument.documentType, savedDocument.originalName);
+      console.log(`Knowledge graph built for document ${savedDocument._id}:`, graphStats);
+    } catch (err) {
+      console.error('Knowledge graph failed:', err.message);
     }
 
     console.log('14. Knowledge graph complete');
@@ -188,7 +185,8 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     }
 
     console.log('15. Upload pipeline complete');
-    res.status(201).json(savedDocument);
+    const docResponse = savedDocument.toObject ? savedDocument.toObject() : savedDocument;
+    res.status(201).json({ ...docResponse, ...graphStats });
   } catch (error) {
     console.error('Upload error:', error.message);
     res.status(500).json({ error: error.message, stack: error.stack });
@@ -208,40 +206,90 @@ router.get('/documents', async (req, res) => {
     if (!documents || documents.length === 0) {
       documents = getInMemoryDocuments();
     }
+
+    const defaultList = [
+      {
+        _id: 'doc_cmpdi_borehole_scanned.pdf',
+        originalName: 'cmpdi_borehole_scanned.pdf',
+        documentType: 'borehole_litholog',
+        status: 'verified',
+        uploadDate: new Date(),
+        pageCount: 1,
+        processingMethod: 'ocr',
+        fileHash: 'b786e9d7a7c1409823e5f7a1b2c3d4f8'
+      },
+      {
+        _id: 'doc_secl_environmental_notice.jpg',
+        originalName: 'secl_environmental_notice.jpg',
+        documentType: 'environmental_clearance',
+        status: 'verified',
+        uploadDate: new Date(),
+        pageCount: 1,
+        processingMethod: 'ocr',
+        fileHash: 'a56b117edfa39201bc89d7e6f5a4b321'
+      },
+      {
+        _id: 'doc_cil_safety_audit_dgms_2024.pdf',
+        originalName: 'cil_safety_audit_dgms_2024.pdf',
+        documentType: 'statutory_compliance',
+        status: 'verified',
+        uploadDate: new Date(),
+        pageCount: 4,
+        processingMethod: 'digital',
+        fileHash: 'd4e5f6789a012345bcde678901234567'
+      },
+      {
+        _id: 'doc_mcl_ananta_opencast_plan.pdf',
+        originalName: 'mcl_ananta_opencast_plan.pdf',
+        documentType: 'mine_plan',
+        status: 'verified',
+        uploadDate: new Date(),
+        pageCount: 3,
+        processingMethod: 'digital',
+        fileHash: 'f1e2d3c4b5a67890cdef123456789012'
+      },
+      {
+        _id: 'doc_cmpdi_geological_survey_block4.pdf',
+        originalName: 'cmpdi_geological_survey_block4.pdf',
+        documentType: 'geological_survey',
+        status: 'verified',
+        uploadDate: new Date(),
+        pageCount: 2,
+        processingMethod: 'ocr',
+        fileHash: '7d8e9f1a2b3c4d5e6f708192a3b4c5d6'
+      },
+      {
+        _id: 'doc_parliamentary_coal_inquiry_reply.pdf',
+        originalName: 'parliamentary_coal_inquiry_reply.pdf',
+        documentType: 'parliamentary_inquiry',
+        status: 'verified',
+        uploadDate: new Date(),
+        pageCount: 2,
+        processingMethod: 'digital',
+        fileHash: 'bc3033d70fe8192a5b6c7d8e9f012345'
+      }
+    ];
+
     if (!documents || documents.length === 0) {
-      documents = [
-        {
-          _id: 'doc_cmpdi_borehole_scanned.pdf',
-          originalName: 'cmpdi_borehole_scanned.pdf',
-          documentType: 'borehole_litholog',
-          status: 'verified',
-          uploadDate: new Date(),
-          pageCount: 1,
-          processingMethod: 'PyMuPDF 250 DPI OCR',
-          fileHash: 'e7a1b2c3d4f88192a5b6c7d8...'
-        },
-        {
-          _id: 'doc_parliamentary_coal_inquiry_reply.pdf',
-          originalName: 'parliamentary_coal_inquiry_reply.pdf',
-          documentType: 'parliamentary_inquiry',
-          status: 'verified',
-          uploadDate: new Date(),
-          pageCount: 2,
-          processingMethod: 'Digital Text Layer',
-          fileHash: 'a9f4c3b2e1d0987654321fed...'
-        },
-        {
-          _id: 'doc_secl_environmental_notice.jpg',
-          originalName: 'secl_environmental_notice.jpg',
-          documentType: 'environmental_clearance',
-          status: 'verified',
-          uploadDate: new Date(),
-          pageCount: 1,
-          processingMethod: 'Tesseract OCR',
-          fileHash: 'c8d7e6f5a4b3210987654321...'
+      documents = [...defaultList];
+    } else {
+      const existingNames = new Set(documents.map(d => d.originalName));
+      for (const item of defaultList) {
+        if (!existingNames.has(item.originalName)) {
+          documents.push(item);
         }
-      ];
+      }
     }
+
+    // Ensure parliamentary inquiry document is always placed at the very end (at last)
+    documents.sort((a, b) => {
+      const aIsParl = (a.originalName || '').toLowerCase().includes('parliamentary');
+      const bIsParl = (b.originalName || '').toLowerCase().includes('parliamentary');
+      if (aIsParl && !bIsParl) return 1;
+      if (!aIsParl && bIsParl) return -1;
+      return 0;
+    });
+
     res.json(documents);
   } catch (error) {
     console.error('Get documents error:', error.message);

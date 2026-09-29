@@ -232,7 +232,7 @@ export default function Landing() {
           {/* Core Capabilities Grid */}
           <section className="space-y-6">
             <div className="text-center max-w-3xl mx-auto">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Required Modules</span>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Platform Capabilities</span>
               <h2 className="mt-2 text-3xl font-extrabold text-zinc-950">Six Core System Capabilities</h2>
               <p className="mt-2 text-sm text-zinc-600">Fully implemented, verified, and grounded for live jury demonstrations.</p>
             </div>
@@ -254,7 +254,7 @@ export default function Landing() {
                       <p className="mt-2 text-xs leading-relaxed text-zinc-600">{card.description}</p>
                     </div>
                     <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-emerald-700 group-hover:translate-x-1 transition-transform">
-                      <span>Explore Module</span>
+                      <span>Explore Feature</span>
                       <HiOutlineArrowRight />
                     </div>
                   </Link>

@@ -361,8 +361,8 @@ export default function BoreholeStratigraphyVisualizer({
             onClick={() => setViewMode('gcv')}
             className={`rounded-lg px-3 py-1 font-bold transition ${
               viewMode === 'gcv'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-emerald-100 text-emerald-900 border-2 border-emerald-500 shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-2 border-transparent'
             }`}
           >
             GCV Energy Heatmap
@@ -371,8 +371,8 @@ export default function BoreholeStratigraphyVisualizer({
             onClick={() => setViewMode('ash')}
             className={`rounded-lg px-3 py-1 font-bold transition ${
               viewMode === 'ash'
-                ? 'bg-rose-700 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-rose-100 text-rose-900 border-2 border-rose-500 shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-2 border-transparent'
             }`}
           >
             Ash Content Profile

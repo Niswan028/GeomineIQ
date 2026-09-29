@@ -3,6 +3,7 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const Entity = require('../models/Entity');
 const Relationship = require('../models/Relationship');
+const { getInMemoryEntities, getInMemoryRelationships } = require('../middleware/memoryStore');
 
 const DEFAULT_MINING_ENTITIES = [
   {
@@ -236,18 +237,49 @@ const DEFAULT_MINING_RELATIONSHIPS = [
 
 router.get('/entities', async (req, res) => {
   try {
-    let entities = [];
-    if (mongoose.connection && mongoose.connection.readyState === 1) {
-      try {
-        entities = await Entity.find().maxTimeMS(1500);
-      } catch (e) {
-        entities = [];
+    const entityMap = new Map();
+
+    // 1. Base mining entities (guarantees core domain structure)
+    for (const ent of DEFAULT_MINING_ENTITIES) {
+      entityMap.set(ent.name.trim().toLowerCase(), ent);
+    }
+
+    // 2. In-memory entities extracted from uploaded documents
+    const memEntities = getInMemoryEntities();
+    for (const ent of memEntities) {
+      if (!ent?.name) continue;
+      const key = ent.name.trim().toLowerCase();
+      const existing = entityMap.get(key);
+      if (existing) {
+        entityMap.set(key, {
+          ...existing,
+          ...ent,
+          properties: { ...(existing.properties || {}), ...(ent.properties || {}) }
+        });
+      } else {
+        entityMap.set(key, ent);
       }
     }
-    if (!entities || entities.length === 0) {
-      entities = DEFAULT_MINING_ENTITIES;
+
+    // 3. MongoDB entities (if connected)
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        const dbEntities = await Entity.find().maxTimeMS(1500);
+        for (const ent of dbEntities) {
+          if (!ent?.name) continue;
+          const key = ent.name.trim().toLowerCase();
+          const existing = entityMap.get(key);
+          const entObj = ent.toObject ? ent.toObject() : ent;
+          if (existing) {
+            entityMap.set(key, { ...existing, ...entObj });
+          } else {
+            entityMap.set(key, entObj);
+          }
+        }
+      } catch (e) {}
     }
-    res.json(entities);
+
+    res.json(Array.from(entityMap.values()));
   } catch (error) {
     console.error('Entities fetch error:', error.message);
     res.json(DEFAULT_MINING_ENTITIES);
@@ -256,21 +288,41 @@ router.get('/entities', async (req, res) => {
 
 router.get('/relationships', async (req, res) => {
   try {
-    let relationships = [];
+    const relMap = new Map();
+
+    // 1. Base mining relationships
+    for (const rel of DEFAULT_MINING_RELATIONSHIPS) {
+      const key = `${rel.fromEntity}_${rel.toEntity}_${rel.relationshipType}`;
+      relMap.set(key, rel);
+    }
+
+    // 2. In-memory relationships extracted from uploaded documents
+    const memRels = getInMemoryRelationships();
+    for (const rel of memRels) {
+      const fromId = typeof rel.fromEntity === 'object' ? (rel.fromEntity._id || rel.fromEntity.name) : rel.fromEntity;
+      const toId = typeof rel.toEntity === 'object' ? (rel.toEntity._id || rel.toEntity.name) : rel.toEntity;
+      const key = `${fromId}_${toId}_${rel.relationshipType}`;
+      relMap.set(key, rel);
+    }
+
+    // 3. MongoDB relationships (if connected)
     if (mongoose.connection && mongoose.connection.readyState === 1) {
       try {
-        relationships = await Relationship.find()
+        const dbRels = await Relationship.find()
           .populate('fromEntity')
           .populate('toEntity')
           .maxTimeMS(1500);
-      } catch (e) {
-        relationships = [];
-      }
+        for (const rel of dbRels) {
+          const fromId = typeof rel.fromEntity === 'object' ? (rel.fromEntity._id || rel.fromEntity.name) : rel.fromEntity;
+          const toId = typeof rel.toEntity === 'object' ? (rel.toEntity._id || rel.toEntity.name) : rel.toEntity;
+          const key = `${fromId}_${toId}_${rel.relationshipType}`;
+          const relObj = rel.toObject ? rel.toObject() : rel;
+          relMap.set(key, relObj);
+        }
+      } catch (e) {}
     }
-    if (!relationships || relationships.length === 0) {
-      relationships = DEFAULT_MINING_RELATIONSHIPS;
-    }
-    res.json(relationships);
+
+    res.json(Array.from(relMap.values()));
   } catch (error) {
     console.error('Relationships fetch error:', error.message);
     res.json(DEFAULT_MINING_RELATIONSHIPS);

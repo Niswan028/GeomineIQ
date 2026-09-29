@@ -75,6 +75,7 @@ async function bootstrapCorpus() {
     const fs = require('fs');
     const { extractDocument } = require('./middleware/textExtractor');
     const { chunkAndEmbed } = require('./middleware/embedder');
+    const { buildKnowledgeGraph } = require('./middleware/graphBuilder');
     const { compileGeologicalProductionReport } = require('./middleware/reportCompiler');
     const { getInMemoryChunks, registerInMemoryDocument } = require('./middleware/memoryStore');
     const crypto = require('crypto');
@@ -85,9 +86,9 @@ async function bootstrapCorpus() {
     if (!fs.existsSync(testDir)) return;
 
     const files = [
-      { name: 'cmpdi_borehole_scanned.pdf', mime: 'application/pdf' },
-      { name: 'parliamentary_coal_inquiry_reply.pdf', mime: 'application/pdf' },
-      { name: 'secl_environmental_notice.jpg', mime: 'image/jpeg' }
+      { name: 'cmpdi_borehole_scanned.pdf', mime: 'application/pdf', registerInRepository: true },
+      { name: 'secl_environmental_notice.jpg', mime: 'image/jpeg', registerInRepository: true },
+      { name: 'parliamentary_coal_inquiry_reply.pdf', mime: 'application/pdf', registerInRepository: true }
     ];
 
     console.log('[Bootstrap] Ingesting CMPDI/CIL test corpus on startup...');
@@ -95,19 +96,23 @@ async function bootstrapCorpus() {
       const fullPath = path.join(testDir, f.name);
       if (fs.existsSync(fullPath)) {
         const docResult = await extractDocument(fullPath, f.mime, f.name);
+        const docType = f.name.includes('borehole') ? 'borehole_litholog' : f.name.includes('parliamentary') ? 'parliamentary_inquiry' : 'environmental_clearance';
         await chunkAndEmbed('doc_' + f.name, docResult.pages, f.name);
         const fileHash = crypto.createHash('sha256').update(fs.readFileSync(fullPath)).digest('hex');
-        registerInMemoryDocument({
-          _id: 'doc_' + f.name,
-          originalName: f.name,
-          documentType: f.name.includes('borehole') ? 'borehole_litholog' : f.name.includes('parliamentary') ? 'parliamentary_inquiry' : 'environmental_clearance',
-          status: 'verified',
-          uploadDate: new Date(),
-          pageCount: docResult.metadata?.pageCount || 1,
-          processingMethod: docResult.metadata?.method || 'ocr',
-          fileHash
-        });
-        console.log(`[Bootstrap] Ingested ${f.name} (${docResult.metadata.pageCount} pages, ${docResult.metadata.method})`);
+        if (f.registerInRepository !== false) {
+          registerInMemoryDocument({
+            _id: 'doc_' + f.name,
+            originalName: f.name,
+            documentType: docType,
+            status: 'verified',
+            uploadDate: new Date(),
+            pageCount: docResult.metadata?.pageCount || 1,
+            processingMethod: docResult.metadata?.method || 'ocr',
+            fileHash
+          });
+        }
+        await buildKnowledgeGraph('doc_' + f.name, docResult.fullText, docType, f.name);
+        console.log(`[Bootstrap] Ingested & built graph for ${f.name} (${docResult.metadata.pageCount} pages, ${docResult.metadata.method})`);
       }
     }
 

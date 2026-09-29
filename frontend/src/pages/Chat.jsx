@@ -266,7 +266,7 @@ export default function Chat() {
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-semibold text-zinc-900">CMPDI / CIL Grounded Inquiry Copilot</h1>
               <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                Module 3 • CMPDI / CIL
+                CMPDI / CIL
               </span>
             </div>
             <p className="text-xs text-zinc-500">

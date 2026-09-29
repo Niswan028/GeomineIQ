@@ -17,7 +17,7 @@ import {
 
 const groups = [
   {
-    title: 'CORE PLATFORM MODULES',
+    title: 'CORE PLATFORM OPERATIONS',
     items: [
       { to: '/dashboard', label: 'Command Dashboard', icon: HiOutlineViewGrid, end: true, badge: 'Live' },
       { to: '/upload', label: 'Document Ingestion & OCR', icon: HiOutlineDocumentText, badge: 'Dual OCR' },
@@ -50,7 +50,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
   const linkClass = ({ isActive }) =>
     `group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-all ${
       isActive
-        ? 'bg-emerald-700 text-white font-semibold shadow-xs border border-emerald-700'
+        ? 'bg-emerald-100 text-emerald-950 font-bold shadow-xs border border-emerald-300'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
@@ -69,7 +69,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
         {/* Executive Government Brand Header */}
         <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-xs">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
               <span className="font-extrabold text-sm tracking-wider">GM</span>
               <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-amber-400 ring-2 ring-white text-[7px] font-black text-amber-950">
                 ★
@@ -78,7 +78,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
-                  GeoMine<span className="text-emerald-700">IQ</span>
+                  GeoMine<span className="text-emerald-600">IQ</span>
                 </span>
                 <span className="rounded-md bg-slate-200/70 px-1.5 py-0.5 text-[9px] font-bold text-slate-700 border border-slate-300/60 uppercase">
                   Enterprise
@@ -109,11 +109,11 @@ export default function Sidebar({ mobileOpen, onClose }) {
                 {group.items.map(({ to, label, icon: Icon, end, badge }) => (
                   <NavLink key={to} to={to} end={end} className={linkClass} onClick={onClose}>
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="shrink-0 text-base text-slate-400 group-hover:text-slate-600 group-[.font-semibold]:text-white" />
+                      <Icon className="shrink-0 text-base text-slate-400 group-hover:text-slate-600 group-[.font-bold]:text-emerald-700" />
                       <span className="truncate">{label}</span>
                     </div>
                     {badge && (
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.2 text-[9px] font-medium text-slate-500 group-[.font-semibold]:bg-white/20 group-[.font-semibold]:text-white border border-transparent">
+                      <span className="rounded-md bg-slate-100 px-1.5 py-0.2 text-[9px] font-medium text-slate-500 group-[.font-bold]:bg-emerald-200 group-[.font-bold]:text-emerald-900 border border-transparent">
                         {badge}
                       </span>
                     )}

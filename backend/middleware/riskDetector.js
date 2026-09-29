@@ -16,7 +16,12 @@ async function createIfNew(data) {
   return true;
 }
 
+const mongoose = require('mongoose');
+
 async function detectRisks() {
+  if (!mongoose.connection || mongoose.connection.readyState !== 1) {
+    return 0;
+  }
   let created = 0;
 
   // 1 — Maintenance frequency: same equipment in 3+ maintenance docs → HIGH

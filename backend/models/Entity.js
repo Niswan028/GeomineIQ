@@ -4,15 +4,16 @@ const entitySchema = new mongoose.Schema({
   name: { type: String, required: true },
   type: {
     type: String,
-    enum: ['equipment', 'chemical', 'regulation', 'procedure', 'personnel'],
-    required: true
+    default: 'Mining Asset'
   },
+  description: { type: String, default: '' },
+  properties: { type: mongoose.Schema.Types.Mixed, default: {} },
   documentId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Document',
-    required: true
+    type: mongoose.Schema.Types.Mixed
   },
-  occurrences: { type: Number, default: 1 }
+  sourceDocumentName: { type: String, default: '' },
+  occurrences: { type: Number, default: 1 },
+  createdAt: { type: Date, default: Date.now }
 });
 
 module.exports = mongoose.model('Entity', entitySchema);
