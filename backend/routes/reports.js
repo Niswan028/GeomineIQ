@@ -8,6 +8,10 @@ const {
   toggleFieldVerification,
   verifyReportIntegrity
 } = require('../middleware/reportCompiler');
+const {
+  getCrossDocumentReconciliation,
+  resolveDiscrepancy
+} = require('../middleware/reconciliationEngine');
 const Report = require('../models/Report');
 
 /**
@@ -108,6 +112,46 @@ router.get('/reports', async (req, res) => {
     }
     res.json(reports);
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * GET /api/reports/reconciliation
+ * Analyzes cross-document figures and returns discrepancy / reconciliation matrix.
+ */
+router.get('/reports/reconciliation', async (req, res) => {
+  try {
+    const data = await getCrossDocumentReconciliation();
+    res.json(data);
+  } catch (err) {
+    console.error('[reports/reconciliation] Error fetching reconciliation:', err.message);
+    res.status(500).json({ error: 'Failed to compute cross-document reconciliation', details: err.message });
+  }
+});
+
+/**
+ * POST /api/reports/reconciliation/resolve
+ * Resolves a flagged discrepancy with auditor credentials and rationale.
+ */
+router.post('/reports/reconciliation/resolve', (req, res) => {
+  try {
+    const { anomalyId, resolvedBy, comment } = req.body;
+    if (!anomalyId) {
+      return res.status(400).json({ error: 'anomalyId is required' });
+    }
+
+    const resolution = resolveDiscrepancy(anomalyId, resolvedBy, comment);
+    if (!resolution) {
+      return res.status(404).json({ error: 'Anomaly not found' });
+    }
+
+    res.json({
+      message: 'Discrepancy successfully resolved and certified',
+      resolution
+    });
+  } catch (err) {
+    console.error('[reports/reconciliation/resolve] Error resolving anomaly:', err.message);
     res.status(500).json({ error: err.message });
   }
 });

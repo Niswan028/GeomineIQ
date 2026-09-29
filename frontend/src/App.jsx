@@ -12,7 +12,7 @@ const Chat = lazy(() => import('./pages/Chat'));
 const Graph = lazy(() => import('./pages/Graph'));
 const EquipmentProfile = lazy(() => import('./pages/EquipmentProfile'));
 const EquipmentIntelligencePage = lazy(() => import('./pages/EquipmentIntelligence'));
-const ComplianceChecker = lazy(() => import('./pages/ComplianceChecker'));
+const Compliance = lazy(() => import('./pages/Compliance'));
 const IncidentIntelligence = lazy(() => import('./pages/IncidentIntelligence'));
 const BlockchainAudit = lazy(() => import('./pages/BlockchainAudit'));
 const AIMetrics = lazy(() => import('./pages/AIMetrics'));
@@ -100,7 +100,7 @@ function App() {
             <Route path="/graph" element={<Graph />} />
             <Route path="/equipment" element={<EquipmentProfile />} />
             <Route path="/equipment/:id" element={<EquipmentIntelligencePage />} />
-            <Route path="/compliance" element={<ComplianceChecker />} />
+            <Route path="/compliance" element={<Compliance />} />
             <Route path="/incidents" element={<IncidentIntelligence />} />
             <Route path="/blockchain" element={<BlockchainAudit />} />
             <Route path="/metrics" element={<AIMetrics />} />

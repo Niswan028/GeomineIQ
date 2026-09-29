@@ -35,6 +35,7 @@ import {
 
 import { exportOfficialPdf } from '../utils/exportOfficialPdf';
 import BoreholeStratigraphyVisualizer from '../components/BoreholeStratigraphyVisualizer';
+import CrossDocumentReconciliationCard from '../components/CrossDocumentReconciliationCard';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -501,6 +502,7 @@ export default function ReportGenerator() {
   const [reports, setReports] = useState([]);
   const [activeReport, setActiveReport] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState('geological_production_summary');
+  const [reportActiveTab, setReportActiveTab] = useState('dossier'); // 'dossier' | 'reconciliation' | 'integrity'
   
   // Custom Parliamentary Parameters
   const [house, setHouse] = useState('Lok Sabha');
@@ -940,110 +942,178 @@ export default function ReportGenerator() {
             </div>
           )}
 
-          {/* Cryptographic SHA-256 Tamper Verification Panel */}
-          <div className="rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-50/80 to-white p-6 sm:p-8 shadow-xs">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-              <div>
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-800 shadow-2xs">
-                    <HiOutlineLockClosed className="h-4 w-4 text-emerald-700" />
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Cryptographic SHA-256 Tamper-Proof Audit
-                  </h3>
-                </div>
-                <p className="mt-1.5 text-xs text-slate-500 max-w-2xl">
-                  Every generated {isParliamentaryActive ? 'parliamentary question paper' : 'dossier'} is sealed with an immutable SHA-256 cryptographic digest. Any unauthorized modification to official data values immediately invalidates the cryptographic seal.
-                </p>
-              </div>
+          {/* Dossier Sub-Navigation Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setReportActiveTab('dossier')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                  reportActiveTab === 'dossier'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <HiOutlineDocumentText className="text-base" />
+                <span>Dossier Sections ({activeReport.sections?.length || 0})</span>
+              </button>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={handleVerifyIntegrity}
-                  disabled={verifyingIntegrity}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-100 px-4 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 transition disabled:opacity-50"
-                >
-                  <HiOutlineShieldCheck className="text-base text-emerald-800" />
-                  <span>{verifyingIntegrity ? 'Auditing...' : 'Verify SHA-256 Integrity'}</span>
-                </button>
-                <button
-                  onClick={handleSimulateTamper}
-                  disabled={verifyingIntegrity}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition disabled:opacity-50"
-                >
-                  <HiOutlineExclamation className="text-base text-amber-600" />
-                  <span>Simulate Tamper Attack</span>
-                </button>
-                {integrityResult && (
-                  <button
-                    onClick={() => setIntegrityResult(null)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Baseline Hash Display */}
-            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs">
-                <span className="text-slate-500 font-bold uppercase text-[10px]">Baseline Sealed Hash:</span>
-                <span className="font-mono text-emerald-800 break-all select-all font-semibold">
-                  {activeReport.compilationHash}
+              <button
+                type="button"
+                onClick={() => setReportActiveTab('reconciliation')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                  reportActiveTab === 'reconciliation'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <HiOutlineClipboardCheck className="text-base" />
+                <span>Cross-Document Reconciliation</span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  reportActiveTab === 'reconciliation' ? 'bg-emerald-800 text-emerald-100' : 'bg-amber-100 text-amber-800'
+                }`}>
+                  6 Audited
                 </span>
-              </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setReportActiveTab('integrity')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                  reportActiveTab === 'integrity'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <HiOutlineShieldCheck className="text-base" />
+                <span>Cryptographic SHA-256 Tamper Audit</span>
+              </button>
             </div>
 
-            {/* Live Tamper Audit Result Alert */}
-            {integrityResult && (
-              <div className={`mt-4 rounded-2xl border p-5 transition-all shadow-xs ${
-                integrityResult.status === 'VERIFIED_INTACT'
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
-                  : 'border-rose-300 bg-rose-50 text-rose-950 animate-pulse'
-              }`}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    {integrityResult.status === 'VERIFIED_INTACT' ? (
-                      <HiOutlineCheckCircle className="text-2xl text-emerald-600 shrink-0" />
-                    ) : (
-                      <HiOutlineXCircle className="text-2xl text-rose-600 shrink-0" />
-                    )}
-                    <div>
-                      <h4 className={`text-sm font-extrabold ${
-                        integrityResult.status === 'VERIFIED_INTACT' ? 'text-emerald-900' : 'text-rose-900'
-                      }`}>
-                        {integrityResult.status === 'VERIFIED_INTACT' ? 'DOCUMENT INTACT • SIGNATURE VERIFIED' : 'CRITICAL ALERT • UNAUTHORIZED TAMPER DETECTED'}
-                      </h4>
-                      <p className="text-xs text-slate-600 mt-0.5">{integrityResult.message}</p>
-                    </div>
-                  </div>
-                  <span className={`self-start sm:self-center rounded-lg px-2.5 py-1 text-xs font-mono font-bold ${
-                    integrityResult.status === 'VERIFIED_INTACT'
-                      ? 'bg-emerald-200 text-emerald-900'
-                      : 'bg-rose-200 text-rose-900'
-                  }`}>
-                    {integrityResult.status === 'VERIFIED_INTACT' ? 'INTEGRITY: 100% INTACT' : 'INTEGRITY: COMPROMISED'}
-                  </span>
-                </div>
-
-                <div className="mt-3 space-y-1 border-t border-slate-200/80 pt-3 text-[11px] font-mono">
-                  <p className="text-slate-600">Computed Runtime Hash: <span className={integrityResult.status === 'VERIFIED_INTACT' ? 'text-emerald-800 font-semibold' : 'text-rose-700 font-semibold'}>{integrityResult.computedHash}</span></p>
-                  <p className="text-slate-600">Original Baseline Hash: <span className="text-slate-800">{integrityResult.originalHash}</span></p>
-                  <p className="text-slate-400">Audit Timestamp: <span>{new Date(integrityResult.timestamp).toLocaleString()}</span></p>
-                </div>
-              </div>
-            )}
+            <div className="text-xs text-slate-500 font-medium hidden lg:block">
+              {reportActiveTab === 'dossier' && 'Showing compiled legislative & geological sections with interactive boreholes'}
+              {reportActiveTab === 'reconciliation' && 'Auditing numbers across monthly memos, audited tables & statutory notices'}
+              {reportActiveTab === 'integrity' && 'Cryptographic validation of immutable SHA-256 digest seal'}
+            </div>
           </div>
 
-          {/* Official Report Sections (Statement & Annexures I, II, III) */}
-          {activeReport.sections?.map((sec, sIdx) => (
-            <SectionCard
-              key={sec.sectionId || sIdx}
-              section={sec}
-              onToggleField={handleToggleVerification}
-            />
-          ))}
+          {/* View 1: Cross-Document Reconciliation Matrix */}
+          {reportActiveTab === 'reconciliation' && (
+            <div className="animate-fade-in">
+              <CrossDocumentReconciliationCard />
+            </div>
+          )}
+
+          {/* View 2: Cryptographic SHA-256 Tamper Verification Panel */}
+          {reportActiveTab === 'integrity' && (
+            <div className="rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-50/80 to-white p-6 sm:p-8 shadow-xs animate-fade-in">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-800 shadow-2xs">
+                      <HiOutlineLockClosed className="h-4 w-4 text-emerald-700" />
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      Cryptographic SHA-256 Tamper-Proof Audit
+                    </h3>
+                  </div>
+                  <p className="mt-1.5 text-xs text-slate-500 max-w-2xl">
+                    Every generated {isParliamentaryActive ? 'parliamentary question paper' : 'dossier'} is sealed with an immutable SHA-256 cryptographic digest. Any unauthorized modification to official data values immediately invalidates the cryptographic seal.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={handleVerifyIntegrity}
+                    disabled={verifyingIntegrity}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-100 px-4 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 transition disabled:opacity-50"
+                  >
+                    <HiOutlineShieldCheck className="text-base text-emerald-800" />
+                    <span>{verifyingIntegrity ? 'Auditing...' : 'Verify SHA-256 Integrity'}</span>
+                  </button>
+                  <button
+                    onClick={handleSimulateTamper}
+                    disabled={verifyingIntegrity}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition disabled:opacity-50"
+                  >
+                    <HiOutlineExclamation className="text-base text-amber-600" />
+                    <span>Simulate Tamper Attack</span>
+                  </button>
+                  {integrityResult && (
+                    <button
+                      onClick={() => setIntegrityResult(null)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Baseline Hash Display */}
+              <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs">
+                  <span className="text-slate-500 font-bold uppercase text-[10px]">Baseline Sealed Hash:</span>
+                  <span className="font-mono text-emerald-800 break-all select-all font-semibold">
+                    {activeReport.compilationHash}
+                  </span>
+                </div>
+              </div>
+
+              {/* Live Tamper Audit Result Alert */}
+              {integrityResult && (
+                <div className={`mt-4 rounded-2xl border p-5 transition-all shadow-xs ${
+                  integrityResult.status === 'VERIFIED_INTACT'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                    : 'border-rose-300 bg-rose-50 text-rose-950 animate-pulse'
+                }`}>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      {integrityResult.status === 'VERIFIED_INTACT' ? (
+                        <HiOutlineCheckCircle className="text-2xl text-emerald-600 shrink-0" />
+                      ) : (
+                        <HiOutlineXCircle className="text-2xl text-rose-600 shrink-0" />
+                      )}
+                      <div>
+                        <h4 className={`text-sm font-extrabold ${
+                          integrityResult.status === 'VERIFIED_INTACT' ? 'text-emerald-900' : 'text-rose-900'
+                        }`}>
+                          {integrityResult.status === 'VERIFIED_INTACT' ? 'DOCUMENT INTACT • SIGNATURE VERIFIED' : 'CRITICAL ALERT • UNAUTHORIZED TAMPER DETECTED'}
+                        </h4>
+                        <p className="text-xs text-slate-600 mt-0.5">{integrityResult.message}</p>
+                      </div>
+                    </div>
+                    <span className={`self-start sm:self-center rounded-lg px-2.5 py-1 text-xs font-mono font-bold ${
+                      integrityResult.status === 'VERIFIED_INTACT'
+                        ? 'bg-emerald-200 text-emerald-900'
+                        : 'bg-rose-200 text-rose-900'
+                    }`}>
+                      {integrityResult.status === 'VERIFIED_INTACT' ? 'INTEGRITY: 100% INTACT' : 'INTEGRITY: COMPROMISED'}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 space-y-1 border-t border-slate-200/80 pt-3 text-[11px] font-mono">
+                    <p className="text-slate-600">Computed Runtime Hash: <span className={integrityResult.status === 'VERIFIED_INTACT' ? 'text-emerald-800 font-semibold' : 'text-rose-700 font-semibold'}>{integrityResult.computedHash}</span></p>
+                    <p className="text-slate-600">Original Baseline Hash: <span className="text-slate-800">{integrityResult.originalHash}</span></p>
+                    <p className="text-slate-400">Audit Timestamp: <span>{new Date(integrityResult.timestamp).toLocaleString()}</span></p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* View 3: Official Report Sections (Statement & Annexures I, II, III) */}
+          {reportActiveTab === 'dossier' && (
+            <div className="space-y-6 animate-fade-in">
+              {activeReport.sections?.map((sec, sIdx) => (
+                <SectionCard
+                  key={sec.sectionId || sIdx}
+                  section={sec}
+                  onToggleField={handleToggleVerification}
+                />
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-200 p-12 text-center bg-white shadow-xs">
