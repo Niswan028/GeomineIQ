@@ -489,4 +489,21 @@ router.get('/coalfields', (req, res) => {
   });
 });
 
+router.get('/graph', (req, res) => {
+  try {
+    const { getInMemoryEntities, getInMemoryRelationships } = require('../middleware/memoryStore');
+    const entities = getInMemoryEntities();
+    const relationships = getInMemoryRelationships();
+    res.json({
+      entities: entities.length > 0 ? entities : DEFAULT_MINING_ENTITIES,
+      relationships: relationships.length > 0 ? relationships : DEFAULT_MINING_RELATIONSHIPS
+    });
+  } catch (err) {
+    res.json({
+      entities: DEFAULT_MINING_ENTITIES,
+      relationships: DEFAULT_MINING_RELATIONSHIPS
+    });
+  }
+});
+
 module.exports = router;

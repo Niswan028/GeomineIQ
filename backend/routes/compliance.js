@@ -393,4 +393,8 @@ Return ONLY a valid JSON object:
   }
 });
 
+router.get('/compliance', (req, res) => {
+  res.redirect(307, '/api/compliance/radar?subsidiary=SECL');
+});
+
 module.exports = router;

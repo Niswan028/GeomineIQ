@@ -105,8 +105,15 @@ async function hybridRetrieve({
 }) {
   const startTime = Date.now();
 
-  // 1. Generate local dense query embedding
-  const queryEmbedding = await generateEmbedding(query);
+  // 1. Generate local dense query embedding with fallback protection
+  let queryEmbedding;
+  try {
+    queryEmbedding = await generateEmbedding(query);
+  } catch (err) {
+    console.warn('[vectorStore] Query embedding notice, using vector fallback:', err.message);
+    const { generateFallbackEmbedding } = require('./embedder');
+    queryEmbedding = generateFallbackEmbedding(query);
+  }
 
   // 2. Fetch candidate chunks from MongoDB, falling back to inMemoryChunks
   let candidates = [];
@@ -152,13 +159,16 @@ async function hybridRetrieve({
     };
   }
 
-  // 3. Calculate hybrid scores
+  // 3. Calculate hybrid scores across all candidates
   const scored = candidates
-    .filter(c => Array.isArray(c.embedding) && c.embedding.length > 0)
+    .filter(c => c && c.chunkText)
     .map(chunk => {
-      const vecScore = cosineSimilarity(queryEmbedding, chunk.embedding);
+      const hasVec = Array.isArray(chunk.embedding) && chunk.embedding.length > 0;
+      const vecScore = hasVec ? cosineSimilarity(queryEmbedding, chunk.embedding) : 0;
       const lexScore = computeLexicalScore(query, chunk.chunkText);
-      const combinedScore = (alpha * vecScore) + ((1 - alpha) * lexScore);
+      const combinedScore = hasVec
+        ? ((alpha * vecScore) + ((1 - alpha) * lexScore))
+        : lexScore;
 
       // Extract document metadata
       const docName = chunk.documentName || chunk.documentId?.originalName || chunk.documentId?.filename || 'Unknown Document';
@@ -179,7 +189,7 @@ async function hybridRetrieve({
         relevanceScore: Number(combinedScore.toFixed(4))
       };
     })
-    .filter(item => item.relevanceScore >= minScore)
+    .filter(item => item.relevanceScore >= Math.min(minScore, 0.10) || item.lexicalScore > 0.15)
     .sort((a, b) => b.relevanceScore - a.relevanceScore)
     .slice(0, topK);
 

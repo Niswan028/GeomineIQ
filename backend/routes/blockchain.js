@@ -96,4 +96,8 @@ router.get('/blockchain/verify/:hash', async (req, res) => {
   }
 });
 
+router.get('/blockchain', (req, res) => {
+  res.redirect(307, '/api/blockchain/logs');
+});
+
 module.exports = router;

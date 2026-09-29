@@ -71,6 +71,7 @@ app.use('/api', require('./routes/incidents'));
 app.use('/api', require('./routes/blockchain'));
 app.use('/api', require('./routes/dashboard'));
 app.use('/api', require('./routes/alerts'));
+app.use('/api', require('./routes/vision'));
 
 app.get('/', (req, res) => {
   res.json({ message: 'GeoMineIQ CMPDI/CIL Mining Document Platform backend running' });
@@ -79,46 +80,74 @@ app.get('/', (req, res) => {
 async function bootstrapCorpus() {
   try {
     const fs = require('fs');
+    const path = require('path');
     const { extractDocument } = require('./middleware/textExtractor');
     const { chunkAndEmbed } = require('./middleware/embedder');
     const { buildKnowledgeGraph } = require('./middleware/graphBuilder');
     const { compileGeologicalProductionReport } = require('./middleware/reportCompiler');
     const { getInMemoryChunks, registerInMemoryDocument } = require('./middleware/memoryStore');
+    const { SEED_DOCUMENTS } = require('./data/seedCorpus');
     const crypto = require('crypto');
 
     if (getInMemoryChunks().length > 0) return;
 
-    const testDir = path.resolve(__dirname, '..', 'test_documents');
-    if (!fs.existsSync(testDir)) return;
+    console.log('[Bootstrap] Ingesting baseline CMPDI/CIL seed corpus...');
+    for (const doc of SEED_DOCUMENTS) {
+      registerInMemoryDocument({
+        _id: doc._id,
+        originalName: doc.originalName,
+        documentType: doc.documentType,
+        status: doc.status || 'verified',
+        uploadDate: new Date(),
+        pageCount: doc.pageCount || doc.pages?.length || 1,
+        processingMethod: doc.processingMethod || 'digital',
+        fileHash: doc.fileHash
+      });
 
-    const files = [
-      { name: 'cmpdi_borehole_scanned.pdf', mime: 'application/pdf', registerInRepository: true },
-      { name: 'secl_environmental_notice.jpg', mime: 'image/jpeg', registerInRepository: true },
-      { name: 'parliamentary_coal_inquiry_reply.pdf', mime: 'application/pdf', registerInRepository: true }
+      await chunkAndEmbed(doc._id, doc.pages, doc.originalName);
+
+      const fullText = (doc.pages || []).map(p => p.text).join('\n\n');
+      await buildKnowledgeGraph(doc._id, fullText, doc.documentType, doc.originalName);
+    }
+    console.log(`[Bootstrap] Successfully indexed ${SEED_DOCUMENTS.length} baseline documents & knowledge graph.`);
+
+    // Also inspect test_documents folder if present on local disk for any additional files
+    const possibleDirs = [
+      path.resolve(__dirname, '..', 'test_documents'),
+      path.resolve(__dirname, 'test_documents')
     ];
-
-    console.log('[Bootstrap] Ingesting CMPDI/CIL test corpus on startup...');
-    for (const f of files) {
-      const fullPath = path.join(testDir, f.name);
-      if (fs.existsSync(fullPath)) {
-        const docResult = await extractDocument(fullPath, f.mime, f.name);
-        const docType = f.name.includes('borehole') ? 'borehole_litholog' : f.name.includes('parliamentary') ? 'parliamentary_inquiry' : 'environmental_clearance';
-        await chunkAndEmbed('doc_' + f.name, docResult.pages, f.name);
-        const fileHash = crypto.createHash('sha256').update(fs.readFileSync(fullPath)).digest('hex');
-        if (f.registerInRepository !== false) {
-          registerInMemoryDocument({
-            _id: 'doc_' + f.name,
-            originalName: f.name,
-            documentType: docType,
-            status: 'verified',
-            uploadDate: new Date(),
-            pageCount: docResult.metadata?.pageCount || 1,
-            processingMethod: docResult.metadata?.method || 'ocr',
-            fileHash
-          });
+    for (const testDir of possibleDirs) {
+      if (fs.existsSync(testDir)) {
+        const diskFiles = fs.readdirSync(testDir).filter(f => !f.startsWith('.') && (f.endsWith('.pdf') || f.endsWith('.jpg') || f.endsWith('.png')));
+        for (const fname of diskFiles) {
+          const docId = 'doc_' + fname;
+          const fullPath = path.join(testDir, fname);
+          const already = SEED_DOCUMENTS.some(d => d._id === docId || d.originalName === fname);
+          if (!already && fs.existsSync(fullPath)) {
+            try {
+              const mime = fname.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg';
+              const docResult = await extractDocument(fullPath, mime, fname);
+              const docType = fname.includes('borehole') ? 'borehole_litholog' : fname.includes('parliamentary') ? 'parliamentary_inquiry' : 'environmental_clearance';
+              await chunkAndEmbed(docId, docResult.pages, fname);
+              const fileHash = crypto.createHash('sha256').update(fs.readFileSync(fullPath)).digest('hex');
+              registerInMemoryDocument({
+                _id: docId,
+                originalName: fname,
+                documentType: docType,
+                status: 'verified',
+                uploadDate: new Date(),
+                pageCount: docResult.metadata?.pageCount || 1,
+                processingMethod: docResult.metadata?.method || 'digital',
+                fileHash
+              });
+              await buildKnowledgeGraph(docId, docResult.fullText, docType, fname);
+              console.log(`[Bootstrap] Ingested extra local file: ${fname}`);
+            } catch (fileErr) {
+              console.warn(`[Bootstrap] Notice on extra file ${fname}:`, fileErr.message);
+            }
+          }
         }
-        await buildKnowledgeGraph('doc_' + f.name, docResult.fullText, docType, f.name);
-        console.log(`[Bootstrap] Ingested & built graph for ${f.name} (${docResult.metadata.pageCount} pages, ${docResult.metadata.method})`);
+        break;
       }
     }
 

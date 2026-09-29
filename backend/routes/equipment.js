@@ -152,6 +152,60 @@ function resolveDefaultProfile(tag) {
   return DEFAULT_EQUIPMENT_PROFILES['DL-204'];
 }
 
+router.get('/equipment', async (req, res) => {
+  const equipmentList = [
+    {
+      id: 'DL-204',
+      tag: 'DL-204',
+      name: 'HEMM Dragline DL-204 (Marion 96/24)',
+      type: 'Heavy Earth Moving Machinery (Excavation)',
+      location: 'Overburden Bench #3, Gevra OC',
+      status: 'operational',
+      healthScore: 92,
+      riskLevel: 'medium',
+      operator: 'SECL Gevra Unit',
+      lastInspection: '2025-02-12'
+    },
+    {
+      id: 'DMP-777D',
+      tag: 'DMP-777D',
+      name: 'CAT 777D Heavy Haul Dumper (100T)',
+      type: 'Heavy Earth Moving Machinery (Transport)',
+      location: 'Haul Road Ramp #2, Gevra OC',
+      status: 'warning',
+      healthScore: 78,
+      riskLevel: 'critical',
+      operator: 'NCL Jayant Unit',
+      lastInspection: '2025-02-10'
+    },
+    {
+      id: 'EXC-800',
+      tag: 'EXC-800',
+      name: 'Komatsu PC2000 Hydraulic Shovel',
+      type: 'Heavy Earth Moving Machinery (Loading)',
+      location: 'Coal Bench #1, Kusmunda OC',
+      status: 'operational',
+      healthScore: 95,
+      riskLevel: 'low',
+      operator: 'SECL Kusmunda Unit',
+      lastInspection: '2025-02-14'
+    },
+    {
+      id: 'CHP-CR-01',
+      tag: 'CHP-CR-01',
+      name: 'Surface Coal Handling Plant Rapid Loader',
+      type: 'Beneficiation & Loading Plant',
+      location: 'Silo Loading Station #1',
+      status: 'operational',
+      healthScore: 89,
+      riskLevel: 'low',
+      operator: 'MCL Ananta Unit',
+      lastInspection: '2025-02-08'
+    }
+  ];
+  res.json(equipmentList);
+});
+
 router.get('/equipment/:tag', async (req, res) => {
   try {
     const tag = req.params.tag;
