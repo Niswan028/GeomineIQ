@@ -11,7 +11,7 @@ export default function GraphInsight() {
       <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
         <p className="font-bold text-red-700">Potential Failure Pattern</p>
         <p className="mt-2 text-zinc-900">
-          Pump-04 maintenance delay + abnormal inspection reports = high failure probability
+          Dragline DL-204 hoist rope fatigue + delayed 500-hr DGMS inspection = elevated catastrophic risk
         </p>
       </div>
     </div>

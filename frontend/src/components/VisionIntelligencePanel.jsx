@@ -10,11 +10,11 @@ import {
 } from 'react-icons/hi2';
 
 const defaultPipeline = [
-  { title: 'Image Received', description: 'Engineering drawing ingested into the workspace.' },
-  { title: 'Object Detection', description: 'Symbols and equipment silhouettes are recognized.' },
-  { title: 'Equipment Identification', description: 'Pumps, valves, and process lines are labeled.' },
-  { title: 'Relationship Extraction', description: 'Connections between assets are inferred.' },
-  { title: 'Knowledge Graph Update', description: 'New nodes and relationships are prepared.' }
+  { title: 'Image Received', description: 'Mine plan / geological drawing ingested into workspace.' },
+  { title: 'Object Detection', description: 'Bench crests, drill collars, and haul roads recognized.' },
+  { title: 'Feature Identification', description: 'Coal seam outcrops, HEMM equipment, and buffer zones labeled.' },
+  { title: 'Relationship Extraction', description: 'Spatial proximities and slope clearances inferred.' },
+  { title: 'Knowledge Graph Update', description: 'Mine plan layers integrated into operational graph.' }
 ];
 
 export default function VisionIntelligencePanel({
@@ -41,19 +41,20 @@ export default function VisionIntelligencePanel({
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700">
               <HiOutlineCpuChip className="text-base" />
-              Industrial Vision Intelligence
+              Mine Plan & Geological Vision Intelligence
             </div>
-            <h1 className="mt-4 text-3xl font-semibold text-zinc-950 sm:text-4xl">Convert engineering drawings into operational knowledge</h1>
+            <h1 className="mt-4 text-3xl font-semibold text-zinc-950 sm:text-4xl">Convert mine plans & geological drawings into operational knowledge</h1>
             <p className="mt-3 max-w-2xl text-zinc-600">
-              GeoMineIQ interprets geological maps, mine plans, borehole litholog diagrams, and HEMM layouts into structured intelligence for faster operational and statutory review.
+              GeoMineIQ interprets geological maps, mine working plans, borehole litholog diagrams, and HEMM layouts into structured intelligence for faster operational and statutory review.
             </p>
           </div>
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
             <div className="font-semibold text-zinc-900">Supported inputs</div>
             <div className="mt-1 flex flex-wrap gap-2 text-xs uppercase tracking-[0.22em] text-zinc-500">
-              <span className="rounded-full border border-zinc-200 bg-white px-2 py-1">P&ID</span>
-              <span className="rounded-full border border-zinc-200 bg-white px-2 py-1">Equipment Layout</span>
-              <span className="rounded-full border border-zinc-200 bg-white px-2 py-1">Engineering Drawing</span>
+              <span className="rounded-full border border-zinc-200 bg-white px-2 py-1">Mine Working Plan</span>
+              <span className="rounded-full border border-zinc-200 bg-white px-2 py-1">Geological Outcrop Map</span>
+              <span className="rounded-full border border-zinc-200 bg-white px-2 py-1">Borehole Litholog</span>
+              <span className="rounded-full border border-zinc-200 bg-white px-2 py-1">HEMM Fleet Layout</span>
             </div>
           </div>
         </div>
@@ -62,8 +63,8 @@ export default function VisionIntelligencePanel({
           <div className="rounded-[1.4rem] border border-zinc-200 bg-zinc-50 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold text-zinc-900">Upload Industrial Drawing</h2>
-                <p className="mt-1 text-sm text-zinc-600">Drop a plant layout or engineering image to start the vision workflow.</p>
+                <h2 className="text-lg font-semibold text-zinc-900">Upload Mine Plan or Geological Map</h2>
+                <p className="mt-1 text-sm text-zinc-600">Drop an opencast bench layout, borehole plan, or geological section to start the vision workflow.</p>
               </div>
               <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
                 <HiOutlineCamera className="text-xl" />
@@ -72,14 +73,14 @@ export default function VisionIntelligencePanel({
 
             <label className="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-[1.2rem] border border-dashed border-zinc-300 bg-white p-8 text-center transition hover:border-emerald-400 hover:bg-emerald-50">
               <HiOutlinePhoto className="text-4xl text-zinc-400" />
-              <span className="mt-3 text-base font-medium text-zinc-900">{selectedFile ? selectedFile.name : 'Factory_Piping_Diagram.png'}</span>
-              <span className="mt-2 text-sm text-zinc-500">PNG, JPG, or engineering image upload</span>
+              <span className="mt-3 text-base font-medium text-zinc-900">{selectedFile ? selectedFile.name : 'Rajmahal_OCP_Bench_Layout.png'}</span>
+              <span className="mt-2 text-sm text-zinc-500">PNG, JPG, or high-res mine plan upload</span>
               <input type="file" accept="image/*" className="hidden" onChange={(event) => onFileSelect(event.target.files?.[0])} />
             </label>
 
             {previewUrl && (
               <div className="mt-5 overflow-hidden rounded-[1.2rem] border border-zinc-200">
-                <img src={previewUrl} alt="Engineering drawing preview" className="h-56 w-full object-cover" />
+                <img src={previewUrl} alt="Mine plan drawing preview" className="h-56 w-full object-cover" />
               </div>
             )}
 

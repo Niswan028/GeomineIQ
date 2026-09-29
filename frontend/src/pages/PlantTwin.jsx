@@ -8,91 +8,91 @@ import PageHeader from '../components/ui/PageHeader';
 
 const demoEquipment = [
   {
-    id: 'Pump-01',
-    name: 'Pump-01',
-    assetId: 'P-101',
-    zone: 'Zone A',
-    state: 'green',
-    healthStatus: 'Stable',
-    riskScore: 24,
-    connectedDocuments: 12,
-    previousIncidents: 1,
-    maintenanceStatus: 'Within service interval',
-    recommendation: 'Maintain current monitoring cadence.',
-    insight: 'Reliable circulation asset with minimal deviation.',
-    x: 18,
-    y: 28
-  },
-  {
-    id: 'Boiler-01',
-    name: 'Boiler-01',
-    assetId: 'B-201',
-    zone: 'Zone B',
-    state: 'red',
-    healthStatus: 'High Risk',
-    riskScore: 87,
-    connectedDocuments: 17,
-    previousIncidents: 3,
-    maintenanceStatus: 'Overdue',
-    recommendation: 'Schedule preventive inspection immediately.',
-    insight: 'Critical pressure trend linked to past overheating events.',
-    x: 68,
-    y: 28
-  },
-  {
-    id: 'Motor-04',
-    name: 'Motor-04',
-    assetId: 'M-401',
-    zone: 'Zone A',
-    state: 'green',
-    healthStatus: 'Healthy',
-    riskScore: 16,
-    connectedDocuments: 9,
-    previousIncidents: 0,
-    maintenanceStatus: 'On schedule',
-    recommendation: 'Continue standard operational monitoring.',
-    insight: 'Low-risk motor with normal vibration profile.',
-    x: 18,
-    y: 60
-  },
-  {
-    id: 'Tank-02',
-    name: 'Tank-02',
-    assetId: 'T-202',
-    zone: 'Zone B',
-    state: 'yellow',
-    healthStatus: 'Attention Required',
-    riskScore: 58,
-    connectedDocuments: 11,
-    previousIncidents: 2,
-    maintenanceStatus: 'Inspection due this week',
-    recommendation: 'Review level controls and inspect seals.',
-    insight: 'Potential degradation in containment instrumentation.',
-    x: 68,
-    y: 60
-  },
-  {
-    id: 'Compressor-03',
-    name: 'Compressor-03',
-    assetId: 'C-303',
-    zone: 'Zone C',
+    id: 'Dragline-DL204',
+    name: 'Dragline DL-204',
+    assetId: 'DL-204',
+    zone: 'Overburden Bench #3',
     state: 'orange',
-    healthStatus: 'Maintenance Recommended',
-    riskScore: 63,
+    healthStatus: 'Overhaul Active',
+    riskScore: 62,
     connectedDocuments: 14,
     previousIncidents: 2,
-    maintenanceStatus: 'Maintenance recommended',
-    recommendation: 'Plan maintenance window and confirm lubrication.',
-    insight: 'Trending vibration indicates a maintenance intervention window.',
+    maintenanceStatus: 'Boom hoist wire rope overhaul',
+    recommendation: 'Deploy standby electric rope shovel to sustain overburden removal quota.',
+    insight: 'Operating hours approaching 500-hour planned hydraulic cycle per DGMS guidelines.',
+    x: 24,
+    y: 28
+  },
+  {
+    id: 'Dumper-CAT777D',
+    name: 'CAT 777D Heavy Haul Dumper',
+    assetId: 'DMP-777D',
+    zone: 'Coal Face Seam-XIV',
+    state: 'green',
+    healthStatus: 'Nominal',
+    riskScore: 18,
+    connectedDocuments: 11,
+    previousIncidents: 0,
+    maintenanceStatus: 'Active duty — within service interval',
+    recommendation: 'Maintain continuous shift tyre pressure telemetry and brake checks.',
+    insight: 'Cycle time 14.2 min on 1.48 m3/t overburden stripping profile.',
+    x: 68,
+    y: 28
+  },
+  {
+    id: 'Shovel-PH1900AL',
+    name: 'P&H 1900AL Electric Rope Shovel',
+    assetId: 'SHV-02',
+    zone: 'Coal Face Seam-XIV',
+    state: 'green',
+    healthStatus: 'Healthy',
+    riskScore: 22,
+    connectedDocuments: 9,
+    previousIncidents: 1,
+    maintenanceStatus: 'On schedule — 98.4% availability',
+    recommendation: 'Inspect dipper trip latch clearance at shift changeover.',
+    insight: 'Primary loading unit sustaining SECL 178.5 MT raw coal production target.',
+    x: 18,
+    y: 60
+  },
+  {
+    id: 'WaterTanker-WT08',
+    name: 'Mobile Dust Sprinkler Tanker (70 kL)',
+    assetId: 'WT-08',
+    zone: 'Haul Road AAQ-02 Junction',
+    state: 'yellow',
+    healthStatus: 'Attention Required',
+    riskScore: 48,
+    connectedDocuments: 12,
+    previousIncidents: 1,
+    maintenanceStatus: 'Sprinkler pump strainer inspection due',
+    recommendation: 'Clean intake strainer to guarantee CAAQM PM10 remains < 100 µg/m³.',
+    insight: 'Continuous haul road dust suppression maintaining PM10 at 78 µg/m³.',
+    x: 68,
+    y: 60
+  },
+  {
+    id: 'FeederBreaker-CHP01',
+    name: 'In-Pit Feeder Breaker & Sizing Unit',
+    assetId: 'CHP-CR-01',
+    zone: 'CHP Rail Siding',
+    state: 'green',
+    healthStatus: 'Optimal',
+    riskScore: 15,
+    connectedDocuments: 16,
+    previousIncidents: 0,
+    maintenanceStatus: 'Operational — within calibration tolerances',
+    recommendation: 'Monitor conveyor belt tension and tramp iron magnet separator.',
+    insight: 'Continuous 2,400 TPH sizing rate feeding Coal India 773.6 MT offtake.',
     x: 44,
     y: 82
   }
 ];
 
 const demoHeatmap = {
-  'Zone A': 'Low Risk',
-  'Zone B': 'Critical Risk',
-  'Zone C': 'Medium Risk'
+  'Overburden Bench #3': 'Medium Risk (Overhaul in Progress)',
+  'Coal Face Seam-XIV': 'Low Risk (Nominal Production)',
+  'CHP Rail Siding': 'Optimal (Despatch Active)'
 };
 
 export default function PlantTwin() {
@@ -148,7 +148,7 @@ export default function PlantTwin() {
 
   const handleSelectEquipment = useCallback((item) => {
     setSelectedEquipment(item);
-    navigate(`/equipment/${encodeURIComponent(item.name || item.id || 'Pump-04')}`);
+    navigate(`/equipment/${encodeURIComponent(item.assetId || item.name || item.id || 'DL-204')}`);
   }, [navigate]);
 
   const filteredEquipment = useMemo(() => {

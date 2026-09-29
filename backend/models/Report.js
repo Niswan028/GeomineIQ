@@ -24,6 +24,12 @@ const reportSectionSchema = new mongoose.Schema({
 const reportSchema = new mongoose.Schema({
   title: { type: String, required: true },
   templateId: { type: String, default: 'geological_production_summary' },
+  houseOfParliament: { type: String, default: '' },
+  questionNumber: { type: String, default: '' },
+  sittingDate: { type: String, default: '' },
+  subject: { type: String, default: '' },
+  questionBy: { type: String, default: '' },
+  answeredBy: { type: String, default: '' },
   status: {
     type: String,
     enum: ['draft', 'compiled', 'verified', 'published'],

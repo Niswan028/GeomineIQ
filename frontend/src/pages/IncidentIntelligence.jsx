@@ -27,49 +27,49 @@ const SEVERITY_DOT = {
 
 const SAMPLE_INCIDENTS = [
   {
-    title: 'Boiler Explosion at Fertilizer Plant',
-    date: '2023-08-14',
-    description: 'High-pressure boiler B-201 ruptured due to failed pressure relief valve and inadequate maintenance schedule. Two workers sustained burn injuries.',
-    equipmentTag: 'B-201',
-    regulationViolated: 'OISD-STD-116 Clause 4.3 — Pressure Vessel Inspection',
+    title: 'Slope Displacement & Berm Warning on South Dump-3',
+    date: '2024-08-14',
+    description: 'Active overburden bench slope angle exceeded 28° following heavy monsoon runoff at Gevra OC. Automated laser slope-radar flagged bench displacement of 4.2mm. Precautionary cordon instituted.',
+    equipmentTag: 'OB-BENCH-03',
+    regulationViolated: 'DGMS Circular No. 03 of 2026 — Slope Stability Monitoring & Safe Berm Height',
     severity: 'critical',
-    source: 'DGFASLI Annual Report 2023'
+    source: 'DGMS Technical Safety Review (Quarterly Bulletin)'
   },
   {
-    title: 'Chemical Leak from Storage Tank T-105',
-    date: '2023-05-22',
-    description: 'Ammonia leak from storage tank T-105 due to corroded flange gasket. Area evacuated, no casualties. Leak contained after 40 minutes.',
-    equipmentTag: 'T-105',
-    regulationViolated: 'Factories Act 1948 Section 41B — Hazardous Process Safety',
+    title: 'HEMM CAT 777D Haul Dumper Proximity Alert',
+    date: '2024-05-22',
+    description: '240T CAT 777D dumper proximity radar triggered warning near intersection of Coal Haul Road #2 and In-pit Ramp. Automatic brake assist engaged to prevent equipment collision with light utility vehicle.',
+    equipmentTag: 'DMP-777D',
+    regulationViolated: 'CMR 2017 Regulation 85 — Standard Operating Procedure for Heavy Earth Moving Machinery',
     severity: 'high',
-    source: 'DGFASLI Incident Database'
+    source: 'SECL Safety Directorate Inspection Memo'
   },
   {
-    title: 'Pump Seal Failure Causing Fire',
-    date: '2023-11-03',
-    description: 'Mechanical seal failure on pump P-301 caused hydrocarbon spray ignition. Fire suppressed within 8 minutes by on-site team. Minor structural damage.',
-    equipmentTag: 'P-301',
-    regulationViolated: 'OISD-STD-105 Clause 7.1 — Pump Seal Integrity',
+    title: 'Dragline DL-204 Boom Hoist Wire Rope Fatigue Anomaly',
+    date: '2024-11-03',
+    description: 'Ultrasonic non-destructive testing on Dragline DL-204 revealed localized strand fatigue in boom hoist wire rope during deep Barakar sandstone excavation. Standby electric rope shovel deployed immediately.',
+    equipmentTag: 'DL-204',
+    regulationViolated: 'CMR 2017 Regulation 183 — Maintenance and Examination of Winding Ropes and Machinery',
     severity: 'high',
-    source: 'DGFASLI Field Report'
+    source: 'CMPDI Machinery & Equipment Examination Cell'
   },
   {
-    title: 'Scaffold Collapse During Maintenance',
-    date: '2024-01-18',
-    description: 'Temporary scaffold erected near heat exchanger HE-402 collapsed during routine maintenance. One worker fractured arm. Scaffold was not inspected before use.',
-    equipmentTag: 'HE-402',
-    regulationViolated: 'IS 3696 Part 1 — Safety Code for Scaffolds',
+    title: 'Haul Road Dust Suppression & PM10 Ambient Surge',
+    date: '2025-01-18',
+    description: 'Haul Road water tanker WT-08 pump strainer clogged, leading to temporary 45-minute pause in water mist sprinkling near Haul Road Junction AAQ-02. CAAQM PM10 transient peak reached 84 µg/m³ before auxiliary tanker restoration.',
+    equipmentTag: 'WT-08',
+    regulationViolated: 'Environment (Protection) Act 1986 — Coal Mining Environmental Clearance Norms',
     severity: 'medium',
-    source: 'Plant Safety Officer Report'
+    source: 'Gevra OC Environmental & Safety Cell'
   },
   {
-    title: 'Electrical Short Circuit in Control Room',
-    date: '2024-03-07',
-    description: 'Overloaded electrical panel in DCS control room caused short circuit and partial power loss. Plant operations disrupted for 3 hours. No injuries.',
-    equipmentTag: 'DCS-CR-01',
-    regulationViolated: 'IE Rules 1956 Rule 51 — Electrical Installation Safety',
+    title: 'Auxiliary Ventilation Velocity Drop at In-Pit Sump',
+    date: '2025-03-07',
+    description: 'Auxiliary ventilation fan pressure reduction detected during deep seam de-watering maintenance at Kusmunda West Block. Auxiliary standby fan automatically switched online within 90 seconds.',
+    equipmentTag: 'VF-SUMP-01',
+    regulationViolated: 'CMR 2017 Regulation 153 — Standards of Mine Ventilation',
     severity: 'medium',
-    source: 'DGFASLI Electrical Safety Division'
+    source: 'DGMS Area Safety Inspection Record'
   }
 ];
 
@@ -257,8 +257,8 @@ export default function IncidentIntelligence() {
     <div className="mx-auto max-w-5xl">
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-zinc-900 sm:text-4xl">Incident Intelligence</h1>
-          <p className="mt-2 text-zinc-600">Search and analyze historical incidents across equipment and sites.</p>
+          <h1 className="text-3xl font-bold text-zinc-900 sm:text-4xl">Mine Safety & DGMS Incident Intelligence</h1>
+          <p className="mt-2 text-zinc-600">Search, audit, and analyze statutory mining safety incidents, DGMS circular violations, and root-cause CAPA records across CIL opencast and underground blocks.</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -267,7 +267,7 @@ export default function IncidentIntelligence() {
             className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:border-slate-300 hover:text-emerald-700 disabled:opacity-50"
           >
             <HiOutlineDatabase className={ingestLoading ? 'animate-pulse' : ''} />
-            {ingestLoading ? 'Loading…' : 'Load Sample DGFASLI Incidents'}
+            {ingestLoading ? 'Loading…' : 'Load Sample DGMS Mining Incidents'}
           </button>
           <button
             onClick={fetchIncidents}

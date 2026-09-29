@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {
   compileGeologicalProductionReport,
+  compileParliamentaryInquiryReport,
   getCompiledReports,
   getReportById,
   toggleFieldVerification,
@@ -22,6 +23,14 @@ router.get('/reports/templates', (req, res) => {
       requiredDomains: ['Production & Offtake', 'Geological Lithology', 'Environmental Compliance'],
       sectionsCount: 4,
       isDefault: true
+    },
+    {
+      templateId: 'parliamentary_starred_question',
+      name: 'Lok Sabha / Rajya Sabha Starred Parliamentary Inquiry Q&A Format',
+      description: 'Official Government of India Secretariat format: (a) Question by MP, (b) Statement by Minister of Coal laid on the Table of the House, (c) Annexures I–III with primary source citations.',
+      requiredDomains: ['Parliamentary Secretariat', 'Production Targets', 'Exploration Reserves', 'Environmental Directives'],
+      sectionsCount: 4,
+      isDefault: false
     }
   ]);
 });
@@ -36,16 +45,37 @@ router.post('/reports/generate', async (req, res) => {
       title,
       reportingPeriod = 'FY 2024-25',
       templateId = 'geological_production_summary',
+      houseOfParliament = 'Lok Sabha',
+      questionNumber = '142',
+      sittingDate = '12.02.2025',
+      subject,
+      questionBy,
+      answeredBy,
       documentIds = []
     } = req.body;
 
     console.log(`[reports] Generating report with template: ${templateId}`);
 
-    const report = await compileGeologicalProductionReport({
-      title: title || 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier',
-      reportingPeriod,
-      documentIds
-    });
+    let report;
+    if (templateId === 'parliamentary_starred_question') {
+      report = await compileParliamentaryInquiryReport({
+        title,
+        houseOfParliament,
+        questionNumber,
+        sittingDate,
+        reportingPeriod,
+        subject,
+        questionBy,
+        answeredBy,
+        documentIds
+      });
+    } else {
+      report = await compileGeologicalProductionReport({
+        title: title || 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier',
+        reportingPeriod,
+        documentIds
+      });
+    }
 
     res.status(201).json(report);
   } catch (err) {

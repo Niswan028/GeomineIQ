@@ -13,11 +13,11 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
     <div className="rounded-[1.5rem] border border-zinc-200 bg-white p-4">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-zinc-900">Factory Floor</h2>
-          <p className="text-sm text-zinc-600">Interactive facility map with linked health intelligence.</p>
+          <h2 className="text-lg font-semibold text-zinc-900">Opencast Mine Spatial Layout</h2>
+          <p className="text-sm text-zinc-600">Interactive opencast mining zone layout with linked HEMM fleet health intelligence.</p>
         </div>
         <div className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs uppercase tracking-[0.24em] text-zinc-600">
-          Digital Twin
+          Mine Twin
         </div>
       </div>
 
@@ -27,7 +27,7 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
           <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
             <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600">
               <HiOutlineCube className="text-emerald-700" />
-              Zone A
+              Zone A (Overburden & Excavation)
             </div>
             <div className="space-y-3">
               {equipment.filter((item) => item.zone === 'Zone A').map((item) => (
@@ -46,7 +46,7 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
             <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
               <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600">
                 <HiOutlineCube className="text-amber-700" />
-                Zone B
+                Zone B (Coal Extraction & Transport)
               </div>
               <div className="space-y-3">
                 {equipment.filter((item) => item.zone === 'Zone B').map((item) => (
@@ -64,7 +64,7 @@ function PlantMap({ equipment, selectedEquipment, onSelect, heatmap }) {
             <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
               <div className="mb-4 flex items-center gap-2 text-sm text-zinc-600">
                 <HiOutlineExclamationCircle className="text-red-600" />
-                Zone C
+                Zone C (Haul Roads & CHP Siding)
               </div>
               <div className="space-y-3">
                 {equipment.filter((item) => item.zone === 'Zone C').map((item) => (

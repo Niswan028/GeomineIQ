@@ -1,0 +1,757 @@
+import React, { useState, useMemo, useCallback } from 'react';
+import {
+  HiOutlineCube,
+  HiOutlineFire,
+  HiOutlineSparkles,
+  HiOutlineShieldCheck,
+  HiOutlineDocumentText,
+  HiOutlineEye,
+  HiOutlineAdjustments,
+  HiOutlineInformationCircle,
+  HiOutlineViewList,
+  HiOutlineCheckCircle
+} from 'react-icons/hi';
+
+/**
+ * Standard CMPDI Lithological Stratigraphy for Borehole CMPDI/JHR/BH-204
+ * Proved extractable reserves: 14.85 MT across Barakar formation seams.
+ */
+export const BOREHOLE_STRATIGRAPHY_DATA = [
+  {
+    id: 'layer_alluvium',
+    name: 'Topsoil & Alluvium',
+    lithologyType: 'Alluvium',
+    formation: 'Recent / Quaternary',
+    depthFrom: 0.0,
+    depthTo: 12.5,
+    thickness: 12.5,
+    isCoal: false,
+    rockDescription: 'Loose unconsolidated surface silt, sandy loam, gravel, and weathered river alluvium.',
+    color: '#e7d8c9',
+    patternId: 'pat_alluvium',
+    density: 1.85,
+    rqd: 45
+  },
+  {
+    id: 'layer_sandstone_upper',
+    name: 'Coarse Barakar Sandstone',
+    lithologyType: 'Sandstone',
+    formation: 'Barakar Formation (Upper)',
+    depthFrom: 12.5,
+    depthTo: 42.5,
+    thickness: 30.0,
+    isCoal: false,
+    rockDescription: 'Buff yellow to pale gray, medium-to-coarse grained feldspathic sandstone with mica flakes.',
+    color: '#f6e0b5',
+    patternId: 'pat_sandstone',
+    density: 2.45,
+    rqd: 82
+  },
+  {
+    id: 'layer_seam_xviii',
+    name: 'Coal Seam-XVIII',
+    seamCode: 'Seam-XVIII',
+    lithologyType: 'Coal',
+    formation: 'Barakar Formation',
+    depthFrom: 42.5,
+    depthTo: 46.8,
+    thickness: 4.3,
+    isCoal: true,
+    grade: 'G3',
+    gcv: 5940,
+    ashPct: 18.2,
+    moisturePct: 3.8,
+    reservesMT: 3.1,
+    rockDescription: 'Bright banded vitrain-rich metallurgical coking coal with sharp upper and lower contacts.',
+    color: '#18181b',
+    patternId: 'pat_coal',
+    density: 1.34,
+    rqd: 94
+  },
+  {
+    id: 'layer_interburden_1',
+    name: 'Fine Sandstone & Carbonaceous Shale',
+    lithologyType: 'Interburden (Sandstone/Shale)',
+    formation: 'Barakar Formation',
+    depthFrom: 46.8,
+    depthTo: 78.2,
+    thickness: 31.4,
+    isCoal: false,
+    rockDescription: 'Compact gray siltstone and laminated carbonaceous shale bands with plant fossils.',
+    color: '#d6d3d1',
+    patternId: 'pat_shale',
+    density: 2.52,
+    rqd: 88
+  },
+  {
+    id: 'layer_seam_xvii',
+    name: 'Coal Seam-XVII',
+    seamCode: 'Seam-XVII',
+    lithologyType: 'Coal',
+    formation: 'Barakar Formation',
+    depthFrom: 78.2,
+    depthTo: 83.9,
+    thickness: 5.7,
+    isCoal: true,
+    grade: 'G5',
+    gcv: 5420,
+    ashPct: 22.4,
+    moisturePct: 4.1,
+    reservesMT: 4.25,
+    rockDescription: 'Semi-bright lustrous coal with clarain bands and moderate pyritic specks.',
+    color: '#18181b',
+    patternId: 'pat_coal',
+    density: 1.38,
+    rqd: 92
+  },
+  {
+    id: 'layer_interburden_2',
+    name: 'Feldspathic Sandstone Interburden',
+    lithologyType: 'Sandstone',
+    formation: 'Barakar Formation',
+    depthFrom: 83.9,
+    depthTo: 115.1,
+    thickness: 31.2,
+    isCoal: false,
+    rockDescription: 'Massive hard white-gray quartzose sandstone with cross-bedding and silica cementation.',
+    color: '#e7e5e4',
+    patternId: 'pat_sandstone',
+    density: 2.6,
+    rqd: 91
+  },
+  {
+    id: 'layer_seam_xvi',
+    name: 'Coal Seam-XVI',
+    seamCode: 'Seam-XVI',
+    lithologyType: 'Coal',
+    formation: 'Barakar Formation',
+    depthFrom: 115.1,
+    depthTo: 122.4,
+    thickness: 7.3,
+    isCoal: true,
+    grade: 'G7',
+    gcv: 4980,
+    ashPct: 26.8,
+    moisturePct: 4.5,
+    reservesMT: 5.1,
+    rockDescription: 'Major workable thick seam with dull-to-medium bright banding and high thermal yield.',
+    color: '#18181b',
+    patternId: 'pat_coal',
+    density: 1.42,
+    rqd: 96
+  },
+  {
+    id: 'layer_interburden_3',
+    name: 'Arenaceous Shale Interburden',
+    lithologyType: 'Shale',
+    formation: 'Barakar Formation',
+    depthFrom: 122.4,
+    depthTo: 160.0,
+    thickness: 37.6,
+    isCoal: false,
+    rockDescription: 'Dark gray silty shale with sideritic nodules and thin carbonaceous stringers.',
+    color: '#cbd5e1',
+    patternId: 'pat_shale',
+    density: 2.58,
+    rqd: 86
+  },
+  {
+    id: 'layer_seam_xv',
+    name: 'Coal Seam-XV',
+    seamCode: 'Seam-XV',
+    lithologyType: 'Coal',
+    formation: 'Barakar Formation',
+    depthFrom: 160.0,
+    depthTo: 168.5,
+    thickness: 8.5,
+    isCoal: true,
+    grade: 'G9',
+    gcv: 4350,
+    ashPct: 31.5,
+    moisturePct: 5.2,
+    reservesMT: 1.4,
+    rockDescription: 'Thick thermal coal horizon with durain-dominated dull matrix and high non-coking reserve.',
+    color: '#18181b',
+    patternId: 'pat_coal',
+    density: 1.48,
+    rqd: 90
+  },
+  {
+    id: 'layer_interburden_4',
+    name: 'Hard Quartzitic Sandstone',
+    lithologyType: 'Sandstone',
+    formation: 'Barakar Formation',
+    depthFrom: 168.5,
+    depthTo: 210.3,
+    thickness: 41.8,
+    isCoal: false,
+    rockDescription: 'Extremely dense siliceous sandstone with high compressive strength (> 65 MPa).',
+    color: '#d1d5db',
+    patternId: 'pat_sandstone',
+    density: 2.65,
+    rqd: 95
+  },
+  {
+    id: 'layer_seam_xiv',
+    name: 'Coal Seam-XIV',
+    seamCode: 'Seam-XIV',
+    lithologyType: 'Coal',
+    formation: 'Barakar Formation',
+    depthFrom: 210.3,
+    depthTo: 216.0,
+    thickness: 5.7,
+    isCoal: true,
+    grade: 'G11',
+    gcv: 3750,
+    ashPct: 38.0,
+    moisturePct: 5.8,
+    reservesMT: 1.0,
+    rockDescription: 'Basal Barakar seam with moderate shale intercalations and medium thermal calorific value.',
+    color: '#18181b',
+    patternId: 'pat_coal',
+    density: 1.54,
+    rqd: 89
+  },
+  {
+    id: 'layer_basement',
+    name: 'Basal Talchir Contact Sandstone',
+    lithologyType: 'Basement Contact',
+    formation: 'Talchir / Lower Barakar',
+    depthFrom: 216.0,
+    depthTo: 220.0,
+    thickness: 4.0,
+    isCoal: false,
+    rockDescription: 'Greenish-tinted basal sandstone transition zone overlying metamorphic basement.',
+    color: '#cbd5e1',
+    patternId: 'pat_shale',
+    density: 2.7,
+    rqd: 98
+  }
+];
+
+const TOTAL_DEPTH_M = 220.0;
+
+export default function BoreholeStratigraphyVisualizer({
+  compact = false,
+  showTitle = true,
+  onSelectSeam = null
+}) {
+  const [selectedLayerId, setSelectedLayerId] = useState('layer_seam_xviii');
+  const [hoveredLayerId, setHoveredLayerId] = useState(null);
+  const [viewMode, setViewMode] = useState('lithology'); // 'lithology' | 'gcv' | 'ash'
+  const [filterCoalOnly, setFilterCoalOnly] = useState(false);
+
+  const selectedLayer = useMemo(() => {
+    return BOREHOLE_STRATIGRAPHY_DATA.find((l) => l.id === selectedLayerId) || BOREHOLE_STRATIGRAPHY_DATA[2];
+  }, [selectedLayerId]);
+
+  const activeHoverLayer = useMemo(() => {
+    if (!hoveredLayerId) return null;
+    return BOREHOLE_STRATIGRAPHY_DATA.find((l) => l.id === hoveredLayerId) || null;
+  }, [hoveredLayerId]);
+
+  const displayedLayers = useMemo(() => {
+    if (!filterCoalOnly) return BOREHOLE_STRATIGRAPHY_DATA;
+    return BOREHOLE_STRATIGRAPHY_DATA.filter((l) => l.isCoal);
+  }, [filterCoalOnly]);
+
+  const coalSeamsList = useMemo(() => {
+    return BOREHOLE_STRATIGRAPHY_DATA.filter((l) => l.isCoal);
+  }, []);
+
+  const totalCoalThickness = useMemo(() => {
+    return coalSeamsList.reduce((acc, c) => acc + c.thickness, 0).toFixed(1);
+  }, [coalSeamsList]);
+
+  const totalReservesMT = useMemo(() => {
+    return coalSeamsList.reduce((acc, c) => acc + (c.reservesMT || 0), 0).toFixed(2);
+  }, [coalSeamsList]);
+
+  const handleLayerClick = useCallback((layer) => {
+    setSelectedLayerId(layer.id);
+    if (onSelectSeam && layer.isCoal) {
+      onSelectSeam(layer);
+    }
+  }, [onSelectSeam]);
+
+  // Color mapper based on viewing mode
+  const getLayerFill = useCallback((layer) => {
+    if (viewMode === 'gcv') {
+      if (!layer.isCoal) return '#e2e8f0';
+      if (layer.gcv >= 5500) return '#059669'; // Emerald (High GCV)
+      if (layer.gcv >= 5000) return '#10b981';
+      if (layer.gcv >= 4500) return '#f59e0b'; // Amber (Medium GCV)
+      if (layer.gcv >= 4000) return '#f97316';
+      return '#e11d48'; // Rose (Low GCV)
+    }
+
+    if (viewMode === 'ash') {
+      if (!layer.isCoal) return '#e2e8f0';
+      if (layer.ashPct <= 20) return '#059669'; // Low Ash (Excellent)
+      if (layer.ashPct <= 25) return '#10b981';
+      if (layer.ashPct <= 30) return '#f59e0b'; // Medium Ash
+      if (layer.ashPct <= 35) return '#f97316';
+      return '#dc2626'; // High Ash
+    }
+
+    // Default: Geological Lithology Pattern Fill
+    return `url(#${layer.patternId})`;
+  }, [viewMode]);
+
+  // SVG dimensions
+  const svgHeight = 620;
+  const svgWidth = 260;
+  const colX = 70;
+  const colWidth = 110;
+  const colHeight = 580;
+  const topY = 20;
+
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs">
+      {/* Visualizer Header */}
+      {showTitle && (
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-amber-900 border border-amber-200">
+                Borehole CMPDI/JHR/BH-204
+              </span>
+              <span className="text-xs font-bold text-slate-500">
+                Sector-VII • Jharia Coalfield (23°47'15" N, 86°24'40" E)
+              </span>
+            </div>
+            <h3 className="mt-1.5 text-lg font-extrabold text-slate-900 sm:text-xl">
+              Interactive 2D Stratigraphic Borehole Visualizer & Litholog Core
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-600 max-w-3xl">
+              Down-hole drill core profile proving <strong>{totalReservesMT} MT</strong> extractable reserves across 5 Barakar Coal Seams (XIV–XVIII). Hover or click any layer to inspect geophysical metrics, GCV calorific grade, and ash profile.
+            </p>
+          </div>
+
+          {/* Quick Metrics Badges */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-900">
+              {totalCoalThickness}m Net Coal ({((totalCoalThickness / TOTAL_DEPTH_M) * 100).toFixed(1)}%)
+            </span>
+            <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
+              92.4% Core Recovery
+            </span>
+            <span className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900">
+              {coalSeamsList.length} Proved Seams
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Control Filters Toolbar */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-bold text-slate-500 text-[11px] uppercase tracking-wider">Color Encoding:</span>
+          <button
+            onClick={() => setViewMode('lithology')}
+            className={`rounded-lg px-3 py-1 font-bold transition ${
+              viewMode === 'lithology'
+                ? 'bg-amber-700 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            Geological Lithology
+          </button>
+          <button
+            onClick={() => setViewMode('gcv')}
+            className={`rounded-lg px-3 py-1 font-bold transition ${
+              viewMode === 'gcv'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            GCV Energy Heatmap
+          </button>
+          <button
+            onClick={() => setViewMode('ash')}
+            className={`rounded-lg px-3 py-1 font-bold transition ${
+              viewMode === 'ash'
+                ? 'bg-rose-700 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            Ash Content Profile
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setFilterCoalOnly(!filterCoalOnly)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-bold transition ${
+              filterCoalOnly
+                ? 'border-amber-400 bg-amber-100 text-amber-900'
+                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <HiOutlineViewList className="text-sm" />
+            <span>{filterCoalOnly ? 'Showing Coal Seams Only' : 'Show All Lithological Units'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main 2D Stratigraphic Canvas Layout */}
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* SVG Stratigraphic Drill-Core Column (Left 5 Cols) */}
+        <div className="lg:col-span-5 flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-50/60 p-4 relative">
+          <div className="w-full flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase pb-2 border-b border-slate-200">
+            <span>Depth (m)</span>
+            <span>Stratigraphic Column (0 – 220m)</span>
+            <span>Target Seam</span>
+          </div>
+
+          <div className="relative mt-2 w-full flex justify-center">
+            <svg
+              viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+              className="w-full max-w-[320px] select-none cursor-pointer overflow-visible drop-shadow-xs"
+            >
+              {/* SVG Texture Patterns */}
+              <defs>
+                {/* Coal Texture: Onyx Slate with Vitrain Bands */}
+                <pattern id="pat_coal" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <rect width="10" height="10" fill="#18181b" />
+                  <line x1="0" y1="2" x2="10" y2="2" stroke="#27272a" strokeWidth="1" />
+                  <line x1="0" y1="7" x2="10" y2="7" stroke="#3f3f46" strokeWidth="1" />
+                </pattern>
+
+                {/* Sandstone Texture: Warm Sand with Speckled Stipple */}
+                <pattern id="pat_sandstone" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <rect width="12" height="12" fill="#fef3c7" />
+                  <circle cx="2" cy="2" r="0.8" fill="#d97706" opacity="0.6" />
+                  <circle cx="8" cy="4" r="0.7" fill="#b45309" opacity="0.6" />
+                  <circle cx="4" cy="9" r="0.9" fill="#d97706" opacity="0.6" />
+                  <circle cx="10" cy="10" r="0.7" fill="#92400e" opacity="0.6" />
+                </pattern>
+
+                {/* Shale Texture: Gray with Horizontal Striations */}
+                <pattern id="pat_shale" width="10" height="8" patternUnits="userSpaceOnUse">
+                  <rect width="10" height="8" fill="#e2e8f0" />
+                  <line x1="0" y1="2" x2="6" y2="2" stroke="#64748b" strokeWidth="0.8" strokeDasharray="3 2" />
+                  <line x1="4" y1="6" x2="10" y2="6" stroke="#64748b" strokeWidth="0.8" strokeDasharray="3 2" />
+                </pattern>
+
+                {/* Alluvium Texture: Sandy Beige with Small Pebbles */}
+                <pattern id="pat_alluvium" width="14" height="14" patternUnits="userSpaceOnUse">
+                  <rect width="14" height="14" fill="#ffedd5" />
+                  <circle cx="3" cy="3" r="1.2" fill="#c2410c" opacity="0.5" />
+                  <circle cx="9" cy="8" r="1.4" fill="#ea580c" opacity="0.4" />
+                  <circle cx="5" cy="11" r="0.8" fill="#9a3412" opacity="0.6" />
+                </pattern>
+              </defs>
+
+              {/* Depth Scale on Left */}
+              <g className="depth-scale text-[9px] font-mono font-bold fill-slate-500">
+                {[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220].map((d) => {
+                  const y = topY + (d / TOTAL_DEPTH_M) * colHeight;
+                  return (
+                    <g key={d}>
+                      <text x="50" y={y + 3} textAnchor="end">{d}m</text>
+                      <line x1="54" y1={y} x2="62" y2={y} stroke="#94a3b8" strokeWidth="1.2" />
+                    </g>
+                  );
+                })}
+                {/* Secondary Ticks every 10m */}
+                {[10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210].map((d) => {
+                  const y = topY + (d / TOTAL_DEPTH_M) * colHeight;
+                  return (
+                    <line key={`sub_${d}`} x1="58" y1={y} x2="62" y2={y} stroke="#cbd5e1" strokeWidth="1" />
+                  );
+                })}
+              </g>
+
+              {/* Main Column Border & Background */}
+              <rect
+                x={colX}
+                y={topY}
+                width={colWidth}
+                height={colHeight}
+                fill="#f8fafc"
+                stroke="#64748b"
+                strokeWidth="1.5"
+                rx="3"
+              />
+
+              {/* Stratigraphic Layers */}
+              {BOREHOLE_STRATIGRAPHY_DATA.map((layer) => {
+                const y = topY + (layer.depthFrom / TOTAL_DEPTH_M) * colHeight;
+                const h = (layer.thickness / TOTAL_DEPTH_M) * colHeight;
+                const isSelected = selectedLayerId === layer.id;
+                const isHovered = hoveredLayerId === layer.id;
+
+                return (
+                  <g
+                    key={layer.id}
+                    onClick={() => handleLayerClick(layer)}
+                    onMouseEnter={() => setHoveredLayerId(layer.id)}
+                    onMouseLeave={() => setHoveredLayerId(null)}
+                    className="transition-all"
+                  >
+                    {/* Layer Core Slice */}
+                    <rect
+                      x={colX}
+                      y={y}
+                      width={colWidth}
+                      height={h}
+                      fill={getLayerFill(layer)}
+                      stroke={
+                        isSelected
+                          ? '#f59e0b'
+                          : isHovered
+                          ? '#0284c7'
+                          : layer.isCoal
+                          ? '#0f172a'
+                          : '#94a3b8'
+                      }
+                      strokeWidth={isSelected ? '2.5' : isHovered ? '2' : '0.8'}
+                      opacity={isSelected || isHovered ? 1 : 0.95}
+                    />
+
+                    {/* Coal Seam Indicator Band & Label inside column if height allows */}
+                    {layer.isCoal && h >= 10 && (
+                      <text
+                        x={colX + colWidth / 2}
+                        y={y + h / 2 + 3.5}
+                        textAnchor="middle"
+                        fill="#ffffff"
+                        fontSize={h > 18 ? '9.5' : '8'}
+                        fontFamily="sans-serif"
+                        fontWeight="bold"
+                        pointerEvents="none"
+                      >
+                        {layer.seamCode}
+                      </text>
+                    )}
+
+                    {/* Callout Pointer for Coal Seams on the Right */}
+                    {layer.isCoal && (
+                      <g className="pointer-events-none">
+                        <line
+                          x1={colX + colWidth}
+                          y1={y + h / 2}
+                          x2={colX + colWidth + 14}
+                          y2={y + h / 2}
+                          stroke={isSelected ? '#d97706' : '#64748b'}
+                          strokeWidth={isSelected ? '2' : '1.2'}
+                        />
+                        <circle
+                          cx={colX + colWidth + 14}
+                          cy={y + h / 2}
+                          r={isSelected ? 3.5 : 2.5}
+                          fill={isSelected ? '#d97706' : '#475569'}
+                        />
+                        <text
+                          x={colX + colWidth + 20}
+                          y={y + h / 2 + 3.5}
+                          fill={isSelected ? '#92400e' : '#1e293b'}
+                          fontSize="9.5"
+                          fontFamily="sans-serif"
+                          fontWeight={isSelected ? '900' : '700'}
+                        >
+                          {layer.seamCode} ({layer.grade})
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Cursor Depth Marker when Hovered */}
+              {activeHoverLayer && (
+                <g className="pointer-events-none">
+                  <line
+                    x1={colX - 8}
+                    y1={topY + (activeHoverLayer.depthFrom / TOTAL_DEPTH_M) * colHeight}
+                    x2={colX + colWidth + 8}
+                    y2={topY + (activeHoverLayer.depthFrom / TOTAL_DEPTH_M) * colHeight}
+                    stroke="#dc2626"
+                    strokeWidth="1.2"
+                    strokeDasharray="2 2"
+                  />
+                  <line
+                    x1={colX - 8}
+                    y1={topY + (activeHoverLayer.depthTo / TOTAL_DEPTH_M) * colHeight}
+                    x2={colX + colWidth + 8}
+                    y2={topY + (activeHoverLayer.depthTo / TOTAL_DEPTH_M) * colHeight}
+                    stroke="#dc2626"
+                    strokeWidth="1.2"
+                    strokeDasharray="2 2"
+                  />
+                </g>
+              )}
+            </svg>
+          </div>
+
+          <p className="mt-3 text-[11px] text-slate-400 text-center">
+            Click any stratum to inspect geophysical parameters and core analysis.
+          </p>
+        </div>
+
+        {/* Detailed Stratigraphic Inspector & Core Analysis (Right 7 Cols) */}
+        <div className="lg:col-span-7 space-y-5">
+          {/* Active Layer Intelligence Card */}
+          <div className={`rounded-2xl border p-5 shadow-xs transition-all ${
+            selectedLayer.isCoal
+              ? 'border-amber-300 bg-gradient-to-br from-amber-50/70 via-white to-amber-50/30'
+              : 'border-slate-200 bg-white'
+          }`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase ${
+                    selectedLayer.isCoal
+                      ? 'bg-amber-200 text-amber-950'
+                      : 'bg-slate-200 text-slate-800'
+                  }`}>
+                    {selectedLayer.lithologyType}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500">{selectedLayer.formation}</span>
+                </div>
+                <h4 className="mt-1 text-base font-black text-slate-900 sm:text-lg">
+                  {selectedLayer.name}
+                </h4>
+              </div>
+
+              {selectedLayer.isCoal && (
+                <div className="flex items-center gap-2 self-start sm:self-center">
+                  <span className="rounded-xl border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-black text-amber-950 shadow-2xs">
+                    Grade {selectedLayer.grade}
+                  </span>
+                  <span className="rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-950 shadow-2xs">
+                    {selectedLayer.gcv} kcal/kg
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Depth & Dimensional Parameters Grid */}
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5">
+                <p className="text-[10px] font-bold text-slate-500 uppercase">Depth Range</p>
+                <p className="mt-0.5 text-sm font-extrabold text-slate-900">
+                  {selectedLayer.depthFrom.toFixed(2)}m – {selectedLayer.depthTo.toFixed(2)}m
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5">
+                <p className="text-[10px] font-bold text-slate-500 uppercase">True Thickness</p>
+                <p className="mt-0.5 text-sm font-extrabold text-slate-900">
+                  {selectedLayer.thickness.toFixed(2)} m
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5">
+                <p className="text-[10px] font-bold text-slate-500 uppercase">Rock Quality (RQD)</p>
+                <p className="mt-0.5 text-sm font-extrabold text-emerald-700">
+                  {selectedLayer.rqd}% (Competent)
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5">
+                <p className="text-[10px] font-bold text-slate-500 uppercase">Bulk Density</p>
+                <p className="mt-0.5 text-sm font-extrabold text-slate-800">
+                  {selectedLayer.density} g/cm³
+                </p>
+              </div>
+            </div>
+
+            {/* Coal Quality Gauges (Only if Coal Seam) */}
+            {selectedLayer.isCoal && (
+              <div className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-amber-950 flex items-center gap-1.5">
+                    <HiOutlineFire className="text-amber-700 text-sm" />
+                    Gross Calorific Value (GCV)
+                  </span>
+                  <span className="font-black text-amber-900">{selectedLayer.gcv} kcal/kg</span>
+                </div>
+                {/* GCV Bar relative to 6,000 kcal */}
+                <div className="h-2 w-full rounded-full bg-amber-200/80 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-amber-600 transition-all duration-500"
+                    style={{ width: `${Math.min(100, (selectedLayer.gcv / 6500) * 100)}%` }}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase">Ash Content:</span>
+                    <p className="font-black text-slate-800">{selectedLayer.ashPct}%</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase">Moisture:</span>
+                    <p className="font-black text-slate-800">{selectedLayer.moisturePct}%</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase">Proved Reserves:</span>
+                    <p className="font-black text-emerald-800">{selectedLayer.reservesMT} MT</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Petrographic & Lithological Description */}
+            <div className="mt-4 text-xs text-slate-600">
+              <p className="font-bold text-slate-700 uppercase text-[10px] tracking-wider mb-1">
+                Petrographic Observation & Lithological Matrix:
+              </p>
+              <p className="rounded-xl border border-slate-100 bg-slate-50 p-3 leading-relaxed">
+                {selectedLayer.rockDescription}
+              </p>
+            </div>
+
+            {/* Evidentiary Certification Footnote */}
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+              <div className="flex items-center gap-1.5">
+                <HiOutlineDocumentText className="text-emerald-700 text-sm" />
+                <span>Source: <strong className="text-slate-800 font-semibold">cmpdi_borehole_scanned.pdf</strong> (Page 1)</span>
+              </div>
+              <div className="flex items-center gap-1 text-emerald-800 font-bold">
+                <HiOutlineShieldCheck className="text-emerald-600" />
+                <span>Certified by Dr. S. K. Mukherjee (CMPDI RI-II)</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Seam Switcher Strip (All 5 Coal Horizons) */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700 uppercase mb-3">
+              <div className="flex items-center gap-1.5">
+                <HiOutlineCube className="text-amber-700 text-base" />
+                <span>All Proved Coal Seam Horizons (XIV to XVIII)</span>
+              </div>
+              <span className="text-[10px] text-slate-400 font-semibold">5 Productive Seams</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              {coalSeamsList.map((seam) => {
+                const isSelected = selectedLayerId === seam.id;
+                return (
+                  <button
+                    key={seam.id}
+                    onClick={() => handleLayerClick(seam)}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      isSelected
+                        ? 'border-amber-400 bg-amber-50 shadow-xs'
+                        : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-slate-900">{seam.seamCode}</span>
+                      <span className="text-[9px] font-extrabold text-amber-800">{seam.grade}</span>
+                    </div>
+                    <p className="mt-1 text-[11px] font-bold text-emerald-800">{seam.gcv} kcal</p>
+                    <p className="text-[10px] text-slate-500">{seam.thickness}m • {seam.ashPct}% ash</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

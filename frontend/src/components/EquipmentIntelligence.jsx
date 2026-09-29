@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom';
 import { HiOutlineCpuChip, HiOutlineExclamationTriangle, HiOutlineDocumentText, HiOutlineShieldCheck } from 'react-icons/hi2';
 
-export default function EquipmentIntelligence({ equipment = 'Hydraulic Pump P-204', onClose }) {
-  const assetId = typeof equipment === 'string' ? equipment : equipment?.name || equipment?.id || 'Pump-04';
+export default function EquipmentIntelligence({ equipment = 'HEMM Dragline DL-204', onClose }) {
+  const assetId = typeof equipment === 'string' ? equipment : equipment?.name || equipment?.assetId || equipment?.id || 'DL-204';
+  const displayName = typeof equipment === 'string' ? equipment : equipment?.name || 'HEMM Dragline DL-204';
   return (
     <div className="rounded-[1.75rem] border border-zinc-200 bg-white p-6 shadow-[0_20px_70px_rgba(15,23,42,0.06)]">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-zinc-500">Equipment Profile</p>
-          <h3 className="mt-2 text-2xl font-semibold text-zinc-900">{equipment}</h3>
-          <p className="mt-2 text-sm text-zinc-600">Automotive manufacturing plant · hydraulic circulation line</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-zinc-500">HEMM Fleet Profile</p>
+          <h3 className="mt-2 text-2xl font-semibold text-zinc-900">{displayName}</h3>
+          <p className="mt-2 text-sm text-zinc-600">SECL Gevra Opencast Project · Overburden Bench #3</p>
         </div>
         {onClose && (
           <button type="button" onClick={onClose} className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700 transition hover:border-emerald-300 hover:text-emerald-700">
@@ -25,7 +26,7 @@ export default function EquipmentIntelligence({ equipment = 'Hydraulic Pump P-20
             <span className="text-sm font-semibold uppercase tracking-[0.24em]">Health Score</span>
           </div>
           <p className="mt-3 text-4xl font-semibold text-zinc-900">72%</p>
-          <p className="mt-2 text-sm text-zinc-600">Wear pattern indicates elevated degradation on the bearing assembly.</p>
+          <p className="mt-2 text-sm text-zinc-600">Wear pattern indicates elevated outer strand elongation on hoist wire rope.</p>
         </div>
         <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
           <div className="flex items-center gap-2 text-red-600">
@@ -33,7 +34,7 @@ export default function EquipmentIntelligence({ equipment = 'Hydraulic Pump P-20
             <span className="text-sm font-semibold uppercase tracking-[0.24em]">Risk</span>
           </div>
           <p className="mt-3 text-4xl font-semibold text-zinc-900">High</p>
-          <p className="mt-2 text-sm text-zinc-600">Failure probability increased due to delayed maintenance.</p>
+          <p className="mt-2 text-sm text-zinc-600">Failure probability increased due to overdue 500-hour DGMS wire rope inspection.</p>
         </div>
       </div>
 
@@ -50,21 +51,21 @@ export default function EquipmentIntelligence({ equipment = 'Hydraulic Pump P-20
             <span className="text-sm font-semibold uppercase tracking-[0.24em]">Failure History</span>
           </div>
           <ul className="mt-4 space-y-3 text-sm text-zinc-700">
-            <li>2024 · Bearing failure during peak production window</li>
-            <li>2025 · Minor leakage issue traced to seal wear</li>
-            <li>2026 · Overheating detected during inspection cycle</li>
+            <li>2024 · Hoist rope surface micro-fracture during heavy monsoon bench extraction</li>
+            <li>2025 · Hydraulic crowd motor pressure spike resolved via filter replacement</li>
+            <li>2026 · Bucket shear pin deformation noted during 500-hr shift overhaul</li>
           </ul>
         </div>
         <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
           <div className="flex items-center gap-2 text-emerald-700">
             <HiOutlineShieldCheck className="text-lg" />
-            <span className="text-sm font-semibold uppercase tracking-[0.24em]">Recommendation</span>
+            <span className="text-sm font-semibold uppercase tracking-[0.24em]">DGMS Statutory Action</span>
           </div>
           <p className="mt-4 text-sm leading-7 text-zinc-700">
-            Replace the bearing assembly before the next production cycle and verify the related maintenance checklist.
+            Initiate ultrasonic NDT testing on boom hoist rope and calibrate hydraulic tensioners under CMR 2017 Reg 181.
           </p>
           <div className="mt-4 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-600">
-            Connected Documents: 18 · AI Prediction: Maintenance required within 48 hours
+            Connected Documents: 6 · DGMS Statutory Action: Overhaul due within 48 operating hours
           </div>
         </div>
       </div>

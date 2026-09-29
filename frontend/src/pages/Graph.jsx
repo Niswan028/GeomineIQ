@@ -5,6 +5,7 @@ import 'reactflow/dist/style.css';
 import api from '../api/client';
 import GraphInsight from '../components/GraphInsight';
 import GraphIntelligencePanel from '../components/GraphIntelligencePanel';
+import BoreholeStratigraphyVisualizer from '../components/BoreholeStratigraphyVisualizer';
 import {
   HiOutlineAdjustments,
   HiOutlineArrowsExpand,
@@ -19,7 +20,8 @@ import {
   HiOutlineChartBar,
   HiOutlineViewGrid,
   HiOutlineCheckCircle,
-  HiOutlineExclamation
+  HiOutlineExclamation,
+  HiOutlineCube
 } from 'react-icons/hi';
 import {
   ResponsiveContainer,
@@ -557,6 +559,21 @@ export default function Graph() {
             Live Charts
           </span>
         </button>
+
+        <button
+          onClick={() => setActiveTab('stratigraphy')}
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 text-xs font-bold transition-all ${
+            activeTab === 'stratigraphy'
+              ? 'border-amber-600 text-amber-900 bg-amber-50/60'
+              : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
+          }`}
+        >
+          <HiOutlineCube className="text-base text-amber-700" />
+          <span>2D Borehole Stratigraphy</span>
+          <span className="rounded-md bg-amber-200 text-amber-950 px-1.5 py-0.5 text-[9px] font-bold">
+            BH-204 Core
+          </span>
+        </button>
       </div>
 
       {/* VIEW 1: INTERACTIVE KNOWLEDGE CANVAS */}
@@ -694,6 +711,16 @@ export default function Graph() {
                         {selectedEntity.insight || 'Directly correlated with CMPDI exploration archive and CIL FY 2024-25 parliamentary reply.'}
                       </p>
                     </div>
+
+                    {(selectedEntity.label?.includes('Borehole') || selectedEntity.label?.includes('Seam') || (selectedEntity.type || '').toLowerCase().includes('seam') || (selectedEntity.type || '').toLowerCase().includes('geological')) && (
+                      <button
+                        onClick={() => setActiveTab('stratigraphy')}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-amber-700 transition"
+                      >
+                        <HiOutlineCube className="text-sm" />
+                        <span>Inspect in 2D Stratigraphic Visualizer &rarr;</span>
+                      </button>
+                    )}
                   </div>
                 ) : selectedEdge ? (
                   <div className="mt-4 space-y-3">
@@ -759,6 +786,12 @@ export default function Graph() {
                   className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition"
                 >
                   View KPI Charts &rarr;
+                </button>
+                <button
+                  onClick={() => setActiveTab('stratigraphy')}
+                  className="rounded-xl border border-amber-400 bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-200 transition"
+                >
+                  View 2D Borehole Core &rarr;
                 </button>
               </div>
             </div>
@@ -1209,6 +1242,13 @@ export default function Graph() {
               </ResponsiveContainer>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* VIEW 4: INTERACTIVE 2D STRATIGRAPHIC BOREHOLE VISUALIZER */}
+      {activeTab === 'stratigraphy' && (
+        <div className="space-y-6 animate-fade-in">
+          <BoreholeStratigraphyVisualizer />
         </div>
       )}
     </div>

@@ -2,25 +2,25 @@ import { useMemo, useState } from 'react';
 import { HiOutlineCheckCircle, HiOutlineDocumentText, HiOutlineLightBulb, HiOutlineShieldCheck, HiOutlineSparkles } from 'react-icons/hi2';
 
 const steps = [
-  'Reading industrial documents',
-  'Extracting equipment entities',
-  'Finding historical failures',
-  'Checking compliance context',
-  'Building the knowledge graph'
+  'Reading DGMS & operational documents',
+  'Extracting HEMM equipment entities',
+  'Correlating historical failure records',
+  'Checking CMR 2017 compliance context',
+  'Building the mining knowledge graph'
 ];
 
 const scenario = {
-  equipment: 'Hydraulic Pump P-204',
+  equipment: 'HEMM Dragline DL-204 (Marion 96/24)',
   risk: 'HIGH',
   confidence: '92%',
   reasons: [
-    'Bearing degradation detected in maintenance history',
-    'Inspection interval exceeded for the current shift',
-    'Similar failure pattern found in prior incidents',
-    'Safety procedure gap identified in linked records'
+    'Boom hoist wire rope surface micro-fracture detected in shift log',
+    'Statutory 500-hour DGMS rope inspection window exceeded',
+    'Similar rope elongation pattern identified in prior Gevra incident',
+    'CMR 2017 Reg 181 safety protocol deviation found in logs'
   ],
-  recommendation: 'Replace the bearing assembly before the next production cycle.',
-  evidence: ['Maintenance_Manual.pdf', 'Inspection_Report.pdf', 'Failure_History.pdf']
+  recommendation: 'Perform ultrasonic non-destructive testing (NDT) on hoist wire rope and calibrate hydraulic tensioners before next bench cut.',
+  evidence: ['DGMS_Circular_04_2021_HEMM.pdf', 'Gevra_Dragline_Shift_Maintenance_Log.pdf', 'Overburden_Bench3_Inspection.pdf']
 };
 
 export default function AIInvestigation({ isOpen = false, onClose }) {
@@ -43,7 +43,7 @@ export default function AIInvestigation({ isOpen = false, onClose }) {
               <HiOutlineSparkles className="text-base" />
               AI Investigation Mode
             </div>
-            <h2 className="mt-4 text-2xl font-semibold text-zinc-950 sm:text-3xl">Industrial investigation in progress</h2>
+            <h2 className="mt-4 text-2xl font-semibold text-zinc-950 sm:text-3xl">HEMM root cause investigation in progress</h2>
             <p className="mt-2 max-w-2xl text-sm text-zinc-600 sm:text-base">
               GeoMineIQ is tracing the CMPDI/CIL opencast mining scenario around Heavy Earth Moving Machinery (HEMM) Dragline DL-204 to surface the root cause and recommended statutory action.
             </p>
@@ -79,9 +79,9 @@ export default function AIInvestigation({ isOpen = false, onClose }) {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 text-emerald-700">
                       <HiOutlineDocumentText className="text-lg" />
-                      <span className="text-sm font-medium">Analyzing factory knowledge for the selected asset.</span>
+                      <span className="text-sm font-medium">Analyzing mine & HEMM fleet operational knowledge for the selected asset.</span>
                     </div>
-                    {['Reading documents', 'Extracting equipment entities', 'Finding historical failures'].map((item) => (
+                    {['Reading DGMS & operational documents', 'Extracting HEMM equipment entities', 'Correlating historical failure records'].map((item) => (
                       <div key={item} className="flex items-center gap-2 text-sm text-zinc-700">
                         <HiOutlineCheckCircle className="text-emerald-700" />
                         {item}

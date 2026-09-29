@@ -3,7 +3,7 @@ import React from 'react';
 const DEFAULT_EVENTS = [
   {
     title: 'Risk Identified',
-    desc: 'Pump-04 abnormal pressure detected'
+    desc: 'HEMM Dragline DL-204 hoist cable strain detected'
   },
   {
     title: 'Recommendation Generated',

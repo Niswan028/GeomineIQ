@@ -18,14 +18,14 @@ const demoSteps = [
 ];
 
 const demoDiscovery = {
-  equipment: 'Pump-04',
+  equipment: 'HEMM Dragline DL-204',
   riskLevel: 'HIGH',
   confidence: '92%',
   reasons: [
-    'Previous failure pattern detected',
-    'Maintenance overdue',
-    'Similar incident found in historical records',
-    'Compliance procedure gap detected'
+    'Boom hoist wire rope surface micro-fracture detected',
+    'Mandatory 500-hour DGMS rope inspection overdue',
+    'Similar rope elongation pattern identified in historical shift logs',
+    'CMR 2017 Reg 181 safety protocol deviation detected'
   ]
 };
 

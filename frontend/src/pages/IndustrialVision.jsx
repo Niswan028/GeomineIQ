@@ -5,36 +5,37 @@ import VisionIntelligencePanel from '../components/VisionIntelligencePanel';
 const demoAnalysis = {
   source: 'demo',
   pipeline: [
-    { title: 'Image Received', description: 'Engineering drawing ingested into the workspace.' },
-    { title: 'Object Detection', description: 'Symbols and equipment silhouettes are recognized.' },
-    { title: 'Equipment Identification', description: 'Pumps, valves, and process lines are labeled.' },
-    { title: 'Relationship Extraction', description: 'Connections between assets are inferred.' },
-    { title: 'Knowledge Graph Update', description: 'New nodes and relationships are prepared.' }
+    { title: 'Mine Plan Ingested', description: 'Geological outcrop and opencast working plan rasterized at 250 DPI.' },
+    { title: 'Feature Detection', description: 'Borehole drill collars, seam sub-crop traces, and bench toes identified.' },
+    { title: 'Stratigraphic Extraction', description: 'Barakar Formation seams (XVIII, XVII, XVI, XIV) mapped to depth contours.' },
+    { title: 'Boundary Verification', description: 'Statutory leasehold and DGMS safe bench slope limits evaluated.' },
+    { title: 'Knowledge Graph Link', description: 'Entities linked to BH-204 litholog and CIL production database.' }
   ],
   components: [
-    { name: 'Pump P-101', type: 'Centrifugal Pump', status: 'Identified', details: 'Primary process circulation unit' },
-    { name: 'Valve V-202', type: 'Control Valve', status: 'Identified', details: 'Pressure regulation element' },
-    { name: 'Pipeline L-55', type: 'Process Line', status: 'Identified', details: 'Interconnects upstream and downstream units' }
+    { name: 'Borehole Collar BH-204', type: 'Exploration Drill Hole', status: 'Identified', details: 'Location 23°47\'15" N, 86°24\'40" E, Jharia Sector-VII' },
+    { name: 'Seam-XVIII Sub-crop', type: 'Coal Seam Boundary', status: 'Identified', details: 'Depth 42.5m - 46.2m, Thickness 3.7m, GCV 5,020 kcal/kg' },
+    { name: 'Overburden Bench OB-03', type: 'Opencast Working Bench', status: 'Identified', details: 'Slope angle 26° within DGMS safe working limit' },
+    { name: 'Haul Road Ramp #2', type: 'Haulage Corridor', status: 'Identified', details: 'Width 30m, connecting Gevra OC face to In-pit Crusher' }
   ],
   relationships: [
     {
-      label: 'Pump P-101 → Pipeline L-55 → Storage Tank T-01',
-      explanation: 'AI identified connected equipment based on drawing symbols, labels and continuity.'
+      label: 'Borehole BH-204 → Seam-XVIII Sub-crop → Overburden Bench OB-03 → Haul Road #2',
+      explanation: 'AI spatially linked borehole lithology depth markers with active overburden excavation crests and transport routes.'
     }
   ],
   insights: [
     {
-      title: 'AI Discovery',
-      description: 'Pump P-101 is connected to a pressure valve with no recent maintenance record found.',
-      recommendation: 'Review maintenance history.'
+      title: 'DGMS Statutory Buffer Observation',
+      description: 'Overburden Bench OB-03 toe line is within 45m of statutory boundary buffer zone.',
+      recommendation: 'Verify laser slope stability monitoring telemetry per DGMS Circular 03/2026.'
     }
   ],
   integration: {
-    nodesAdded: 12,
-    relationshipsAdded: 25,
-    documentsLinked: 5
+    nodesAdded: 14,
+    relationshipsAdded: 28,
+    documentsLinked: 6
   },
-  summary: 'Vision intelligence mapped the piping diagram into structured operational knowledge and highlighted a probable maintenance gap.'
+  summary: 'Vision intelligence extracted spatial stratigraphy, borehole collar coordinates, and bench slope boundaries into verified geological operational knowledge.'
 };
 
 export default function IndustrialVision() {

@@ -38,7 +38,7 @@ const defaultReasons = [
 ];
 
 export default function AIReasoningPanel({
-  prediction = { equipment: 'Pump-04', risk: 'HIGH', confidence: '92%' },
+  prediction = { equipment: 'DL-204', risk: 'HIGH', confidence: '92%' },
   reasons = defaultReasons,
   evidenceSources = ['Maintenance_Report.pdf', 'Inspection_Record.pdf', 'Incident_History.pdf'],
   recommendation = {
@@ -88,7 +88,7 @@ export default function AIReasoningPanel({
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-zinc-200 bg-white p-4">
               <p className="text-xs uppercase tracking-[0.24em] text-zinc-500">Equipment</p>
-              <p className="mt-2 text-lg font-semibold text-zinc-900">{prediction.equipment || 'Pump-04'}</p>
+              <p className="mt-2 text-lg font-semibold text-zinc-900">{prediction.equipment || 'DL-204'}</p>
             </div>
             <div className="rounded-2xl border border-zinc-200 bg-white p-4">
               <p className="text-xs uppercase tracking-[0.24em] text-zinc-500">Risk</p>

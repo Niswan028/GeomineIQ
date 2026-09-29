@@ -12,29 +12,29 @@ import {
 } from 'react-icons/hi2';
 
 const investigationSteps = [
-  'Reading industrial documents',
-  'Extracting equipment entities',
-  'Finding historical failures',
-  'Connecting knowledge graph',
-  'Checking compliance rules'
+  'Reading DGMS statutory & shift documents',
+  'Extracting HEMM fleet entities',
+  'Finding historical opencast failure logs',
+  'Connecting mining knowledge graph',
+  'Checking CMR 2017 & DGMS compliance'
 ];
 
 const scenario = {
-  factory: 'Automotive Manufacturing Plant',
-  equipment: 'Hydraulic Pump P-204',
+  mineSite: 'SECL Gevra Opencast Project (Mega OC)',
+  equipment: 'HEMM Dragline DL-204 (Marion 96/24)',
   risk: 'HIGH',
   confidence: '92%',
   reasons: [
-    'Three previous failure records detected',
-    'Maintenance interval exceeded for the current cycle',
-    'Similar incident pattern detected in historical records',
-    'Safety procedure mismatch found in linked documentation'
+    'Three previous boom suspension hoist cable stress alerts detected',
+    'Mandatory 500-hour DGMS wire rope inspection interval exceeded',
+    'Similar dragline bucket shear-pin failure pattern in historical shift logs',
+    'DGMS Circular No. 04 of 2021 compliance gap in linked inspection certificate'
   ],
-  sources: ['Maintenance_Report.pdf', 'Inspection_Report.pdf', 'Failure_History.pdf'],
-  recommendation: 'Replace the bearing assembly before the next production cycle.',
-  complianceStatus: 'Attention Required',
-  complianceIssue: 'Maintenance evidence is incomplete for the latest inspection.',
-  complianceRecommendation: 'Update the safety documentation and attach the latest inspection evidence.'
+  sources: ['DGMS_Circular_04_2021_HEMM.pdf', 'Gevra_Dragline_Shift_Maintenance_Log.pdf', 'Overburden_Bench3_Inspection.pdf'],
+  recommendation: 'Perform ultrasonic non-destructive testing (NDT) on hoist wire rope and recalibrate hydraulic pressure limiters before next bench cut.',
+  complianceStatus: 'DGMS Review Required',
+  complianceIssue: 'Wire rope test certificate not countersigned by Certificated Mechanical Engineer under CMR 2017 Reg 181.',
+  complianceRecommendation: 'Execute NDT test, record tension elongation metrics, and submit Form IV to DGMS Bilaspur circle.'
 };
 
 function StepItem({ label, index, status }) {
@@ -153,8 +153,8 @@ export default function AIInvestigationMode({ isOpen = false, onClose }) {
                       <div className="rounded-[1.25rem] border border-zinc-200 bg-zinc-50 p-5">
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div>
-                            <p className="text-xs uppercase tracking-[0.24em] text-zinc-600">Factory</p>
-                            <p className="mt-2 text-xl font-semibold text-zinc-900">{scenario.factory}</p>
+                            <p className="text-xs uppercase tracking-[0.24em] text-zinc-600">Mine Site</p>
+                            <p className="mt-2 text-xl font-semibold text-zinc-900">{scenario.mineSite}</p>
                           </div>
                           <div>
                             <p className="text-xs uppercase tracking-[0.24em] text-zinc-600">Equipment</p>
@@ -217,7 +217,7 @@ export default function AIInvestigationMode({ isOpen = false, onClose }) {
                         <div className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-700">
                           <p className="font-semibold text-zinc-900">Focused source</p>
                           <p className="mt-2">{selectedSource}</p>
-                          <p className="mt-2 text-zinc-600">The investigation engine linked this evidence to the pump failure pattern and the delayed maintenance cycle.</p>
+                          <p className="mt-2 text-zinc-600">The investigation engine linked this evidence to the dragline hoist rope fatigue pattern and the delayed 500-hour DGMS maintenance cycle.</p>
                         </div>
                       </div>
                     </div>

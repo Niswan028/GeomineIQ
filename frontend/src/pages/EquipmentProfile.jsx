@@ -19,14 +19,22 @@ const SEVERITY_BADGE = {
 };
 
 const STATIC_REASONS = [
-  { type: 'check', title: 'Failure history detected', explanation: 'Historical records indicate repeated disturbances around the same operating window.' },
-  { type: 'alert', title: 'Maintenance interval exceeded', explanation: 'The maintenance window is now outside the recommended service cadence.' },
-  { type: 'shield', title: 'Pattern similarity identified', explanation: 'The current profile maps to prior incidents with similar failure signatures.' },
-  { type: 'document', title: 'Inspection remarks show deviation', explanation: 'Recent inspection notes referenced abnormal operating conditions and risk warnings.' }
+  { type: 'check', title: 'HEMM shift fatigue detected', explanation: 'Historical shift logs indicate repeated stress events during heavy overburden excavation cycles.' },
+  { type: 'alert', title: 'DGMS inspection window exceeded', explanation: 'The statutory 500-hour safety inspection cycle under CMR 2017 Reg 181 is overdue.' },
+  { type: 'shield', title: 'DGMS circular pattern match', explanation: 'Current telemetry maps to prior failure signatures documented in DGMS Tech Circulars.' },
+  { type: 'document', title: 'Shift log remarks show deviation', explanation: 'Recent shift engineer remarks noted abnormal vibration and hydraulic pressure drops.' }
 ];
 
-const STATIC_NODES = ['Equipment', 'Maintenance History', 'Incident Records', 'Compliance Rules'];
-const STATIC_RECOMMENDATION = { action: 'Schedule preventive inspection.', priority: 'HIGH', expectedOutcome: 'Reduce probability of unexpected failure.' };
+const STATIC_NODES = ['HEMM Equipment', 'DGMS Maintenance History', 'CMR 2017 Regulations', 'Incident Dossiers'];
+const STATIC_RECOMMENDATION = { action: 'Initiate DGMS pre-shift ultrasonic NDT inspection and calibrate hydraulic tensioners.', priority: 'HIGH', expectedOutcome: 'Prevent catastrophic wire rope / mechanical failure and maintain statutory opencast safety.' };
+
+const HEMM_QUICK_CHIPS = [
+  { label: 'DL-204 (Dragline)', tag: 'DL-204' },
+  { label: 'DMP-777D (CAT Haul Dumper)', tag: 'DMP-777D' },
+  { label: 'SHV-02 (Electric Rope Shovel)', tag: 'SHV-02' },
+  { label: 'WT-08 (Water Sprinkler)', tag: 'WT-08' },
+  { label: 'CHP-CR-01 (Feeder Breaker)', tag: 'CHP-CR-01' }
+];
 
 const SeverityBadge = React.memo(function SeverityBadge({ severity }) {
   return (
@@ -54,14 +62,15 @@ export default function EquipmentProfile() {
   const [error, setError] = useState(null);
   const [searched, setSearched] = useState(false);
 
-  const handleSearch = useCallback(async () => {
-    if (!query.trim()) return;
+  const executeSearch = useCallback(async (targetTag) => {
+    const q = (targetTag ?? query).trim();
+    if (!q) return;
     setLoading(true);
     setError(null);
     setData(null);
     setSearched(true);
     try {
-      const res = await api.get(`/equipment/${encodeURIComponent(query.trim())}`);
+      const res = await api.get(`/equipment/${encodeURIComponent(q)}`);
       setData(res.data);
     } catch (err) {
       setError(err.message);
@@ -69,6 +78,15 @@ export default function EquipmentProfile() {
       setLoading(false);
     }
   }, [query]);
+
+  const handleSearch = useCallback(() => {
+    executeSearch(query);
+  }, [executeSearch, query]);
+
+  const handleChipSelect = useCallback((tag) => {
+    setQuery(tag);
+    executeSearch(tag);
+  }, [executeSearch]);
 
   const overview = data?.overview || {};
   const documents = Array.isArray(data?.documents) ? data.documents : [];
@@ -78,7 +96,7 @@ export default function EquipmentProfile() {
   const alerts = Array.isArray(data?.alerts) ? data.alerts : [];
 
   const predictionProp = useMemo(() => ({
-    equipment: overview.name || 'Equipment',
+    equipment: overview.name || 'HEMM Asset',
     risk: overview.riskLevel || 'HIGH',
     confidence: '91%'
   }), [overview.name, overview.riskLevel]);
@@ -86,32 +104,47 @@ export default function EquipmentProfile() {
   const evidenceSourcesProp = useMemo(() => (
     documents.length > 0
       ? documents.map((doc) => doc.originalName || doc.name || doc.filename).slice(0, 3)
-      : ['Maintenance_Report.pdf', 'Inspection_Record.pdf', 'Incident_History.pdf']
+      : ['SECL_Gevra_Dragline_Maintenance_Log.pdf', 'DGMS_Circular_04_2021_HEMM_Safety.pdf', 'Borehole_Litholog_BH204.pdf']
   ), [documents]);
 
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-8 rounded-[1.75rem] border border-zinc-200 bg-white p-6 shadow-[0_16px_50px_rgba(15,23,42,0.04)]">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">Equipment Intelligence</h1>
-        <p className="mt-2 text-zinc-600">Search by equipment tag or name to view a complete operational profile.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">HEMM & Mining Fleet Intelligence</h1>
+        <p className="mt-2 text-zinc-600">Search by HEMM tag or asset ID (e.g. DL-204, DMP-777D, SHV-02, WT-08) to inspect live risk telemetry, DGMS compliance status, and historical maintenance dossiers.</p>
       </div>
 
-      <div className="mb-8 flex flex-col gap-3 rounded-[1.5rem] border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          placeholder="e.g. P-101 or Pump"
-          className="flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-emerald-500"
-        />
-        <button
-          onClick={handleSearch}
-          disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-full border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200 disabled:opacity-50"
-        >
-          <HiOutlineSearch className="text-emerald-800" /> {loading ? 'Searching…' : 'Search'}
-        </button>
+      <div className="mb-6 rounded-[1.5rem] border border-zinc-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            placeholder="e.g. DL-204, DMP-777D, SHV-02, or Dragline"
+            className="flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none focus:border-emerald-500"
+          />
+          <button
+            onClick={handleSearch}
+            disabled={loading}
+            className="flex items-center justify-center gap-2 rounded-full border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200 disabled:opacity-50"
+          >
+            <HiOutlineSearch className="text-emerald-800" /> {loading ? 'Searching…' : 'Search Fleet'}
+          </button>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 pt-1 border-t border-zinc-100">
+          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Quick Select:</span>
+          {HEMM_QUICK_CHIPS.map((chip) => (
+            <button
+              key={chip.tag}
+              type="button"
+              onClick={() => handleChipSelect(chip.tag)}
+              className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && (

@@ -18,40 +18,41 @@ import api from '../api/client';
 import PageHeader from '../components/ui/PageHeader';
 
 const fallbackProfile = (routeId) => ({
-  id: routeId || 'Pump-04',
-  name: routeId || 'Pump-04',
-  type: 'Hydraulic Pump',
-  location: 'Production Zone A',
-  status: 'Attention Required',
+  id: routeId || 'DL-204',
+  name: routeId || 'HEMM Dragline DL-204',
+  type: 'Heavy Earth Moving Machinery (Excavation)',
+  location: 'Overburden Bench #3 (SECL Gevra)',
+  status: 'DGMS Review Required',
   healthScore: 72,
   riskLevel: 'HIGH',
-  prediction: 'Failure probability increased.',
+  prediction: 'Hoist rope outer strand fatigue approaching discard criteria.',
   confidence: '92%',
-  failureWindow: 'Next maintenance cycle',
+  failureWindow: 'Within next 48 operating hours',
   reasons: [
-    'Previous bearing failures detected',
-    'Maintenance interval exceeded',
-    'Similar incident pattern found',
-    'Abnormal inspection notes identified'
+    'Boom hoist wire rope surface micro-fracture detected in shift log',
+    'Statutory 500-hour DGMS rope inspection window exceeded',
+    'Similar rope elongation pattern identified in historical Gevra shift logs',
+    'CMR 2017 Reg 181 safety protocol deviation found in logs'
   ],
   documents: [
-    'Maintenance_Report.pdf',
-    'Inspection_Log.pdf',
-    'Safety_Procedure.pdf'
+    'SECL_Gevra_Dragline_Maintenance_Log.pdf',
+    'DGMS_Circular_04_2021_HEMM_Safety.pdf',
+    'Borehole_Litholog_BH204.pdf'
   ],
   incidents: [
-    'Failure #245',
-    'Failure #312'
+    'Incident #DGMS-2025-14 (Rope Stranding Advisory)',
+    'Incident #OCP-2024-88 (Hydraulic Crowd Spike)'
   ],
   regulations: [
-    'Safety Standard'
+    'DGMS Circular No. 04 of 2021 (HEMM Safety)',
+    'Coal Mines Regulations 2017 - Regulation 181'
   ],
-  recommendation: 'Schedule preventive maintenance.',
-  reason: 'Based on historical failures and current risk indicators.',
+  recommendation: 'Perform ultrasonic NDT testing on hoist wire rope and calibrate hydraulic tensioners before next bench cut.',
+  reason: 'Outer strand elongation threshold reached 78% of discard criteria under CMR 2017 statutory limits.',
   timeline: [
-    { year: '2024', title: 'Bearing failure detected' },
-    { year: '2025', title: 'Leakage issue reported' },
-    { year: '2026', title: 'Temperature anomaly found' }
+    { year: '2024', title: 'Boom hoist rope surface micro-fracture during heavy monsoon extraction' },
+    { year: '2025', title: 'Hydraulic crowd motor pressure spike resolved via filter replacement' },
+    { year: '2026', title: 'Bucket shear pin deformation noted during 500-hr overhaul' }
   ]
 });
 
@@ -77,7 +78,7 @@ export default function EquipmentIntelligencePage() {
 
   useEffect(() => {
     const resolveProfile = async () => {
-      const routeId = id || 'Pump-04';
+      const routeId = id || 'DL-204';
       try {
         setLoading(true);
         const [equipmentRes, entitiesRes, relationshipsRes] = await Promise.all([
@@ -129,7 +130,7 @@ export default function EquipmentIntelligencePage() {
             : fallback.timeline,
           graphContext: entities.filter((entity) => {
             const name = (entity.name || '').toLowerCase();
-            return name.includes(routeId.toLowerCase()) || name.includes('pump') || name.includes('maintenance') || name.includes('incident');
+            return name.includes(routeId.toLowerCase()) || name.includes('hemm') || name.includes('dragline') || name.includes('maintenance') || name.includes('incident');
           }).slice(0, 4)
         };
 

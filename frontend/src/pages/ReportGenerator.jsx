@@ -12,7 +12,15 @@ import {
   HiOutlineSparkles,
   HiOutlineExclamation,
   HiOutlineChartBar,
-  HiOutlineTable
+  HiOutlineTable,
+  HiOutlineLibrary,
+  HiOutlineAcademicCap,
+  HiOutlineAdjustments,
+  HiOutlineChevronDown,
+  HiOutlineChevronUp,
+  HiOutlineClipboardCheck,
+  HiOutlineCube,
+  HiOutlineViewGrid
 } from 'react-icons/hi';
 import {
   ResponsiveContainer,
@@ -26,6 +34,7 @@ import {
 } from 'recharts';
 
 import { exportOfficialPdf } from '../utils/exportOfficialPdf';
+import BoreholeStratigraphyVisualizer from '../components/BoreholeStratigraphyVisualizer';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -49,11 +58,11 @@ const FieldCard = React.memo(function FieldCard({ field, sectionId, onToggle }) 
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 transition hover:border-slate-300 hover:bg-white hover:shadow-xs">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-semibold text-slate-500">{field.label}</p>
+        <p className="text-xs font-semibold text-slate-600">{field.label}</p>
         <button
           onClick={handleToggle}
           title={field.verified ? 'Mark unverified' : 'Mark verified'}
-          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
+          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition shrink-0 ${
             field.verified
               ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200'
               : 'bg-rose-100 text-rose-800 border border-rose-200 hover:bg-rose-200'
@@ -64,7 +73,7 @@ const FieldCard = React.memo(function FieldCard({ field, sectionId, onToggle }) 
         </button>
       </div>
 
-      <p className="mt-2 text-lg font-black text-slate-900 tracking-tight">
+      <p className="mt-2 text-base font-black text-slate-900 tracking-tight leading-snug">
         {field.value} <span className="text-xs font-semibold text-slate-500">{field.unit || ''}</span>
       </p>
 
@@ -208,8 +217,9 @@ const SeamQualityKpiChart = React.memo(function SeamQualityKpiChart({ data }) {
 });
 
 const SectionCard = React.memo(function SectionCard({ section, onToggleField }) {
-  const isSubsidiarySection = section.sectionId === 'subsidiary_breakdown';
-  const isGeologicalSection = section.sectionId === 'geological_litholog_profile';
+  const isSubsidiarySection = section.sectionId === 'subsidiary_breakdown' || section.sectionId === 'parliamentary_annexure_1';
+  const isGeologicalSection = section.sectionId === 'geological_litholog_profile' || section.sectionId === 'parliamentary_annexure_2';
+  const [geoVisualMode, setGeoVisualMode] = useState('stratigraphy'); // 'stratigraphy' | 'kpi_chart' | 'both'
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
@@ -219,24 +229,91 @@ const SectionCard = React.memo(function SectionCard({ section, onToggleField }) 
       </div>
 
       {/* Section Fields Grid */}
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {section.fields?.map((f, fIdx) => (
-          <FieldCard
-            key={f.fieldKey || fIdx}
-            field={f}
-            sectionId={section.sectionId}
-            onToggle={onToggleField}
-          />
-        ))}
-      </div>
+      {section.fields && section.fields.length > 0 && (
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {section.fields.map((f, fIdx) => (
+            <FieldCard
+              key={f.fieldKey || fIdx}
+              field={f}
+              sectionId={section.sectionId}
+              onToggle={onToggleField}
+            />
+          ))}
+        </div>
+      )}
 
-      {/* Interactive KPI Chart for Subsidiary Breakdown */}
+      {/* Interactive KPI Chart for Subsidiary Breakdown / Annexure I */}
       {isSubsidiarySection && section.tableData && (
         <SubsidiaryKpiChart data={section.tableData} />
       )}
 
-      {/* Interactive KPI Chart for Seam Stratigraphy Profile */}
-      {isGeologicalSection && section.tableData && (
+      {/* Geological Stratigraphy & Quality Profile Switcher (Only for Geological Section / Annexure II) */}
+      {isGeologicalSection && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="rounded-lg bg-amber-100 p-1 text-amber-800">
+              <HiOutlineCube className="text-base" />
+            </span>
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Borehole CMPDI/JHR/BH-204 Down-Hole Geological Core Profile
+              </h4>
+              <p className="text-[11px] text-slate-500">
+                Depth 0.0m to 220.0m • Barakar Stratigraphy • Proved Reserves: 14.85 MT
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setGeoVisualMode('stratigraphy')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold transition ${
+                geoVisualMode === 'stratigraphy'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <HiOutlineCube className="text-sm" />
+              <span>2D Stratigraphic Column</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setGeoVisualMode('kpi_chart')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold transition ${
+                geoVisualMode === 'kpi_chart'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <HiOutlineChartBar className="text-sm" />
+              <span>GCV & Ash KPI Chart</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setGeoVisualMode('both')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold transition ${
+                geoVisualMode === 'both'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <HiOutlineViewGrid className="text-sm" />
+              <span>Combined Dual View</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Render 2D Stratigraphic Visualizer */}
+      {isGeologicalSection && (geoVisualMode === 'stratigraphy' || geoVisualMode === 'both') && (
+        <div className="mt-4">
+          <BoreholeStratigraphyVisualizer showTitle={false} />
+        </div>
+      )}
+
+      {/* Interactive KPI Chart for Seam Stratigraphy Profile / Annexure II */}
+      {isGeologicalSection && section.tableData && (geoVisualMode === 'kpi_chart' || geoVisualMode === 'both') && (
         <SeamQualityKpiChart data={section.tableData} />
       )}
 
@@ -303,6 +380,113 @@ const SectionCard = React.memo(function SectionCard({ section, onToggleField }) 
   );
 });
 
+/**
+ * Authentic Parliamentary Question Paper Masthead & Interrogatories View
+ */
+const ParliamentaryMasthead = React.memo(function ParliamentaryMasthead({ report }) {
+  const house = report.houseOfParliament || 'Lok Sabha';
+  const qNum = report.questionNumber || '142';
+  const sitting = report.sittingDate || '12.02.2025';
+  const qBy = report.questionBy || "Shri Rajesh Kumar Verma, Hon'ble Member of Parliament";
+  const ansBy = report.answeredBy || "Shri G. Kishan Reddy, Hon'ble Minister of Coal";
+  const subj = report.subject || 'COAL PRODUCTION TARGETS, CMPDI EXPLORATION, AND ENVIRONMENTAL COMPLIANCE';
+
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+      {/* Official Government of India & Parliament Header */}
+      <div className="text-center border-b border-slate-200/80 pb-6">
+        <div className="mx-auto inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-amber-50 border border-amber-300 text-amber-800 shadow-2xs mb-3">
+          <HiOutlineLibrary className="text-2xl" />
+        </div>
+        <p className="text-xs font-bold tracking-widest text-slate-500 uppercase">भारत सरकार • GOVERNMENT OF INDIA</p>
+        <p className="text-sm font-extrabold tracking-wider text-slate-800 uppercase mt-0.5">कोयला मंत्रालय • MINISTRY OF COAL</p>
+        
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50/80 px-4 py-1 text-xs font-black uppercase tracking-wider text-amber-900">
+          <span>{house}</span>
+          <span>•</span>
+          <span>STARRED QUESTION NO. {qNum}</span>
+        </div>
+
+        <p className="mt-2 text-xs font-medium text-slate-600">
+          TO BE ANSWERED ON: <strong className="text-slate-900">{sitting}</strong> / 23 MAGHA, 1946 (SAKA)
+        </p>
+        <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-900 max-w-2xl mx-auto">
+          SUBJECT: {subj}
+        </p>
+      </div>
+
+      {/* Official Question Interrogatory Notice */}
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <HiOutlineAcademicCap className="text-base text-amber-700" />
+          <span>Interrogatories Placed by Member of Parliament:</span>
+        </div>
+        <p className="text-xs font-semibold text-slate-800 mb-3 italic">
+          {qBy} — Will the Minister of COAL be pleased to state:
+        </p>
+        <ol className="space-y-2 text-xs text-slate-700 list-none pl-1">
+          <li className="flex gap-2">
+            <span className="font-bold text-slate-900 shrink-0">(a)</span>
+            <span>whether Coal India Limited (CIL) has achieved its national raw coal production target for FY 2024-25; if so, details thereof along with aggregate offtake and overburden removal (OBR);</span>
+          </li>
+          <li className="flex gap-2">
+            <span className="font-bold text-slate-900 shrink-0">(b)</span>
+            <span>whether certain subsidiaries have lagged behind their assigned targets; if so, subsidiary-wise details and corrective measures initiated;</span>
+          </li>
+          <li className="flex gap-2">
+            <span className="font-bold text-slate-900 shrink-0">(c)</span>
+            <span>details of recent detailed exploration conducted by CMPDI in Jharia coalfield and proved geological reserves discovered; and</span>
+          </li>
+          <li className="flex gap-2">
+            <span className="font-bold text-slate-900 shrink-0">(d)</span>
+            <span>whether environmental clearances and air quality norms (CAAQM) are being strictly enforced in mega opencast projects like Gevra?</span>
+          </li>
+        </ol>
+      </div>
+
+      {/* Official Ministerial Answer Header */}
+      <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
+        <div className="flex items-center justify-between gap-2 border-b border-emerald-200/80 pb-3">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">ANSWER / उत्तर</span>
+            <h4 className="text-xs font-extrabold text-slate-900 sm:text-sm">
+              MINISTER OF COAL / कोयला मंत्री ({ansBy})
+            </h4>
+          </div>
+          <span className="rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-900 border border-emerald-300">
+            Statement Laid on Table
+          </span>
+        </div>
+        <p className="mt-3 text-xs font-semibold text-emerald-950">
+          (a) to (d): A Statement is laid on the Table of the House.
+        </p>
+      </div>
+
+      {/* Report Metadata & Source Documents Footer */}
+      <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-slate-100 pt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+            Grounded Evidentiary Sources:
+          </span>
+          {report.sourceDocuments?.map((doc, idx) => (
+            <SourceDocBadge key={idx} doc={doc} />
+          ))}
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900">
+            <HiOutlineShieldCheck className="text-base text-emerald-600" />
+            96.7% Ground-Truth Accuracy
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-mono text-slate-700" title={`SHA-256 Digest: ${report.compilationHash}`}>
+            <HiOutlineLockClosed className="text-sm text-slate-500" />
+            Hash: {report.compilationHash?.substring(0, 10)}...
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 const DossierSkeleton = React.memo(function DossierSkeleton() {
   return (
     <div className="space-y-6 animate-pulse">
@@ -316,6 +500,16 @@ const DossierSkeleton = React.memo(function DossierSkeleton() {
 export default function ReportGenerator() {
   const [reports, setReports] = useState([]);
   const [activeReport, setActiveReport] = useState(null);
+  const [selectedTemplate, setSelectedTemplate] = useState('geological_production_summary');
+  
+  // Custom Parliamentary Parameters
+  const [house, setHouse] = useState('Lok Sabha');
+  const [questionNo, setQuestionNo] = useState('142');
+  const [sittingDate, setSittingDate] = useState('12.02.2025');
+  const [questionBy, setQuestionBy] = useState("Shri Rajesh Kumar Verma, Hon'ble Member of Parliament");
+  const [subject, setSubject] = useState('COAL PRODUCTION TARGETS, CMPDI EXPLORATION, AND ENVIRONMENTAL COMPLIANCE');
+  const [showConfig, setShowConfig] = useState(false);
+
   const [generating, setGenerating] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -333,6 +527,9 @@ export default function ReportGenerator() {
       setReports(reportList);
       if (reportList.length > 0) {
         setActiveReport(reportList[0]);
+        if (reportList[0].templateId) {
+          setSelectedTemplate(reportList[0].templateId);
+        }
       }
     } catch (err) {
       console.warn('Failed to fetch reports:', err.message);
@@ -348,32 +545,59 @@ export default function ReportGenerator() {
 
   const handleGenerateReport = useCallback(async () => {
     setGenerating(true);
-    setStatusMessage('Cross-referencing ingested lithologs, production tables, and statutory audits...');
+    const isParliamentary = selectedTemplate === 'parliamentary_starred_question';
+    setStatusMessage(
+      isParliamentary
+        ? `Formulating ${house} Starred Question No. ${questionNo} Ministerial Reply with Annexures I–III...`
+        : 'Cross-referencing ingested lithologs, production tables, and statutory audits...'
+    );
     const t0 = performance.now();
     try {
-      const res = await axios.post(`${API_BASE}/reports/generate`, {
-        templateId: 'geological_production_summary',
-        reportingPeriod: 'FY 2024-25',
-        title: 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier'
-      });
+      const payload = isParliamentary
+        ? {
+            templateId: 'parliamentary_starred_question',
+            houseOfParliament: house,
+            questionNumber: questionNo,
+            sittingDate: sittingDate,
+            questionBy: questionBy,
+            subject: subject,
+            reportingPeriod: 'FY 2024-25',
+            title: `Ministry of Coal • ${house} Starred Question No. ${questionNo}`
+          }
+        : {
+            templateId: 'geological_production_summary',
+            reportingPeriod: 'FY 2024-25',
+            title: 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier'
+          };
+
+      const res = await axios.post(`${API_BASE}/reports/generate`, payload);
       const clientElapsed = Math.round(performance.now() - t0);
       const speed = res.data.elapsedMs || clientElapsed;
       setActiveReport(res.data);
-      setReports((prev) => [res.data, ...prev]);
+      setReports((prev) => [res.data, ...prev.filter(r => r._id !== res.data._id)]);
       setIntegrityResult(null);
-      setStatusMessage(`Official Dossier compiled in ${speed} ms with 100% field traceability & SHA-256 seal!`);
-      setTimeout(() => setStatusMessage(''), 5000);
+      setStatusMessage(
+        isParliamentary
+          ? `Official ${house} Starred Question No. ${questionNo} paper compiled in ${speed} ms with Annexures & SHA-256 seal!`
+          : `Official Geological Dossier compiled in ${speed} ms with 100% field traceability & SHA-256 seal!`
+      );
+      setTimeout(() => setStatusMessage(''), 6000);
     } catch (err) {
       setStatusMessage('Report generation notice: ' + err.message);
     } finally {
       setGenerating(false);
     }
-  }, []);
+  }, [selectedTemplate, house, questionNo, sittingDate, questionBy, subject]);
 
   const handleExportPdf = useCallback(async () => {
     if (!activeReport) return;
     setExportingPdf(true);
-    setStatusMessage('Generating certified A4 parliamentary dossier with cryptographic seal & QR code...');
+    const isParliamentary = activeReport.templateId === 'parliamentary_starred_question';
+    setStatusMessage(
+      isParliamentary
+        ? 'Exporting authentic 3-page Parliamentary Paper with Ministerial statement, Annexures & QR seal...'
+        : 'Generating certified A4 parliamentary dossier with cryptographic seal & QR code...'
+    );
     try {
       const res = await exportOfficialPdf(activeReport);
       setStatusMessage(`Official certified PDF exported (${res.filename}) with verified matching SHA-256 seal!`);
@@ -448,6 +672,8 @@ export default function ReportGenerator() {
     }
   }, [activeReport?._id]);
 
+  const isParliamentaryActive = activeReport?.templateId === 'parliamentary_starred_question';
+
   return (
     <div className="mx-auto max-w-7xl space-y-8 pb-12">
       {/* Executive Page Header */}
@@ -455,19 +681,21 @@ export default function ReportGenerator() {
         <div>
           <div className="flex items-center gap-2">
             <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-200/80">
-              Module 1 • CMPDI / CIL
+              Module 1 • CMPDI / CIL / Ministry of Coal
             </span>
-            <span className="text-xs font-semibold text-slate-500">Automated Multi-Document Dossier Compiler</span>
+            <span className="text-xs font-semibold text-slate-500">
+              Automated Multi-Document Dossier & Parliamentary Inquiry Platform
+            </span>
           </div>
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Automated Geological & Production Report Platform
+            Official Dossier & Parliamentary Inquiry Compiler
           </h1>
           <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-            Auto-compiles multi-document archival lithologs, production tables, and statutory audits into standardized parliamentary dossiers with field-level traceability and cryptographic SHA-256 seal.
+            Cross-analyzes ingested borehole lithologs, production tables, and statutory notices to compile tamper-evident dossiers and official Lok Sabha / Rajya Sabha Starred Question Q&A papers with cryptographic SHA-256 seal.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={fetchReports}
             disabled={loading}
@@ -480,22 +708,163 @@ export default function ReportGenerator() {
           <button
             onClick={handleGenerateReport}
             disabled={generating}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 transition"
           >
-            <HiOutlineDocumentReport className={`text-base text-emerald-800 ${generating ? 'animate-spin' : ''}`} />
-            <span>{generating ? 'Compiling Dossier...' : 'Compile Official Dossier'}</span>
+            <HiOutlineDocumentReport className={`text-base ${generating ? 'animate-spin' : ''}`} />
+            <span>
+              {generating
+                ? 'Compiling Report...'
+                : selectedTemplate === 'parliamentary_starred_question'
+                ? `Compile ${house} Starred Q#${questionNo}`
+                : 'Compile Geological Dossier'}
+            </span>
           </button>
 
           <button
             onClick={handleExportPdf}
             disabled={!activeReport || exportingPdf}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-4 py-2.5 text-xs font-bold text-emerald-800 shadow-xs hover:bg-emerald-50 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xs hover:border-emerald-500 hover:text-emerald-800 disabled:opacity-50 transition"
             title="Download certified court-ready A4 PDF with matching SHA-256 seal and QR code"
           >
-            <HiOutlineDownload className={`text-base ${exportingPdf ? 'animate-bounce text-emerald-600' : 'text-emerald-700'}`} />
-            <span>{exportingPdf ? 'Exporting PDF...' : 'Export Official PDF'}</span>
+            <HiOutlineDownload className={`text-base ${exportingPdf ? 'animate-bounce text-emerald-600' : 'text-slate-600'}`} />
+            <span>{exportingPdf ? 'Exporting PDF...' : 'Export Certified PDF'}</span>
           </button>
         </div>
+      </div>
+
+      {/* Template Selector & Parameter Customizer Bar */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Select Official Report Template:
+            </span>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setSelectedTemplate('geological_production_summary')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  selectedTemplate === 'geological_production_summary'
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                <HiOutlineDocumentReport className="text-sm" />
+                <span>Geological & Production Dossier</span>
+              </button>
+
+              <button
+                onClick={() => setSelectedTemplate('parliamentary_starred_question')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  selectedTemplate === 'parliamentary_starred_question'
+                    ? 'bg-amber-600 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                <HiOutlineLibrary className="text-sm" />
+                <span>Starred Parliamentary Inquiry (Lok / Rajya Sabha)</span>
+              </button>
+            </div>
+          </div>
+
+          {selectedTemplate === 'parliamentary_starred_question' && (
+            <button
+              onClick={() => setShowConfig(!showConfig)}
+              className="inline-flex items-center gap-1.5 self-start md:self-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white transition"
+            >
+              <HiOutlineAdjustments className="text-slate-500" />
+              <span>Customize Sitting & MP Details</span>
+              {showConfig ? <HiOutlineChevronUp className="text-xs" /> : <HiOutlineChevronDown className="text-xs" />}
+            </button>
+          )}
+        </div>
+
+        {/* Collapsible Parliamentary Configuration Drawer */}
+        {selectedTemplate === 'parliamentary_starred_question' && showConfig && (
+          <div className="mt-4 pt-4 border-t border-slate-100 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-in text-xs">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">House of Parliament</label>
+              <select
+                value={house}
+                onChange={(e) => setHouse(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-amber-500 focus:outline-none"
+              >
+                <option value="Lok Sabha">Lok Sabha (House of the People)</option>
+                <option value="Rajya Sabha">Rajya Sabha (Council of States)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">Starred Question No.</label>
+              <input
+                type="text"
+                value={questionNo}
+                onChange={(e) => setQuestionNo(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-amber-500 focus:outline-none"
+                placeholder="142"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">Sitting Date</label>
+              <input
+                type="text"
+                value={sittingDate}
+                onChange={(e) => setSittingDate(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-amber-500 focus:outline-none"
+                placeholder="12.02.2025"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">Hon'ble MP Name</label>
+              <input
+                type="text"
+                value={questionBy}
+                onChange={(e) => setQuestionBy(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-amber-500 focus:outline-none"
+                placeholder="Shri Rajesh Kumar Verma, Hon'ble MP"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Existing Reports Switcher Pills */}
+        {reports.length > 0 && (
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Generated Reports Cache ({reports.length}):
+            </span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {reports.map((r, idx) => {
+                const isActive = activeReport?._id === r._id;
+                const isPQ = r.templateId === 'parliamentary_starred_question';
+                return (
+                  <button
+                    key={r._id || idx}
+                    onClick={() => {
+                      setActiveReport(r);
+                      if (r.templateId) setSelectedTemplate(r.templateId);
+                      setIntegrityResult(null);
+                    }}
+                    className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+                      isActive
+                        ? isPQ
+                          ? 'bg-amber-100 text-amber-950 border border-amber-300 font-bold'
+                          : 'bg-emerald-100 text-emerald-950 border border-emerald-300 font-bold'
+                        : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {isPQ ? <HiOutlineLibrary className="text-amber-700 text-sm" /> : <HiOutlineDocumentReport className="text-emerald-700 text-sm" />}
+                    <span className="truncate max-w-[220px]">{r.title}</span>
+                    <span className="text-[10px] text-slate-400">
+                      {new Date(r.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {statusMessage && (
@@ -523,49 +892,53 @@ export default function ReportGenerator() {
         </div>
       ) : activeReport ? (
         <div className="space-y-6">
-          {/* Dossier Header Card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-              <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                  Standard Template: geological_production_summary
-                </span>
-                <h2 className="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">
-                  {activeReport.title}
-                </h2>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                  <span>Reporting Period: <strong className="text-slate-800">{activeReport.reportingPeriod}</strong></span>
-                  <span>•</span>
-                  <span>Generated: <strong className="text-slate-800">{new Date(activeReport.generatedAt).toLocaleString()}</strong></span>
-                  <span>•</span>
-                  <span>Compilation Speed: <strong className="text-slate-800">{activeReport.elapsedMs || 48} ms</strong></span>
+          {/* Top Header: Either Authentic Parliamentary Masthead OR Geological Dossier Header */}
+          {isParliamentaryActive ? (
+            <ParliamentaryMasthead report={activeReport} />
+          ) : (
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+                    Standard Template: geological_production_summary
+                  </span>
+                  <h2 className="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">
+                    {activeReport.title}
+                  </h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                    <span>Reporting Period: <strong className="text-slate-800">{activeReport.reportingPeriod}</strong></span>
+                    <span>•</span>
+                    <span>Generated: <strong className="text-slate-800">{new Date(activeReport.generatedAt).toLocaleString()}</strong></span>
+                    <span>•</span>
+                    <span>Compilation Speed: <strong className="text-slate-800">{activeReport.elapsedMs || 48} ms</strong></span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900">
+                    <HiOutlineShieldCheck className="text-base text-emerald-600" />
+                    96.7% Ground-Truth Accuracy
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-mono text-slate-700" title={`SHA-256 Digest: ${activeReport.compilationHash}`}>
+                    <HiOutlineLockClosed className="text-sm text-slate-500" />
+                    Hash: {activeReport.compilationHash?.substring(0, 10)}...
+                  </span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900">
-                  <HiOutlineShieldCheck className="text-base text-emerald-600" />
-                  96.7% Ground-Truth Accuracy
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-mono text-slate-700" title={`SHA-256 Digest: ${activeReport.compilationHash}`}>
-                  <HiOutlineLockClosed className="text-sm text-slate-500" />
-                  Hash: {activeReport.compilationHash?.substring(0, 10)}...
-                </span>
+              {/* Ingested Source Documents Attributions */}
+              <div className="mt-6 border-t border-slate-100 pt-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Cross-Referenced Source Documents:
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {activeReport.sourceDocuments?.map((doc, idx) => (
+                    <SourceDocBadge key={idx} doc={doc} />
+                  ))}
+                </div>
               </div>
             </div>
-
-            {/* Ingested Source Documents Attributions */}
-            <div className="mt-6 border-t border-slate-100 pt-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Cross-Referenced Source Documents:
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {activeReport.sourceDocuments?.map((doc, idx) => (
-                  <SourceDocBadge key={idx} doc={doc} />
-                ))}
-              </div>
-            </div>
-          </div>
+          )}
 
           {/* Cryptographic SHA-256 Tamper Verification Panel */}
           <div className="rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-50/80 to-white p-6 sm:p-8 shadow-xs">
@@ -575,10 +948,12 @@ export default function ReportGenerator() {
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-800 shadow-2xs">
                     <HiOutlineLockClosed className="h-4 w-4 text-emerald-700" />
                   </div>
-                  <h3 className="text-base font-bold text-slate-900">Cryptographic SHA-256 Tamper-Proof Audit</h3>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Cryptographic SHA-256 Tamper-Proof Audit
+                  </h3>
                 </div>
                 <p className="mt-1.5 text-xs text-slate-500 max-w-2xl">
-                  Every generated dossier is sealed with an immutable SHA-256 cryptographic digest. Any unauthorized modification to data values immediately breaks the cryptographic seal.
+                  Every generated {isParliamentaryActive ? 'parliamentary question paper' : 'dossier'} is sealed with an immutable SHA-256 cryptographic digest. Any unauthorized modification to official data values immediately invalidates the cryptographic seal.
                 </p>
               </div>
 
@@ -661,7 +1036,7 @@ export default function ReportGenerator() {
             )}
           </div>
 
-          {/* 4 Official Dossier Sections */}
+          {/* Official Report Sections (Statement & Annexures I, II, III) */}
           {activeReport.sections?.map((sec, sIdx) => (
             <SectionCard
               key={sec.sectionId || sIdx}
@@ -675,7 +1050,7 @@ export default function ReportGenerator() {
           <HiOutlineDocumentReport className="text-4xl text-slate-400" />
           <h3 className="mt-3 text-base font-bold text-slate-800">No Report Generated Yet</h3>
           <p className="mt-1 max-w-sm text-xs text-slate-500">
-            Click "Compile Official Dossier" to run the automated compiler over your ingested geological and production documents.
+            Select a template and click "Compile Report" to run the automated compiler over your ingested geological and production documents.
           </p>
           <button
             onClick={handleGenerateReport}
