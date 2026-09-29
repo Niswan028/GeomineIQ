@@ -39,8 +39,6 @@ const groups = [
     title: 'STATUTORY AUDIT & COMPLIANCE',
     items: [
       { to: '/compliance', label: 'Statutory Compliance', icon: HiOutlineClipboardCheck },
-      { to: '/blockchain', label: 'Cryptographic Audit', icon: HiOutlineLink },
-      { to: '/incidents', label: 'Safety Investigation', icon: HiOutlineExclamation },
       { to: '/vision', label: 'Mine Plan Vision', icon: HiOutlineCamera }
     ]
   }
