@@ -143,8 +143,29 @@ async function runSuite() {
     // Simulate Tamper Attack: Alter a critical figure in the compiled dossier
     const tamperedContent = compiledDossier.markdownContent.replace('773.6 MT', '900.0 MT');
     const tamperAudit = verifyReportIntegrity(compiledDossier._id, tamperedContent);
-
     recordTest('2.7 SHA-256 Tamper Detection Demonstration', tamperAudit.tampered && tamperAudit.status === 'TAMPER_DETECTED' && !tamperAudit.isMatch, `Compromised digest caught: ${tamperAudit.status}`);
+
+    // Test Case 2.8: Parliamentary Q&A Template Compilation
+    const parliamentaryDossier = await compileGeologicalProductionReport({
+      templateId: 'parliamentary_qa',
+      title: 'GOVERNMENT OF INDIA • MINISTRY OF COAL • PARLIAMENTARY DOSSIER (TEST)',
+      reportingPeriod: 'FY 2024-25'
+    });
+    recordTest('2.8 Parliamentary Q&A Secretariat Dossier Compilation', Boolean(parliamentaryDossier && parliamentaryDossier.markdownContent.includes('Lok Sabha') && parliamentaryDossier.compilationHash), `Template: parliamentary_qa, Hash: ${parliamentaryDossier.compilationHash.substring(0, 12)}...`);
+
+    // Test Case 2.9: DGMS & Environmental Safety Audit Compilation
+    const safetyAudit = await compileGeologicalProductionReport({
+      templateId: 'environmental_safety_audit',
+      title: 'DGMS & SPCB STATUTORY ENVIRONMENTAL & MINE SAFETY AUDIT REPORT (TEST)',
+      reportingPeriod: 'FY 2024-25'
+    });
+    recordTest('2.9 DGMS & SPCB Statutory Safety Audit Compilation', Boolean(safetyAudit && safetyAudit.markdownContent.includes('DGMS') && safetyAudit.compilationHash), `Template: environmental_safety_audit, Hash: ${safetyAudit.compilationHash.substring(0, 12)}...`);
+
+    // Test Case 2.10: Dynamic Tabular & Lithological Parser
+    const { parseSubsidiaryTable, parseBoreholeLithology } = require('./middleware/tabularParser');
+    const parsedSub = parseSubsidiaryTable(csvResult.fullText);
+    const parsedLitho = parseBoreholeLithology('Seam-XVIII 42.50 46.80 4.30 18.2 3.8 5940\nSeam-XVII 78.20 83.90 5.70 22.4 4.1 5420');
+    recordTest('2.10 Dynamic Tabular & Lithological Parser', Boolean(parsedSub && parsedSub.length >= 3 && parsedLitho && parsedLitho.length >= 2), `Parsed ${parsedSub?.length || 0} subsidiaries & ${parsedLitho?.length || 0} strata layers`);
 
   } catch (err) {
     recordTest('Test Case 2 Execution', false, err.message);

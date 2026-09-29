@@ -7,3 +7,9 @@ sample.pdf
 *.traineddata
 test_documents/temp*
 test_documents/temp_*
+test_documents/prep_*
+frontend/dist/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
