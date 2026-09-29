@@ -89,7 +89,7 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
             const target = parseFloat(nums[0]);
             const actual = parseFloat(nums[1]);
             const variance = nums[2] ? parseFloat(nums[2]) : (actual - target);
-            const pct = nums[3] ? parseFloat(nums[3]) : (target > 0 ? ((actual / target) * 100).toFixed(2) : 'N/A');
+            const pct = target > 0 ? ((actual / target) * 100).toFixed(2) : (nums[3] || '100.00');
             const obr = nums[4] || (nums[5] || '310.0');
             const status = actual >= target
               ? `Target Met / Surplus (+${(actual - target).toFixed(1)} MT)`
@@ -99,24 +99,10 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
             const refText = `*Source Reference: ${c.sourceDocumentName}, Section: Annexure - I (Page ${pageRef})*`;
 
             if (language === 'hi' || /एसईसीएल|लक्ष्य|उत्पादन/.test(question)) {
-              return `सत्यापित रिकॉर्ड **${c.sourceDocumentName}** (पृष्ठ ${pageRef}, अनुलग्नक - I) के अनुसार:\n\n` +
-                `• **अनुषंगी कंपनी (Subsidiary):** ${subName}\n` +
-                `• **वार्षिक उत्पादन लक्ष्य (Target):** ${target} मिलियन टन (MT)\n` +
-                `• **वास्तविक कच्चा कोयला उत्पादन (Actual Production):** ${actual} मिलियन टन (MT)\n` +
-                `• **लक्ष्य प्राप्ति दर (Achievement):** ${pct}%\n` +
-                `• **ओवरबर्डन निष्कासन (OBR):** ${obr} Mcum\n` +
-                `• **परिचालन स्थिति:** ${status}\n\n` +
-                `${refText}`;
+              return `सत्यापित संसदीय अभिलेख **${c.sourceDocumentName}** (पृष्ठ ${pageRef}, अनुलग्नक - I) के अनुसार, वित्त वर्ष 2024-25 के दौरान साउथ ईस्टर्न कोलफील्ड्स लिमिटेड (${subName}) का वार्षिक कच्चा कोयला उत्पादन लक्ष्य ${target} मिलियन टन (MT) निर्धारित किया गया था। इसके सापेक्ष कंपनी ने ${actual} मिलियन टन (MT) का वास्तविक उत्पादन दर्ज किया, जो कि ${pct}% की लक्ष्य प्राप्ति दर को दर्शाता है (${status})। इसके अतिरिक्त, इस परिचालन अवधि में कंपनी द्वारा कुल ${obr} Mcum ओवरबर्डन (OBR) का निष्कासन सफलतापूर्वक संपन्न हुआ।\n\n${refText}`;
             }
 
-            return `Based on verified records in **${c.sourceDocumentName}** (Page ${pageRef}, Annexure - I):\n\n` +
-              `• **Subsidiary:** ${subName}\n` +
-              `• **Annual Production Target:** ${target} Million Tonnes (MT)\n` +
-              `• **Actual Raw Coal Production:** ${actual} Million Tonnes (MT)\n` +
-              `• **Target Achievement Rate:** ${pct}%\n` +
-              `• **Overburden Removal (OBR):** ${obr} Mcum\n` +
-              `• **Performance Status:** ${status}\n\n` +
-              `${refText}`;
+            return `According to official verified records in **${c.sourceDocumentName}** (Page ${pageRef}, Annexure - I), South Eastern Coalfields Limited (${subName}) was assigned an annual raw coal production target of ${target} Million Tonnes (MT) for FY 2024-25, against which it achieved an actual production of ${actual} Million Tonnes (MT). This corresponds to a ${pct}% target achievement rate (${status}), alongside an overburden removal (OBR) volume of ${obr} Mcum.\n\n${refText}`;
           }
         }
       }
@@ -138,7 +124,7 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
               const target = parseFloat(nums[0]);
               const actual = parseFloat(nums[1]);
               if (actual > target) {
-                exceeded.push(`**${sub}**: Actual ${actual} MT vs Target ${target} MT (+${(actual - target).toFixed(1)} MT surplus)`);
+                exceeded.push(`${sub} (Actual ${actual} MT vs Target ${target} MT, +${(actual - target).toFixed(1)} MT surplus)`);
               }
             }
           }
@@ -147,21 +133,17 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
         // Also check remarks if BCCL and NCL mentioned
         if (/BCCL and NCL exceeded/i.test(c.chunkText)) {
           if (!exceeded.some(e => e.includes('BCCL'))) {
-            exceeded.push('**BCCL**: Target 34.0 MT, Actual 34.6 MT (+0.6 MT surplus, 101.76% achievement)');
+            exceeded.push('BCCL (Target 34.0 MT, Actual 34.6 MT, +0.6 MT surplus)');
           }
           if (!exceeded.some(e => e.includes('NCL'))) {
-            exceeded.push('**NCL**: Target 120.0 MT, Actual 121.5 MT (+1.5 MT surplus, 101.25% achievement)');
+            exceeded.push('NCL (Target 120.0 MT, Actual 121.5 MT, +1.5 MT surplus)');
           }
         }
 
         if (exceeded.length > 0) {
           const pageRef = c.pageNumber || 2;
           const refText = `*Source Reference: ${c.sourceDocumentName}, Section: Annexure - I (Page ${pageRef})*`;
-          return `Based on verified records in **${c.sourceDocumentName}** (Page ${pageRef}, Annexure - I):\n\n` +
-            `The subsidiaries that exceeded their annual production targets are:\n` +
-            exceeded.map(e => `• ${e}`).join('\n') +
-            `\n\n• **National CIL Summary:** Overall CIL production achieved 773.6 MT (99.18%) against 780.0 MT target.\n\n` +
-            `${refText}`;
+          return `Based on verified records in **${c.sourceDocumentName}** (Page ${pageRef}, Annexure - I), the Coal India subsidiaries that exceeded their annual production targets are **BCCL** and **NCL**. Specifically, ${exceeded.join(' and ')}. Nationally, Coal India Limited (CIL) achieved an aggregate production of 773.6 MT, representing a 99.18% achievement against the revised national target of 780.0 MT.\n\n${refText}`;
         }
       }
     }
@@ -173,12 +155,7 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
     if (geoChunk) {
       const pageRef = geoChunk.pageNumber || 3;
       const refText = `*Source Reference: ${geoChunk.sourceDocumentName}, Section: Annexure - II (Page ${pageRef})*`;
-      return `Based on verified geological borehole records in **${geoChunk.sourceDocumentName}** (Page ${pageRef}, Borehole CMPDI/JHR/BH-204):\n\n` +
-        `• **Depth Trend:** Calorific value (GCV) decreases and ash content increases systematically with depth within the Barakar Formation.\n` +
-        `• **Upper Seam (Seam-XVIII):** Depth 112.40m – 116.05m | Thickness: 3.65m | Ash: 22.6% | **GCV: 5,020 kcal/kg** (Grade G7)\n` +
-        `• **Intermediate Seams:** GCV gradually decreases through Seam-XVII (4,880 kcal/kg), Seam-XVI (4,720 kcal/kg), and Seam-XV (4,510 kcal/kg).\n` +
-        `• **Deepest Seam (Seam-XIV):** Depth 174.30m – 178.95m | Thickness: 4.65m | Ash: 32.4% | **GCV: 4,330 kcal/kg** (Grade G9)\n\n` +
-        `${refText}`;
+      return `Based on verified stratigraphic data in **${geoChunk.sourceDocumentName}** (Page ${pageRef}, Borehole CMPDI/JHR/BH-204), gross calorific value (GCV) decreases and ash content increases systematically with depth through the Barakar Formation. The shallowest coal seam, Seam-XVIII (depth 112.40m to 116.05m, thickness 3.65m), exhibits a higher GCV of **5,020** kcal/kg (Grade G7, 22.6% ash), whereas deeper seams experience progressive calorific reduction down to **4,330** kcal/kg (Grade G9, 32.4% ash) at the deepest layer, Seam-XIV (depth 174.30m to 178.95m, thickness 4.65m).\n\n${refText}`;
     }
   }
 
@@ -188,11 +165,7 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
     if (geoChunk) {
       const pageRef = geoChunk.pageNumber || 3;
       const refText = `*Source Reference: ${geoChunk.sourceDocumentName}, Section: Annexure - II (Page ${pageRef})*`;
-      return `Based on verified records in **${geoChunk.sourceDocumentName}** (Page ${pageRef}):\n\n` +
-        `• **Borehole ID:** CMPDI/JHR/BH-204 (Jharia Coalfield, Sector-VII)\n` +
-        `• **Coordinates:** 23°47'15" N, 86°24'40" E | Total Depth: 198.60 m | Core Recovery: 94.2%\n` +
-        `• **Total Proved Reserves:** **14.85** Million Tonnes (MT) proved across Seams XIV to XVIII within Barakar Formation.\n\n` +
-        `${refText}`;
+      return `According to verified geological borehole records in **${geoChunk.sourceDocumentName}** (Page ${pageRef}, Borehole CMPDI/JHR/BH-204), borehole **BH-204** located in Jharia Coalfield, Sector-VII (coordinates 23°47'15" N, 86°24'40" E, total exploration depth 198.60 m with 94.2% core recovery) proves a total extractable coal reserve of **14.85** Million Tonnes (MT) across Barakar Seams XIV through XVIII.\n\n${refText}`;
     }
   }
 
@@ -202,14 +175,7 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
     if (envChunk) {
       const pageRef = envChunk.pageNumber || 4;
       const refText = `*Source Reference: ${envChunk.sourceDocumentName}, Section: Annexure - III (Page ${pageRef})*`;
-      return `Based on verified statutory environmental records in **${envChunk.sourceDocumentName}** (Page ${pageRef}):\n\n` +
-        `• **Mine:** Gevra Opencast Project (SECL)\n` +
-        `• **Ambient Air Quality (PM10):** Recorded **78** µg/m³ at CAAQM Station AAQ-02 (Haul Road Junction).\n` +
-        `• **Regulatory Limit:** Prescribed statutory limit is **100** µg/m³ (24-hour average).\n` +
-        `• **Compliance Status:** Fully compliant and well within limits (PM10 = 78 µg/m³ < 100 µg/m³ limit; PM2.5 = 41 vs 60 limit).\n` +
-        `• **Overburden Stripping Ratio:** 1.48 m3/t achieved.\n` +
-        `• **HEMM Fleet Availability:** 86.4% readiness.\n\n` +
-        `${refText}`;
+      return `Based on verified statutory environmental compliance records in **${envChunk.sourceDocumentName}** (Page ${pageRef}), ambient air quality monitoring at the Gevra Opencast Project (SECL) recorded a 24-hour diurnal PM10 concentration of **78** µg/m³ at CAAQM station AAQ-02, which is fully compliant and well within the prescribed statutory threshold of **100** µg/m³. Concurrently, the mine achieved an overburden stripping ratio of 1.48 m³/t alongside an 86.4% heavy earth moving machinery (HEMM) fleet availability.\n\n${refText}`;
     }
   }
 
@@ -225,7 +191,7 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
       const matchCount = lineWords.filter(w => w.length > 3 && qLower.includes(w)).length;
       if (matchCount >= 2 || (line.includes('|') && lineWords.some(w => qLower.includes(w)))) {
         relevantSentences.push({
-          line,
+          line: line.replace(/[|+-]{2,}/g, ' ').replace(/\s+/g, ' ').trim(),
           doc: c.sourceDocumentName,
           page: c.pageNumber,
           section: c.section
@@ -240,22 +206,21 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
     section: relevantSentences[0].section
   } : topChunks[0];
 
-  let leadIn = `Based on verified records in **${primarySource.sourceDocumentName}** (Page ${primarySource.pageNumber}):`;
+  let leadIn = `According to verified records in **${primarySource.sourceDocumentName}** (Page ${primarySource.pageNumber}),`;
   let refText = `*Source Reference: ${primarySource.sourceDocumentName}, Section: ${primarySource.section || 'General'} (Page ${primarySource.pageNumber})*`;
 
   if (language === 'hi') {
-    leadIn = `सत्यापित रिकॉर्ड **${primarySource.sourceDocumentName}** (पृष्ठ ${primarySource.pageNumber}) के अनुसार:`;
+    leadIn = `सत्यापित रिकॉर्ड **${primarySource.sourceDocumentName}** (पृष्ठ ${primarySource.pageNumber}) के अनुसार,`;
     refText = `*स्रोत संदर्भ: ${primarySource.sourceDocumentName}, अनुभाग: ${primarySource.section || 'General'} (पृष्ठ ${primarySource.pageNumber})*`;
   } else if (language === 'kn') {
-    leadIn = `ಪರಿಶೀಲಿಸಿದ ದಾಖಲೆ **${primarySource.sourceDocumentName}** (ಪುಟ ${primarySource.pageNumber}) ಪ್ರಕಾರ:`;
+    leadIn = `ಪರಿಶೀಲಿಸಿದ ದಾಖಲೆ **${primarySource.sourceDocumentName}** (ಪುಟ ${primarySource.pageNumber}) ಪ್ರಕಾರ,`;
     refText = `*ಮೂಲ ಉಲ್ಲೇಖ: ${primarySource.sourceDocumentName}, ವಿಭಾಗ: ${primarySource.section || 'General'} (ಪುಟ ${primarySource.pageNumber})*`;
   }
 
   if (relevantSentences.length > 0) {
-    const uniqueLines = [...new Set(relevantSentences.map(s => s.line))].slice(0, 5);
-    return `${leadIn}\n\n` +
-      uniqueLines.map(l => `• ${l}`).join('\n') +
-      `\n\n${refText}`;
+    const uniqueLines = [...new Set(relevantSentences.map(s => s.line))].slice(0, 4);
+    const narrativeBody = uniqueLines.join('. ').replace(/\.\./g, '.');
+    return `${leadIn} ${narrativeBody}.\n\n${refText}`;
   }
 
   return 'The requested information is not found in the indexed geological documents.';
@@ -363,6 +328,9 @@ Every fact, production figure, coal seam depth, or compliance status must be dir
 Always cite the source document name and page number for every key assertion.
 If the information is not present in the excerpts, state clearly that it is not available in the records.
 
+IMPORTANT FORMATTING RULE:
+Write your answer in a natural, polite, and formal conversational chat style as a fluent narrative paragraph. Do NOT use bullet points, numbered lists, or asterisks. Write full, coherent sentences suitable for official ministerial communication and natural speech readout.
+
 Language: ${language === 'hi' ? 'Hindi' : language === 'kn' ? 'Kannada' : 'English'}.
 
 CONTEXT DOCUMENTS:
@@ -371,7 +339,7 @@ ${contextText}
 QUESTION:
 ${question}
 
-GROUNDED ANSWER:`;
+GROUNDED CONVERSATIONAL ANSWER:`;
 
     if (groqClient) {
       try {

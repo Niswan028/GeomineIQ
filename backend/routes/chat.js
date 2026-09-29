@@ -87,6 +87,7 @@ router.post('/chat', async (req, res) => {
       const prompt = `You are the CMPDI / CIL Geological & Mining Intelligence Platform assistant.
 
 Answer the following question using ONLY the context provided below.
+Write your response in a polite, natural, and formal conversational chat style as a fluent narrative paragraph. Do not use bullet points or lists.
 Always cite your sources by mentioning the document name and page number.
 If you find related incidents, mention them as warnings.
 Be concise, accurate, and grounded.
@@ -100,7 +101,7 @@ ${incidentText}
 
 Question: ${question}
 
-Answer:`;
+Conversational Answer:`;
 
       try {
         const completion = await groqClient.chat.completions.create({
@@ -117,8 +118,8 @@ Answer:`;
 
     if (!answer) {
       const lead = topChunks[0];
-      answer = `Based on records in **${lead.sourceDocumentName}** (Page ${lead.pageNumber}):\n\n` +
-        topChunks.slice(0, 3).map(c => `• [Page ${c.pageNumber}] ${c.chunkText.split('\n')[0]}`).join('\n');
+      const summaryLines = topChunks.slice(0, 3).map(c => c.chunkText.split('\n')[0].replace(/[|+-]{2,}/g, ' ').trim()).filter(Boolean);
+      answer = `Based on verified records in **${lead.sourceDocumentName}** (Page ${lead.pageNumber}), ${summaryLines.join('. ')}.`;
     }
 
     // Save query to MongoDB
