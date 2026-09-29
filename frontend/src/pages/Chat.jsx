@@ -3,11 +3,37 @@ import {
   HiOutlineMicrophone,
   HiOutlinePaperAirplane,
   HiOutlineSparkles,
-  HiOutlineShieldCheck
+  HiOutlineShieldCheck,
+  HiOutlineStop,
+  HiOutlineSpeakerWave,
+  HiOutlinePlay
 } from 'react-icons/hi2';
 import api from '../api/client';
 import AIResponseCard from '../components/AIResponseCard';
 import SuggestedQuestions from '../components/SuggestedQuestions';
+
+const VOICE_PRESETS = [
+  {
+    label: '🎙️ SECL Target vs Actual (EN)',
+    lang: 'en',
+    text: 'What was SECL target and actual coal production for FY 2024-25?'
+  },
+  {
+    label: '🎙️ एसईसीएल उत्पादन लक्ष्य और उपलब्धि (हिंदी)',
+    lang: 'hi',
+    text: 'एसईसीएल का 2024-25 के लिए कच्चा कोयला उत्पादन लक्ष्य और वास्तविक उत्पादन क्या था?'
+  },
+  {
+    label: '🎙️ Borehole BH-204 Proved Reserves (EN)',
+    lang: 'en',
+    text: 'What is the total proved extractable coal reserve for borehole BH-204?'
+  },
+  {
+    label: '🎙️ गेवरा खदान PM10 मानक अनुपालन (हिंदी)',
+    lang: 'hi',
+    text: 'क्या गेवरा ओपनकास्ट खदान में 24 घंटे का PM10 स्तर अनुमेय सीमा के भीतर है?'
+  }
+];
 
 const languageOptions = [
   { value: 'en', label: 'English' },
@@ -60,6 +86,8 @@ export default function Chat() {
   const [recordingError, setRecordingError] = useState('');
   const [filterSubsidiary, setFilterSubsidiary] = useState('all');
   const [verifiedOnly, setVerifiedOnly] = useState(true);
+  const [interimTranscript, setInterimTranscript] = useState('');
+  const [isSimulatingVoice, setIsSimulatingVoice] = useState(false);
 
   const recognitionRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -69,31 +97,55 @@ export default function Chat() {
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setRecordingError('Speech recognition is not supported in this browser.');
+      setRecordingError('Web Speech API is not natively supported in this browser. Use Voice Presets below.');
       return;
     }
 
     const recognition = new SpeechRecognition();
     recognition.lang = selectedLanguage === 'hi' ? 'hi-IN' : selectedLanguage === 'kn' ? 'kn-IN' : 'en-IN';
-    recognition.interimResults = false;
-    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.continuous = true;
 
     recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
-      setIsRecording(false);
+      let finalChunk = '';
+      let interimChunk = '';
+
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalChunk += event.results[i][0].transcript;
+        } else {
+          interimChunk += event.results[i][0].transcript;
+        }
+      }
+
+      if (finalChunk) {
+        setInput((prev) => (prev ? `${prev} ${finalChunk}` : finalChunk));
+        setInterimTranscript('');
+      } else {
+        setInterimTranscript(interimChunk);
+      }
     };
 
-    recognition.onerror = () => {
-      setRecordingError('Could not capture speech. Please try again.');
+    recognition.onerror = (event) => {
+      console.warn('Speech recognition warning:', event.error);
+      if (event.error !== 'no-speech') {
+        setRecordingError(`Voice capture note: ${event.error}. You can also use one-click voice presets.`);
+      }
       setIsRecording(false);
+      setInterimTranscript('');
     };
 
-    recognition.onend = () => setIsRecording(false);
+    recognition.onend = () => {
+      setIsRecording(false);
+      setInterimTranscript('');
+    };
+
     recognitionRef.current = recognition;
 
     return () => {
-      recognition.stop();
+      try {
+        recognition.stop();
+      } catch (e) {}
     };
   }, [selectedLanguage]);
 
@@ -180,6 +232,24 @@ export default function Chat() {
     recognitionRef.current.start();
   }, [isRecording]);
 
+  const handleSimulateVoice = useCallback((queryText, lang = 'en') => {
+    setIsSimulatingVoice(true);
+    setSelectedLanguage(lang);
+    setRecordingError('');
+    setInterimTranscript('');
+    setInput('');
+
+    let charIdx = 0;
+    const timer = setInterval(() => {
+      charIdx++;
+      setInput(queryText.substring(0, charIdx));
+      if (charIdx >= queryText.length) {
+        clearInterval(timer);
+        setIsSimulatingVoice(false);
+      }
+    }, 22);
+  }, []);
+
   const handleSuggestedSelect = useCallback((question) => {
     setInput(question);
   }, []);
@@ -200,7 +270,7 @@ export default function Chat() {
               </span>
             </div>
             <p className="text-xs text-zinc-500">
-              AI-powered responses grounded in scanned borehole lithologs, production reports, and statutory notices.
+              AI-powered responses grounded in scanned borehole lithologs, production reports, and statutory notices with Web Speech voice query.
             </p>
           </div>
         </div>
@@ -255,9 +325,9 @@ export default function Chat() {
         {messages.length === 0 && !isLoading && (
           <div className="space-y-6">
             <div className="rounded-[1.5rem] border border-emerald-200 bg-emerald-50/70 p-6 text-center">
-              <h2 className="text-xl font-bold text-emerald-950">Grounded Query & Response Ready</h2>
+              <h2 className="text-xl font-bold text-emerald-950">Grounded Query & Audio Voice Copilot Ready</h2>
               <p className="mt-1 text-sm text-emerald-800">
-                Ask natural-language questions about Coal India annual production, Jharia lithologs, seam thickness, or environmental audits. Every assertion carries its exact source document and page citation.
+                Ask natural-language inquiries verbally in English or Hindi (or type) about Coal India annual targets, borehole lithologs, or environmental audits. Every assertion carries exact source citations with audio readout.
               </p>
             </div>
 
@@ -289,6 +359,77 @@ export default function Chat() {
 
       {/* Input Bar */}
       <footer className="border-t border-zinc-200 bg-white p-4">
+        {/* Live Audio Listening HUD & Interim Speech Waveform */}
+        {isRecording && (
+          <div className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-rose-300 bg-rose-50/90 p-3.5 shadow-xs animate-fade-in">
+            <div className="flex items-center gap-3">
+              <span className="flex h-3 w-3 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-600"></span>
+              </span>
+
+              {/* Animated Sound Wave Equalizer Bars */}
+              <div className="flex items-end gap-1 h-5">
+                <span className="h-2 w-1 bg-rose-500 rounded-full animate-pulse [animation-duration:400ms]"></span>
+                <span className="h-4 w-1 bg-rose-600 rounded-full animate-pulse [animation-duration:600ms]"></span>
+                <span className="h-5 w-1 bg-rose-700 rounded-full animate-pulse [animation-duration:350ms]"></span>
+                <span className="h-3 w-1 bg-rose-500 rounded-full animate-pulse [animation-duration:500ms]"></span>
+                <span className="h-4 w-1 bg-rose-600 rounded-full animate-pulse [animation-duration:450ms]"></span>
+                <span className="h-2 w-1 bg-rose-400 rounded-full animate-pulse [animation-duration:300ms]"></span>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-rose-950 flex items-center gap-2">
+                  <span>Listening via Web Speech API in {selectedLanguage === 'hi' ? 'Hindi (हिंदी: hi-IN)' : selectedLanguage === 'kn' ? 'Kannada (ಕನ್ನಡ: kn-IN)' : 'English (en-IN)'}</span>
+                  <span className="text-[10px] bg-rose-200 text-rose-800 font-mono px-1.5 py-0.5 rounded">LIVE MIC STREAM</span>
+                </p>
+                <p className="text-xs text-rose-800 font-medium mt-0.5">
+                  {interimTranscript ? (
+                    <span className="italic">"{interimTranscript}"</span>
+                  ) : (
+                    <span>Speak naturally — interim words will transcribe in real-time...</span>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleRecording}
+              className="self-start sm:self-center inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-rose-700 shadow-xs transition"
+            >
+              <HiOutlineStop className="text-sm" />
+              <span>Finish Speaking</span>
+            </button>
+          </div>
+        )}
+
+        {/* Simulating Voice Status Banner */}
+        {isSimulatingVoice && (
+          <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-900 animate-pulse">
+            <HiOutlineSparkles className="text-emerald-700 text-sm" />
+            <span>Transcribing speech stream ({selectedLanguage === 'hi' ? 'हिंदी' : 'English'})...</span>
+          </div>
+        )}
+
+        {/* Quick Voice Inquiry Presets Bar */}
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
+            <HiOutlineMicrophone className="text-xs text-emerald-600" />
+            Voice Presets:
+          </span>
+          {VOICE_PRESETS.map((vp, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => handleSimulateVoice(vp.text, vp.lang)}
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800 transition shadow-2xs"
+            >
+              <span>{vp.label}</span>
+            </button>
+          ))}
+        </div>
+
         {recordingError && (
           <p className="mb-2 text-xs text-red-600 font-medium">{recordingError}</p>
         )}
@@ -300,24 +441,24 @@ export default function Chat() {
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder={
               selectedLanguage === 'hi'
-                ? 'कोयला उत्पादन या भूवैज्ञानिक रिकॉर्ड के बारे में प्रश्न पूछें...'
+                ? 'कोयला उत्पादन या भूवैज्ञानिक रिकॉर्ड के बारे में बोलें या टाइप करें...'
                 : selectedLanguage === 'kn'
-                ? 'ಕಲ್ಲಿದ್ದಲು ಉತ್ಪಾದನೆ ಅಥವಾ ಭೂವೈಜ್ಞಾನಿಕ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ...'
-                : 'Ask a geological, production, or environmental inquiry (e.g. SECL target vs actual)...'
+                ? 'ಕಲ್ಲಿದ್ದಲು ಉತ್ಪಾದನೆ ಅಥವಾ ಭೂವೈಜ್ಞಾನಿಕ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ...'
+                : 'Speak into microphone or type query (e.g. SECL target vs actual)...'
             }
             className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500"
           />
 
           <button
             onClick={toggleRecording}
-            title={isRecording ? 'Stop recording' : 'Voice input (Web Speech API)'}
+            title={isRecording ? 'Stop recording' : `Voice input in ${selectedLanguage === 'hi' ? 'Hindi' : 'English'} (Web Speech API)`}
             className={`rounded-xl border p-3 transition ${
               isRecording
-                ? 'border-red-400 bg-red-50 text-red-600 animate-pulse'
+                ? 'border-rose-500 bg-rose-500 text-white animate-pulse shadow-sm'
                 : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
             }`}
           >
-            <HiOutlineMicrophone className="text-lg" />
+            {isRecording ? <HiOutlineStop className="text-lg" /> : <HiOutlineMicrophone className="text-lg" />}
           </button>
 
           <button

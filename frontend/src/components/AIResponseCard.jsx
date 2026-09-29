@@ -1,4 +1,4 @@
-import React, { useState, memo } from 'react';
+import React, { useState, memo, useCallback } from 'react';
 import {
   HiOutlineCheckCircle,
   HiOutlineDocumentText,
@@ -9,7 +9,9 @@ import {
   HiOutlineClock,
   HiOutlineXMark,
   HiOutlineArrowTopRightOnSquare,
-  HiOutlineMagnifyingGlassPlus
+  HiOutlineMagnifyingGlassPlus,
+  HiOutlineSpeakerWave,
+  HiOutlineStop
 } from 'react-icons/hi2';
 
 function AIResponseCard({
@@ -23,6 +25,27 @@ function AIResponseCard({
 }) {
   const [expandedTrace, setExpandedTrace] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const handleToggleSpeech = useCallback(() => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(answer);
+    const isHindi = /[\u0900-\u097F]/.test(answer);
+    utterance.lang = isHindi ? 'hi-IN' : 'en-IN';
+    utterance.rate = 1.0;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }, [answer, isSpeaking]);
 
   return (
     <div className="rounded-[1.6rem] border border-zinc-200 bg-white p-6 shadow-[0_20px_70px_rgba(15,23,42,0.06)]">
@@ -53,7 +76,30 @@ function AIResponseCard({
 
       {/* Grounded Answer Text */}
       <div className="mt-5 rounded-[1.25rem] border border-zinc-200 bg-zinc-50/70 p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Verified Answer</p>
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Verified Answer</p>
+          <button
+            onClick={handleToggleSpeech}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              isSpeaking
+                ? 'bg-amber-100 text-amber-900 border border-amber-300 animate-pulse'
+                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-zinc-200'
+            }`}
+            title={isSpeaking ? 'Stop voice readout' : 'Read answer aloud with Text-to-Speech'}
+          >
+            {isSpeaking ? (
+              <>
+                <HiOutlineStop className="text-sm text-amber-700" />
+                <span>Stop Audio</span>
+              </>
+            ) : (
+              <>
+                <HiOutlineSpeakerWave className="text-sm text-emerald-700" />
+                <span>Read Aloud (TTS)</span>
+              </>
+            )}
+          </button>
+        </div>
         <div className="mt-3 whitespace-pre-wrap text-sm leading-7 text-zinc-800 font-normal">
           {answer}
         </div>
