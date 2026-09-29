@@ -15,7 +15,7 @@ import {
   HiOutlineChevronRight
 } from 'react-icons/hi2';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const stateColors = {
   green: 'border-emerald-200 bg-emerald-50 text-emerald-700',

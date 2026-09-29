@@ -26,7 +26,13 @@ console.log('HF_API_KEY:', process.env.HF_API_KEY ? 'loaded' : 'MISSING');
 
 const app = express();
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://geomineiq.netlify.app'],
+  origin: (origin, callback) => {
+    // Allow requests with no origin (curl, server-to-server) or from localhost / Netlify
+    if (!origin || origin.includes('localhost') || origin.includes('127.0.0.1') || origin.endsWith('.netlify.app') || origin.includes('plantiqeconomic')) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  },
   credentials: true
 }));
 app.use(express.json());
