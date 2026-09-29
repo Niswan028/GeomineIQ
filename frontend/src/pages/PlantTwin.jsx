@@ -163,10 +163,10 @@ export default function PlantTwin() {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
-        label="Digital Plant Twin"
-        title="Operational Twin Intelligence"
-        description="Track equipment health, risk heatmaps and AI-driven operational insights for the full plant floor."
-        badge="Prototype simulation data"
+        label="Mine Operations & Geospatial Twin"
+        title="National Coalfield GIS & Opencast Mine Operations Twin"
+        description="Spatial plotting of Coal India subsidiary basins (CMPDI RI-I to RI-VII), borehole exploration coordinates, and real-time open-cast HEMM fleet health intelligence."
+        badge="Live Sovereign GIS Data"
       />
 
       {error && (
