@@ -2,25 +2,128 @@ const { getInMemoryChunks } = require('./memoryStore');
 const Chunk = require('../models/Chunk');
 const Document = require('../models/Document');
 
+/**
+ * Verified Mining, Geological, Operational & Compliance Domain Vocabulary
+ * Terms in this lexicon are protected from aggressive frequency pruning.
+ */
+const MINING_DOMAIN_VOCABULARY = new Set([
+  // Core Commodities & Operations
+  'coal', 'mining', 'production', 'offtake', 'overburden', 'obr', 'excavation',
+  'dispatch', 'shortfall', 'surplus', 'achievement', 'tonnes', 'million', 'mcum',
+  'opencast', 'underground', 'stripping', 'haulage', 'washery', 'stockpile',
+  'beneficiation', 'crushing', 'handling', 'transportation', 'capacity',
+  // Geology & Stratigraphic Exploration
+  'borehole', 'seam', 'litholog', 'stratigraphy', 'stratigraphic', 'sandstone',
+  'shale', 'barakar', 'ash', 'gcv', 'moisture', 'reserves', 'drilling', 'collar',
+  'depth', 'thickness', 'calorific', 'grade', 'core', 'recovery', 'formation',
+  'azimuth', 'dip', 'interburden', 'sedimentary', 'cleat', 'extractable', 'geological',
+  'exploration', 'carbonaceous', 'jharia', 'raniganj', 'singrauli', 'korba', 'talcher',
+  'bilaspur', 'dhanbad', 'ranchi',
+  // Subsidiaries & Administrative Entities
+  'cil', 'cmpdi', 'secl', 'mcl', 'bccl', 'ccl', 'ecl', 'ncl', 'wcl', 'nec',
+  // Environmental Clearance & Mine Safety
+  'environmental', 'compliance', 'clearance', 'statutory', 'caaqm', 'pm10', 'pm25',
+  'so2', 'nox', 'reclamation', 'afforestation', 'topsoil', 'greenbelt', 'ambient',
+  'gevra', 'kusmunda', 'dipka', 'hemm', 'dragline', 'shovel', 'dumper', 'dozer',
+  'availability', 'safety', 'dgms',
+  // Governance & Parliamentary Reporting
+  'parliament', 'parliamentary', 'inquiry', 'starred', 'unstarred', 'minister', 'ministry',
+  'audit', 'verified', 'directive', 'reconciliation',
+  // Seam Stratigraphic Identifiers
+  'seam-xviii', 'seam-xvii', 'seam-xvi', 'seam-xv', 'seam-xiv', 'seam-xiii', 'seam-xii',
+  // Bilingual Indic Domain Terms
+  'कोयला', 'उत्पादन', 'लक्ष्य', 'वास्तविक', 'खनन', 'बोरहोल', 'पर्यावरण'
+]);
+
+/**
+ * Stopwords & Non-Informative Boilerplate Filter
+ * Strips generic functional words, test disclaimers, and OCR misread artifacts.
+ */
 const MINING_STOPWORDS = new Set([
+  // Basic English Function Words
   'the', 'and', 'of', 'to', 'in', 'for', 'with', 'on', 'at', 'by', 'this', 'that', 'from',
   'into', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had',
   'it', 'its', 'as', 'or', 'not', 'but', 'if', 'we', 'they', 'their', 'our', 'all', 'any',
   'such', 'per', 'under', 'over', 'page', 'section', 'table', 'annexure', 'date', 'ref',
-  'no', 'sub', 'question', 'answer', 'subject', 'dated', 'total', 'shall', 'may', 'will'
+  'no', 'sub', 'question', 'answer', 'subject', 'dated', 'total', 'shall', 'may', 'will',
+  // Document Metadata & Test Disclaimers
+  'demonstration', 'testing', 'synthetic', 'fictional', 'document', 'software', 'data',
+  'remarks', 'during', 'whether', 'only', 'details', 'within', 'year', 'above', 'below',
+  'given', 'made', 'make', 'also', 'each', 'both', 'more', 'most', 'very', 'just',
+  'well', 'like', 'there', 'which', 'where', 'when', 'what', 'who', 'whom',
+  'whose', 'how', 'than', 'then', 'them', 'these', 'those', 'some', 'many', 'much',
+  'about', 'again', 'against', 'between', 'through', 'before', 'after', 'same', 'other',
+  'another', 'could', 'would', 'should', 'might', 'must', 'need', 'used', 'using', 'uses',
+  'basis', 'based', 'regard', 'regarding', 'respect', 'terms', 'case', 'point', 'view',
+  'take', 'taken', 'give', 'copy', 'file', 'sheet', 'notice', 'status',
+  'information', 'prescribed', 'etc', 'limited', 'india', 'unit', 'block', 'agency',
+  'completed', 'report', 'log', 'variance', 'projects', 'government', 'national',
+  'official', 'signed', 'stamp', 'seal',
+  // Specific OCR Misread Blacklist (Discovered via Corpus Audit)
+  'cell', 'cate', 'gow', 'mame', 'bel', 'cemtral', 'dhamnebad', 'sector-wil', 'eh-204', 'unit3', 'kcalfka'
 ]);
+
+/**
+ * Phonetic & Lexical Validator for Candidate Topic Tokens.
+ * Filters out garbled OCR character sequences, invalid consonant clusters,
+ * dates, numbers, and uninformative fragments.
+ */
+function isValidCandidateToken(token) {
+  if (!token || typeof token !== 'string') return false;
+  const clean = token.toLowerCase().trim();
+
+  // Length boundaries: 3 to 24 characters
+  if (clean.length < 3 || clean.length > 24) return false;
+
+  // Stopword exclusion
+  if (MINING_STOPWORDS.has(clean)) return false;
+
+  // Domain terms always pass immediately
+  if (MINING_DOMAIN_VOCABULARY.has(clean)) return true;
+
+  // Reject any token containing digits (e.g. "14-00t-1993", "2024-25", "unit3")
+  if (/\d/.test(clean)) return false;
+
+  // Reject dangling hyphens or underscores
+  if (/^[-_]|[-_]$/.test(clean)) return false;
+
+  // Must only contain a-z and at most a single internal hyphen
+  if (!/^[a-z]+(-[a-z]+)?$/.test(clean)) return false;
+
+  // Reject words with >= 3 identical consecutive characters (e.g. "aaa", "kkk")
+  if (/([a-z])\1\1/.test(clean)) return false;
+
+  // Reject excessive consonant clusters (>= 4 consonants in a row, e.g. "kcalfka")
+  if (/[bcdfghjklmnpqrstvwxyz]{4,}/.test(clean)) return false;
+
+  // Must contain at least one vowel
+  const vowels = (clean.match(/[aeiouy]/g) || []).length;
+  if (vowels === 0) return false;
+
+  // Vowel ratio check: at least 20% vowels
+  if ((vowels / clean.length) < 0.20) return false;
+
+  return true;
+}
 
 /**
  * Tokenize and filter terms for topic extraction.
  */
 function tokenizeText(text) {
   if (!text) return [];
-  const words = text
+  const rawWords = text
     .toLowerCase()
-    .replace(/[^a-z0-9_\-]/g, ' ')
-    .split(/\s+/)
-    .filter(w => w.length > 2 && !MINING_STOPWORDS.has(w) && !/^\d+$/.test(w) && !/^[-_]+$/.test(w));
-  return words;
+    .replace(/[^\w\s\u0900-\u097F\-]/g, ' ')
+    .split(/\s+/);
+
+  const cleanWords = [];
+  for (const raw of rawWords) {
+    const w = raw.replace(/^[-_]+|[-_]+$/g, '').trim();
+    if (isValidCandidateToken(w)) {
+      cleanWords.push(w);
+    }
+  }
+  return cleanWords;
 }
 
 /**
@@ -121,6 +224,7 @@ function computeClassTfidf(clusterDocs, k) {
     const totalWordsInCluster = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
 
     for (const [word, count] of Object.entries(counts)) {
+      if (!isValidCandidateToken(word)) continue;
       const tf = count / totalWordsInCluster;
       const idf = Math.log(1 + (k / (globalDocFreq[word] || 1)));
       const score = tf * idf;
@@ -156,7 +260,7 @@ async function analyzeCorpusTopics() {
     return getSeededTopicModel();
   }
 
-  // 2. Generate corpus-wide Word Cloud
+  // 2. Generate corpus-wide Word Cloud with domain verification & artifact filtering
   const globalTermFreq = {};
   chunks.forEach(c => {
     const tokens = tokenizeText(c.chunkText);
@@ -166,8 +270,15 @@ async function analyzeCorpusTopics() {
   });
 
   const sortedTerms = Object.entries(globalTermFreq)
-    .sort((a, b) => b[1] - a[1])
-    .filter(([t, count]) => t.length > 2 && count >= 1);
+    .filter(([t, count]) => {
+      // Must be at least 3 characters
+      if (t.length < 3) return false;
+      // Confirmed domain vocabulary terms always pass (even if frequency = 1)
+      if (MINING_DOMAIN_VOCABULARY.has(t)) return count >= 1;
+      // Generic vocabulary terms must appear at least 2 times and have length >= 4
+      return count >= 2 && t.length >= 4;
+    })
+    .sort((a, b) => b[1] - a[1]);
 
   const maxFreq = sortedTerms[0]?.[1] || 1;
 
@@ -176,16 +287,16 @@ async function analyzeCorpusTopics() {
     let category = 'general';
     let color = '#64748b'; // slate
 
-    if (/seam|borehole|jharia|litholog|stratigraphy|sandstone|ash|gcv|moisture|reserves|geological|drilling|collar|depth/i.test(term)) {
+    if (/seam|borehole|jharia|litholog|stratigraphy|stratigraphic|sandstone|shale|barakar|ash|gcv|moisture|reserves|geological|drilling|collar|depth|thickness|calorific|grade|core|recovery|formation|azimuth|dip|interburden|sedimentary|cleat|extractable|carbonaceous/i.test(term)) {
       category = 'geology';
       color = '#f59e0b'; // amber
-    } else if (/production|target|actual|offtake|obr|overburden|tonnes|deficit|surplus|subsidiary|secl|mcl|bccl|ccl|ecl|ncl|wcl/i.test(term)) {
+    } else if (/coal|production|target|actual|offtake|obr|overburden|excavation|dispatch|shortfall|surplus|achievement|tonnes|million|mcum|opencast|underground|stripping|haulage|washery|stockpile|subsidiary|secl|mcl|bccl|ccl|ecl|ncl|wcl|nec|cil/i.test(term)) {
       category = 'production';
       color = '#10b981'; // emerald
-    } else if (/environmental|clearance|stripping|ratio|caaqm|pm10|hemm|reclamation|air|spray|dust/i.test(term)) {
+    } else if (/environmental|compliance|clearance|statutory|caaqm|pm10|pm25|so2|nox|reclamation|afforestation|topsoil|greenbelt|ambient|gevra|kusmunda|dipka|hemm|dragline|shovel|dumper|dozer|availability|safety|dgms|dust|spray|dump/i.test(term)) {
       category = 'compliance';
       color = '#06b6d4'; // cyan
-    } else if (/parliament|lok|sabha|inquiry|minister|reply|statutory|audit|verified|dgms/i.test(term)) {
+    } else if (/parliament|parliamentary|inquiry|starred|unstarred|minister|ministry|audit|verified|directive|reconciliation|annexure|lok|sabha|cmpdi/i.test(term)) {
       category = 'governance';
       color = '#059669'; // emerald
     }
