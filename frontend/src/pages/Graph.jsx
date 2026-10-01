@@ -360,6 +360,27 @@ const EQUIPMENT_COMPLIANCE_DATA = [
   { entity: 'South Dump-3 Slope', category: 'Overburden Stabilization', parameter: 'Biological Reclamation', recordedValue: 'Phase 1 Ready', benchmark: 'Deadline: 31-MAR-2025', compliance: 'Action Required', action: 'Time-bound green belt plantation drive' }
 ];
 
+const FLEET_AVAILABILITY_DATA = [
+  { machinery: 'Dragline DL-204', availabilityPct: 86.4, benchmarkPct: 85.0, status: 'Optimal (86.4%)' },
+  { machinery: 'Rope Shovel 42m³', availabilityPct: 89.2, benchmarkPct: 85.0, status: 'Optimal (89.2%)' },
+  { machinery: 'Dumpers 240T', availabilityPct: 84.1, benchmarkPct: 85.0, status: 'Inspection Due (84.1%)' },
+  { machinery: 'Surface Miner', availabilityPct: 91.5, benchmarkPct: 85.0, status: 'Optimal (91.5%)' }
+];
+
+const COMPLIANCE_METRICS_DATA = [
+  { parameter: 'HEMM Availability', audited: 86.4, statutoryNorm: 85.0, unit: '%' },
+  { parameter: 'Stripping Ratio x50', audited: 74.0, statutoryNorm: 75.0, unit: 'm³/t' },
+  { parameter: 'CAAQM PM10', audited: 78.0, statutoryNorm: 100.0, unit: 'µg/m³' }
+];
+
+const SEAM_DEPTH_THICKNESS_DATA = [
+  { seam: 'Seam-XVIII', depthM: 42.5, thicknessM: 4.30, gcv: 5940, grade: 'G3' },
+  { seam: 'Seam-XVII', depthM: 78.2, thicknessM: 5.70, gcv: 5420, grade: 'G5' },
+  { seam: 'Seam-XVI', depthM: 115.1, thicknessM: 7.30, gcv: 4980, grade: 'G7' },
+  { seam: 'Seam-XV', depthM: 160.0, thicknessM: 8.50, gcv: 4350, grade: 'G9' },
+  { seam: 'Seam-XIV', depthM: 210.3, thicknessM: 5.70, gcv: 3750, grade: 'G11' }
+];
+
 const nodeTypes = { customNode: NodeCard };
 
 export default function Graph() {
@@ -380,10 +401,28 @@ export default function Graph() {
   const [zoomLevel, setZoomLevel] = useState(1);
   const navigate = useNavigate();
 
-  const handleTabSwitch = useCallback((tab) => {
+  const handleTabSwitch = useCallback((tab, filter = null) => {
     setActiveTab(tab);
-    window.scrollTo({ top: 120, behavior: 'smooth' });
+    if (filter) setComparisonFilter(filter);
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, []);
+
+  const entityCategory = useMemo(() => {
+    const name = (selectedEntity?.name || selectedEntity?.label || '').toLowerCase();
+    const type = (selectedEntity?.type || '').toLowerCase();
+    if (type.includes('seam') || name.includes('seam') || name.includes('borehole') || type.includes('lithology') || name.includes('sandstone') || name.includes('mukherjee')) {
+      return 'geological';
+    }
+    if (type.includes('equipment') || type.includes('project') || type.includes('compliance') || name.includes('dragline') || name.includes('gevra') || name.includes('dgms') || name.includes('caaqm')) {
+      return 'equipment_compliance';
+    }
+    return 'subsidiary_production';
+  }, [selectedEntity]);
 
   const fetchGraph = useCallback(async () => {
     setLoading(true);
@@ -672,28 +711,88 @@ export default function Graph() {
         </button>
       </div>
 
-      {/* 4 Executive Metric Cards */}
+      {/* 4 Dynamic Executive Metric Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white p-4 shadow-xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Entities Indexed</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">{safeEntities.length}</p>
-          <p className="text-[11px] font-semibold text-amber-800">Boreholes, Seams, Subsidiaries</p>
-        </div>
-        <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Knowledge Edges</p>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{safeRelationships.length}</p>
-          <p className="text-[11px] font-semibold text-emerald-800">Semantic Operational Links</p>
-        </div>
-        <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Proved Reserves</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">14.85 MT</p>
-          <p className="text-[11px] font-semibold text-cyan-800">Jharia Sector-VII (BH-204)</p>
-        </div>
-        <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Statutory Norms</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">4 Active</p>
-          <p className="text-[11px] font-semibold text-emerald-800">DGMS & CAAQM Compliance</p>
-        </div>
+        {entityCategory === 'geological' ? (
+          <>
+            <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Proved Coal Reserves</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.provedReserves || '14.85 MT'}</p>
+              <p className="text-[11px] font-semibold text-amber-800">Jharia Sector-VII (BH-204)</p>
+            </div>
+            <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Seam Thickness</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.thickness || '4.3m – 7.3m'}</p>
+              <p className="text-[11px] font-semibold text-amber-800">{selectedEntity?.label || 'Workable Column'}</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Quality & Grade</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.grade || 'Grade G3 - G7'}</p>
+              <p className="text-[11px] font-semibold text-emerald-800">{selectedEntity?.properties?.gcv || '5,420 kcal/kg avg'}</p>
+            </div>
+            <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Core Recovery</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">92.4%</p>
+              <p className="text-[11px] font-semibold text-cyan-800">Barakar Sandstone Matrix</p>
+            </div>
+          </>
+        ) : entityCategory === 'equipment_compliance' ? (
+          <>
+            <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Stripping Ratio</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">1.48 m³/t</p>
+              <p className="text-[11px] font-semibold text-emerald-700">Norm: 1.50 m³/t (Compliant)</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Dragline Availability</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">86.4%</p>
+              <p className="text-[11px] font-semibold text-emerald-700">DGMS Benchmark: ≥ 85.0%</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">CAAQM PM10 Air Quality</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">78 µg/m³</p>
+              <p className="text-[11px] font-semibold text-emerald-700">CPCB Ceiling: &lt; 100 µg/m³</p>
+            </div>
+            <div className="rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-800">Statutory Deadline</p>
+              <p className="mt-1 text-xl font-extrabold text-slate-900">31-MAR-2025</p>
+              <p className="text-[11px] font-semibold text-rose-700">South Dump-3 Greening</p>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                {selectedEntity?.name?.includes('SECL') ? 'SECL Target / Actual' : selectedEntity?.name?.includes('MCL') ? 'MCL Target / Actual' : 'CIL Annual Output'}
+              </p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">
+                {selectedEntity?.properties?.actual || (selectedEntity?.properties?.annualActual ? selectedEntity?.properties?.annualActual : '773.6 MT')}
+              </p>
+              <p className="text-[11px] font-semibold text-emerald-800">
+                Target: {selectedEntity?.properties?.target || selectedEntity?.properties?.annualTarget || '780.0 MT'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Production Variance</p>
+              <p className={`mt-1 text-2xl font-extrabold ${(selectedEntity?.properties?.variance || '').includes('Deficit') ? 'text-amber-700' : 'text-emerald-700'}`}>
+                {selectedEntity?.properties?.variance || '+2.1 MT Surplus'}
+              </p>
+              <p className="text-[11px] font-semibold text-slate-500">
+                {selectedEntity?.name?.includes('SECL') ? 'Deficit: -3.5 MT' : selectedEntity?.name?.includes('MCL') ? 'Surplus: +2.1 MT' : '99.18% Quota Achieved'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Overburden Removal (OBR)</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.obr || selectedEntity?.properties?.totalOBR || '1,619.7 Mcum'}</p>
+              <p className="text-[11px] font-semibold text-cyan-800">Active Excavation Benches</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50/60 to-white p-4 shadow-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Offtake / Dispatch</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.offtake || selectedEntity?.properties?.totalOfftake || '758.9 MT'}</p>
+              <p className="text-[11px] font-semibold text-slate-500">FSA Coal Supply to Power Plants</p>
+            </div>
+          </>
+        )}
       </div>
 
       {/* 3-View Mode Switcher: Knowledge Graph Canvas vs Entity Comparison Matrix vs Operational KPI Analytics */}
@@ -1039,121 +1138,321 @@ export default function Graph() {
             </div>
           </div>
 
-          {/* Contextual Live Comparison & KPI Snapshot beneath Canvas */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+          {/* Dynamic Contextual KPI Analytics Dashboard */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
-                    Live Contextual KPI Snapshot
-                  </h3>
-                  {selectedEntity && (
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
-                      Context: {selectedEntity.label || selectedEntity.name}
-                    </span>
-                  )}
+                  <span className={`inline-flex rounded-md px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
+                    entityCategory === 'geological' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
+                    entityCategory === 'equipment_compliance' ? 'bg-cyan-100 text-cyan-900 border border-cyan-300' :
+                    'bg-emerald-100 text-emerald-950 border border-emerald-300'
+                  }`}>
+                    {entityCategory === 'geological' ? 'GEOLOGICAL LITHOLOGY KPI MODE' :
+                     entityCategory === 'equipment_compliance' ? 'HEMM FLEET & COMPLIANCE KPI MODE' :
+                     'SUBSIDIARY OPERATIONAL KPI MODE'}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500">
+                    Active Focus: <strong className="text-slate-900">{selectedEntity?.label || selectedEntity?.name}</strong>
+                  </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Instant visual summary correlating operational subsidiary output with stratigraphic borehole quality.
-                </p>
+                <h3 className="mt-1.5 text-base font-extrabold text-slate-900">
+                  {entityCategory === 'geological' ? 'Borehole BH-204 Seam Stratigraphy, Thickness & Quality Curve' :
+                   entityCategory === 'equipment_compliance' ? 'Gevra Opencast Machinery Fleet Availability & Environmental Clearance' :
+                   'Coal India Operating Subsidiaries: Target vs Actual Extraction & Offtake Analytics'}
+                </h3>
               </div>
+
+              {/* Action Buttons with auto-scroll to top */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => handleTabSwitch('comparison')}
+                  onClick={() => handleTabSwitch('comparison', entityCategory === 'geological' ? 'seams' : entityCategory === 'equipment_compliance' ? 'equipment' : 'subsidiaries')}
                   className="rounded-xl border border-emerald-400 bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-emerald-200 transition cursor-pointer"
                 >
-                  View Full Comparison Matrix &rarr;
+                  View Filtered Matrix &rarr;
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTabSwitch('kpi')}
                   className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition cursor-pointer"
                 >
-                  View KPI Charts &rarr;
+                  View KPI Suite &rarr;
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleTabSwitch('stratigraphy')}
-                  className="rounded-xl border border-amber-400 bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-200 transition cursor-pointer"
-                >
-                  View 2D Borehole Core &rarr;
-                </button>
+                {entityCategory === 'geological' && (
+                  <button
+                    type="button"
+                    onClick={() => handleTabSwitch('stratigraphy')}
+                    className="rounded-xl border border-amber-400 bg-amber-200 text-amber-950 px-3.5 py-1.5 text-xs font-black hover:bg-amber-300 transition cursor-pointer"
+                  >
+                    View 2D Borehole Core &rarr;
+                  </button>
+                )}
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Mini Subsidiary Target vs Actual */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Subsidiary Production vs Target (MT)
-                  </p>
-                  <span className="text-[10px] text-slate-500 font-medium">FY 2024-25 CIL Target</span>
+            {/* DYNAMIC CHARTS GRID */}
+            {entityCategory === 'geological' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Chart 1: Seam Thickness & Stratigraphic Depth Column */}
+                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/30 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                        Seam Thickness (m) by Stratigraphic Depth
+                      </p>
+                      <p className="text-[11px] text-slate-500">Descending depth sequence in Jharia Sector-VII core</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                      CMPDI/JHR/BH-204
+                    </span>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={SEAM_DEPTH_THICKNESS_DATA} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
+                        <XAxis dataKey="seam" tick={{ fill: '#78350f', fontSize: 11, fontWeight: 700 }} />
+                        <YAxis tick={{ fill: '#78350f', fontSize: 10 }} unit="m" />
+                        <RechartsTooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="rounded-xl border border-amber-300 bg-white p-2.5 text-xs shadow-md">
+                                  <p className="font-extrabold text-amber-950">{d.seam} ({d.grade})</p>
+                                  <p className="text-amber-800 font-bold">Thickness: {d.thicknessM} meters</p>
+                                  <p className="text-slate-600">Depth From Surface: {d.depthM} m</p>
+                                  <p className="text-emerald-700 font-semibold">GCV: {d.gcv} kcal/kg</p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar
+                          dataKey="thicknessM"
+                          name="Thickness (m)"
+                          fill="#d97706"
+                          radius={[4, 4, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
-                <div className="h-44 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={SUBSIDIARY_COMPARISON_DATA} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="subsidiary" tick={{ fill: '#475569', fontSize: 10, fontWeight: 700 }} />
-                      <YAxis tick={{ fill: '#64748b', fontSize: 9 }} />
-                      <RechartsTooltip
-                        content={({ active, payload }) => {
-                          if (active && payload && payload.length) {
-                            const d = payload[0].payload;
-                            return (
-                              <div className="rounded-lg border border-slate-200 bg-white p-2 text-[11px] shadow-md">
-                                <p className="font-bold text-slate-900">{d.subsidiary}</p>
-                                <p className="text-emerald-700">Actual: {d.actualMT} MT</p>
-                                <p className="text-amber-700">Target: {d.targetMT} MT</p>
-                              </div>
-                            );
-                          }
-                          return null;
-                        }}
-                      />
-                      <Bar dataKey="actualMT" fill="#059669" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="targetMT" fill="#f59e0b" radius={[3, 3, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
 
-              {/* Mini Seam GCV Quality Profile */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Borehole BH-204 Seam GCV Profile (kcal/kg)
-                  </p>
-                  <span className="text-[10px] text-slate-500 font-medium">Jharia Block-VII</span>
-                </div>
-                <div className="h-44 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={SEAM_STRATIGRAPHY_DATA} margin={{ top: 5, right: 5, left: -10, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="seam" tick={{ fill: '#475569', fontSize: 10, fontWeight: 700 }} />
-                      <YAxis tick={{ fill: '#64748b', fontSize: 9 }} />
-                      <RechartsTooltip
-                        content={({ active, payload }) => {
-                          if (active && payload && payload.length) {
-                            const d = payload[0].payload;
-                            return (
-                              <div className="rounded-lg border border-slate-200 bg-white p-2 text-[11px] shadow-md">
-                                <p className="font-bold text-slate-900">{d.seam} ({d.grade})</p>
-                                <p className="text-amber-700">GCV: {d.gcvKcalKg} kcal/kg</p>
-                                <p className="text-slate-600">Ash: {d.ashPct}%</p>
-                              </div>
-                            );
-                          }
-                          return null;
-                        }}
-                      />
-                      <Bar dataKey="gcvKcalKg" fill="#d97706" radius={[3, 3, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
+                {/* Chart 2: GCV Quality vs Ash Content */}
+                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/30 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                        Thermal Calorific Value (kcal/kg) & Ash Content (%)
+                      </p>
+                      <p className="text-[11px] text-slate-500">Quality curve across Barakar coal column</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                      Proved: 14.85 MT
+                    </span>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={SEAM_STRATIGRAPHY_DATA} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#fed7aa" />
+                        <XAxis dataKey="seam" tick={{ fill: '#78350f', fontSize: 11, fontWeight: 700 }} />
+                        <YAxis tick={{ fill: '#78350f', fontSize: 10 }} />
+                        <RechartsTooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="rounded-xl border border-amber-300 bg-white p-2.5 text-xs shadow-md">
+                                  <p className="font-extrabold text-amber-950">{d.seam}</p>
+                                  <p className="text-amber-800 font-bold">GCV: {d.gcvKcalKg} kcal/kg ({d.grade})</p>
+                                  <p className="text-slate-600">Ash Content: {d.ashPct}%</p>
+                                  <p className="text-emerald-700 font-semibold">Proved: {d.reservesMT} MT</p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="gcvKcalKg" name="GCV (kcal/kg)" fill="#b45309" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : entityCategory === 'equipment_compliance' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Chart 1: Statutory Compliance Benchmarks vs Actuals */}
+                <div className="rounded-2xl border border-cyan-200/80 bg-cyan-50/30 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-cyan-900">
+                        Operational Benchmark vs Statutory Compliance Norm
+                      </p>
+                      <p className="text-[11px] text-slate-500">DGMS safety & CAAQM ambient standards</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-cyan-800 bg-cyan-100 px-2 py-0.5 rounded">
+                      SECL Gevra Project
+                    </span>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={COMPLIANCE_METRICS_DATA} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#bae6fd" />
+                        <XAxis dataKey="parameter" tick={{ fill: '#0c4a6e', fontSize: 10, fontWeight: 700 }} />
+                        <YAxis tick={{ fill: '#0c4a6e', fontSize: 10 }} />
+                        <RechartsTooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="rounded-xl border border-cyan-300 bg-white p-2.5 text-xs shadow-md">
+                                  <p className="font-extrabold text-cyan-950">{d.parameter}</p>
+                                  <p className="text-emerald-700 font-bold">Audited Value: {d.audited} {d.unit}</p>
+                                  <p className="text-slate-600">Prescribed Norm: {d.statutoryNorm} {d.unit}</p>
+                                  <p className="text-cyan-800 font-semibold mt-1">Status: 100% Compliant</p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="audited" name="Audited Value" fill="#0891b2" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="statutoryNorm" name="Prescribed Norm" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* Chart 2: Heavy Earthmoving Machinery Availability */}
+                <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/30 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-950">
+                        HEMM Machinery Mechanical Availability (%)
+                      </p>
+                      <p className="text-[11px] text-slate-500">DGMS benchmark threshold: ≥ 85.0%</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                      Dragline DL-204 Bench
+                    </span>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={FLEET_AVAILABILITY_DATA} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#a7f3d0" />
+                        <XAxis dataKey="machinery" tick={{ fill: '#064e3b', fontSize: 10, fontWeight: 700 }} />
+                        <YAxis domain={[70, 100]} tick={{ fill: '#064e3b', fontSize: 10 }} unit="%" />
+                        <RechartsTooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="rounded-xl border border-emerald-300 bg-white p-2.5 text-xs shadow-md">
+                                  <p className="font-extrabold text-emerald-950">{d.machinery}</p>
+                                  <p className="text-emerald-700 font-bold">Availability: {d.availabilityPct}%</p>
+                                  <p className="text-slate-600">DGMS Threshold: {d.benchmarkPct}%</p>
+                                  <p className="text-emerald-800 font-semibold mt-1">Status: {d.status}</p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="availabilityPct" name="Availability %" fill="#059669" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="benchmarkPct" name="DGMS Benchmark" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Chart 1: Subsidiary Production Target vs Actual */}
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Subsidiary Production vs Target (MT)
+                      </p>
+                      <p className="text-[11px] text-slate-500">Coal India FY 2024-25 parliamentary report</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                      CIL: 773.6 MT
+                    </span>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={SUBSIDIARY_COMPARISON_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis dataKey="subsidiary" tick={{ fill: '#334155', fontSize: 10, fontWeight: 700 }} />
+                        <YAxis tick={{ fill: '#64748b', fontSize: 9 }} />
+                        <RechartsTooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs shadow-md">
+                                  <p className="font-extrabold text-slate-900">{d.subsidiary}</p>
+                                  <p className="text-emerald-700 font-bold">Actual: {d.actualMT} MT</p>
+                                  <p className="text-amber-700 font-bold">Target: {d.targetMT} MT</p>
+                                  <p className="text-slate-600 mt-1">Variance: {d.status}</p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="actualMT" name="Actual (MT)" fill="#059669" radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="targetMT" name="Target (MT)" fill="#f59e0b" radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* Chart 2: Overburden Removal (OBR) vs Offtake */}
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Overburden Removal (Mcum) vs Offtake (MT)
+                      </p>
+                      <p className="text-[11px] text-slate-500">Stripping volume against dispatch realization</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-cyan-800 bg-cyan-100 px-2 py-0.5 rounded">
+                      OBR: 1619.7 Mcum
+                    </span>
+                  </div>
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={SUBSIDIARY_COMPARISON_DATA} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis dataKey="subsidiary" tick={{ fill: '#334155', fontSize: 10, fontWeight: 700 }} />
+                        <YAxis tick={{ fill: '#64748b', fontSize: 9 }} />
+                        <RechartsTooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const d = payload[0].payload;
+                              return (
+                                <div className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs shadow-md">
+                                  <p className="font-extrabold text-slate-900">{d.subsidiary}</p>
+                                  <p className="text-cyan-700 font-bold">OBR: {d.obrMcum} Mcum</p>
+                                  <p className="text-slate-800 font-semibold">Offtake: {d.offtakeMT} MT</p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="obrMcum" name="OBR (Mcum)" fill="#0891b2" radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="offtakeMT" name="Offtake (MT)" fill="#475569" radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
