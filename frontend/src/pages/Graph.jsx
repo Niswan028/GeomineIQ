@@ -277,20 +277,49 @@ const typeStyles = {
   default: { accent: 'border-slate-300 bg-slate-50 text-slate-900', badge: 'bg-slate-200 text-slate-800' }
 };
 
-const NodeCard = React.memo(function NodeCard({ data }) {
+const NodeCard = React.memo(function NodeCard({ data, selected }) {
   const nodeKey = (data.type || '').toLowerCase();
   const style = typeStyles[nodeKey] || typeStyles.default;
+  const isSelected = Boolean(data.isSelected || selected);
+  const isNeighbor = Boolean(data.isNeighbor);
+  const hasSelection = Boolean(data.hasSelection);
 
   return (
-    <div className={`w-[230px] rounded-2xl border px-4 py-3.5 shadow-xs transition-all hover:shadow-md ${style.accent}`}>
-      <Handle type="target" position={Position.Top} className="!bg-slate-400 !w-2 !h-2" />
+    <div
+      onClick={(e) => {
+        e.stopPropagation();
+        data.onSelect?.(data);
+      }}
+      className={`w-[235px] cursor-pointer rounded-2xl border px-4 py-3.5 transition-all duration-300 ${
+        isSelected
+          ? 'ring-4 ring-emerald-500 border-emerald-600 bg-white shadow-2xl scale-105 z-50 ring-offset-2'
+          : isNeighbor
+          ? 'ring-2 ring-emerald-400 border-emerald-500 bg-emerald-50/80 shadow-lg scale-102 z-30'
+          : hasSelection
+          ? 'opacity-40 hover:opacity-100 hover:scale-102 ' + style.accent
+          : 'shadow-xs hover:shadow-md ' + style.accent
+      }`}
+    >
+      <Handle type="target" position={Position.Top} className="!bg-emerald-600 !w-2.5 !h-2.5" />
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500 truncate">
-            {data.type || 'GEOLOGICAL ENTITY'}
-          </p>
-          <h3 className="mt-1 text-xs font-bold text-slate-900 leading-snug truncate" title={data.label}>
-            {data.label}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <p className="text-[9px] uppercase font-bold tracking-wider text-slate-500 truncate">
+              {data.type || 'GEOLOGICAL ENTITY'}
+            </p>
+            {isSelected && (
+              <span className="rounded bg-emerald-600 px-1 py-0.2 text-[8px] font-black text-white uppercase animate-pulse">
+                SELECTED
+              </span>
+            )}
+            {isNeighbor && !isSelected && (
+              <span className="rounded bg-emerald-100 px-1 py-0.2 text-[8px] font-bold text-emerald-800 uppercase">
+                LINKED
+              </span>
+            )}
+          </div>
+          <h3 className={`mt-1 text-xs font-bold leading-snug truncate ${isSelected ? 'text-emerald-950 font-black' : 'text-slate-900'}`} title={data.label || data.name}>
+            {data.label || data.name}
           </h3>
         </div>
         <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase ${style.badge}`}>
@@ -300,7 +329,7 @@ const NodeCard = React.memo(function NodeCard({ data }) {
       <p className="mt-2 text-[11px] leading-relaxed text-slate-600 line-clamp-2">
         {data.description || 'Geological and mining asset record.'}
       </p>
-      <Handle type="source" position={Position.Bottom} className="!bg-slate-400 !w-2 !h-2" />
+      <Handle type="source" position={Position.Bottom} className="!bg-emerald-600 !w-2.5 !h-2.5" />
     </div>
   );
 });
@@ -334,11 +363,15 @@ const EQUIPMENT_COMPLIANCE_DATA = [
 const nodeTypes = { customNode: NodeCard };
 
 export default function Graph() {
-  const [activeTab, setActiveTab] = useState('canvas'); // 'canvas' | 'comparison' | 'kpi'
+  const [activeTab, setActiveTab] = useState('canvas'); // 'canvas' | 'comparison' | 'kpi' | 'stratigraphy'
   const [comparisonFilter, setComparisonFilter] = useState('all'); // 'all' | 'subsidiaries' | 'seams' | 'equipment'
   const [entities, setEntities] = useState(DEFAULT_MINING_ENTITIES);
   const [relationships, setRelationships] = useState(DEFAULT_MINING_RELATIONSHIPS);
-  const [selectedEntity, setSelectedEntity] = useState(DEFAULT_MINING_ENTITIES[0]);
+  const [selectedEntity, setSelectedEntity] = useState(() => ({
+    ...DEFAULT_MINING_ENTITIES[0],
+    label: DEFAULT_MINING_ENTITIES[0].name,
+    id: DEFAULT_MINING_ENTITIES[0]._id
+  }));
   const [selectedEdge, setSelectedEdge] = useState(null);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -346,6 +379,11 @@ export default function Graph() {
   const [typeFilter, setTypeFilter] = useState('All');
   const [zoomLevel, setZoomLevel] = useState(1);
   const navigate = useNavigate();
+
+  const handleTabSwitch = useCallback((tab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 120, behavior: 'smooth' });
+  }, []);
 
   const fetchGraph = useCallback(async () => {
     setLoading(true);
@@ -361,13 +399,16 @@ export default function Graph() {
       setEntities(ents);
       setRelationships(rels);
       if (ents.length > 0) {
-        setSelectedEntity(ents[0]);
+        setSelectedEntity((prev) => prev || {
+          ...ents[0],
+          label: ents[0].name || ents[0].label,
+          id: ents[0]._id || ents[0].id
+        });
       }
     } catch (err) {
       console.warn('Fallback to local mining graph:', err.message);
       setEntities(DEFAULT_MINING_ENTITIES);
       setRelationships(DEFAULT_MINING_RELATIONSHIPS);
-      setSelectedEntity(DEFAULT_MINING_ENTITIES[0]);
     } finally {
       setLoading(false);
     }
@@ -380,54 +421,184 @@ export default function Graph() {
   const safeEntities = Array.isArray(entities) && entities.length > 0 ? entities : DEFAULT_MINING_ENTITIES;
   const safeRelationships = Array.isArray(relationships) && relationships.length > 0 ? relationships : DEFAULT_MINING_RELATIONSHIPS;
 
+  const selectedNodeId = selectedEntity?._id || selectedEntity?.id;
+
+  // Determine connected neighbors of the selected node
+  const neighborNodeIds = useMemo(() => {
+    if (!selectedNodeId) return new Set();
+    const neighbors = new Set();
+    safeRelationships.forEach((rel) => {
+      const fromId = typeof rel.fromEntity === 'object' ? rel.fromEntity._id : rel.fromEntity;
+      const toId = typeof rel.toEntity === 'object' ? rel.toEntity._id : rel.toEntity;
+      if (fromId === selectedNodeId) neighbors.add(toId);
+      if (toId === selectedNodeId) neighbors.add(fromId);
+    });
+    return neighbors;
+  }, [selectedNodeId, safeRelationships]);
+
+  // List of active direct connections for the selected entity
+  const activeConnections = useMemo(() => {
+    if (!selectedNodeId) return [];
+    const conns = [];
+    safeRelationships.forEach((rel) => {
+      const fromId = typeof rel.fromEntity === 'object' ? rel.fromEntity._id : rel.fromEntity;
+      const toId = typeof rel.toEntity === 'object' ? rel.toEntity._id : rel.toEntity;
+      const relation = (rel.relationshipType || rel.type || 'LINKED').replace(/_/g, ' ');
+
+      if (fromId === selectedNodeId) {
+        const target = safeEntities.find((e) => (e._id === toId || e.id === toId));
+        conns.push({
+          targetId: toId,
+          targetName: target ? (target.name || target.label) : toId,
+          relation,
+          direction: 'out'
+        });
+      } else if (toId === selectedNodeId) {
+        const source = safeEntities.find((e) => (e._id === fromId || e.id === fromId));
+        conns.push({
+          targetId: fromId,
+          targetName: source ? (source.name || source.label) : fromId,
+          relation,
+          direction: 'in'
+        });
+      }
+    });
+    return conns;
+  }, [selectedNodeId, safeRelationships, safeEntities]);
+
+  // Context-aware dynamic cross-correlations that update automatically
+  const contextualCorrelations = useMemo(() => {
+    const name = (selectedEntity?.name || selectedEntity?.label || '').toLowerCase();
+    const type = (selectedEntity?.type || '').toLowerCase();
+
+    if (name.includes('borehole') || name.includes('seam') || type.includes('seam') || type.includes('lithology') || name.includes('mukherjee')) {
+      return [
+        {
+          title: 'Borehole BH-204 ➔ 14.85 MT Proved Reserves',
+          subtitle: 'Jharia Sector-VII Barakar Litholog (Seams XIV–XVIII drilled)',
+          recommendation: 'Target: Fast-track statutory mine development dossier for RI-II.',
+          source: 'cmpdi_borehole_scanned.pdf (Page 1)'
+        },
+        {
+          title: 'Stratigraphic Grade Matrix ➔ G3 to G7 (GCV 4,980–5,940 kcal/kg)',
+          subtitle: 'Ash content 18.2% to 26.8% with 2.1% low moisture profile.',
+          recommendation: 'Utility: Premium coking and thermal coal link to pithead plants.',
+          source: 'cmpdi_borehole_scanned.pdf (Page 1)'
+        }
+      ];
+    }
+
+    if (name.includes('cil') || name.includes('secl') || name.includes('mcl') || type.includes('subsidiary') || type.includes('enterprise')) {
+      return [
+        {
+          title: 'CIL National Output ➔ 773.6 MT Actual vs 780.0 MT Target',
+          subtitle: '99.18% achievement rate across 8 operating subsidiaries with 1,619.7 Mcum OBR.',
+          recommendation: 'Strategic Action: Rebalance SECL dispatch rakes to bridge -3.5 MT variance.',
+          source: 'parliamentary_coal_inquiry_reply.pdf (Page 2)'
+        },
+        {
+          title: `${selectedEntity?.name || 'MCL'} Operational Focus ➔ ${name.includes('mcl') ? '+2.1 MT Surplus (206.1 MT Actual)' : name.includes('secl') ? '-3.5 MT Deficit (178.5 MT Actual)' : 'Subsidiary Matrix'}`,
+          subtitle: 'Grounded against Lok Sabha Parliamentary Question No. 3412 annexure.',
+          recommendation: 'Action: Align quarterly dispatch targets with South East / East Coast rail corridors.',
+          source: 'parliamentary_coal_inquiry_reply.pdf (Page 2)'
+        }
+      ];
+    }
+
+    // Default / Mining Project / Equipment / Compliance
+    return [
+      {
+        title: 'SECL Gevra Project ➔ Stripping Ratio 1.48 m³/t',
+        subtitle: 'Complies with DGMS / MoEF&CC environmental clearance benchmark (1.50 m³/t).',
+        recommendation: 'Mandate: Enforce biological reclamation of South Dump-3 by 31-MAR-2025.',
+        source: 'secl_environmental_notice.jpg (Page 1)'
+      },
+      {
+        title: 'Heavy Earth Moving Machinery ➔ Dragline DL-204 at 86.4%',
+        subtitle: 'Continuous CAAQM ambient PM10 sensor recording 78 µg/m³ (< 100 µg/m³ norm).',
+        recommendation: 'Maintenance: Perform preventive hydraulic seals inspection during shift rotation.',
+        source: 'secl_environmental_notice.jpg (Page 1)'
+      }
+    ];
+  }, [selectedEntity]);
+
   const flowNodes = useMemo(() => {
     const filtered = safeEntities.filter((entity) => {
-      const entityName = (entity.name || '').toLowerCase();
+      const entityName = (entity.name || entity.label || '').toLowerCase();
       const matchesSearch = !deferredSearchTerm || entityName.includes(deferredSearchTerm.toLowerCase());
       const matchesType = typeFilter === 'All' || (entity.type || '').toLowerCase().includes(typeFilter.toLowerCase());
       return matchesSearch && matchesType;
     });
 
     const positions = [
-      { x: 260, y: 30 },   // CIL
-      { x: 80, y: 150 },   // SECL
-      { x: 440, y: 150 },  // MCL
-      { x: 80, y: 280 },   // Gevra Project
-      { x: 20, y: 410 },   // Dragline DL-204
-      { x: 180, y: 410 },  // DGMS Safety Norm
-      { x: 680, y: 40 },   // Borehole BH-204
-      { x: 680, y: 170 },  // Dr. S. K. Mukherjee
-      { x: 920, y: 40 },   // Seam-XVIII
-      { x: 920, y: 170 },  // Seam-XVII
-      { x: 920, y: 300 },  // Seam-XVI
-      { x: 1140, y: 100 }  // Barakar Sandstone
+      { x: 280, y: 30 },   // CIL
+      { x: 70, y: 170 },   // SECL
+      { x: 490, y: 170 },  // MCL
+      { x: 70, y: 310 },   // Gevra Project
+      { x: 10, y: 460 },   // Dragline DL-204
+      { x: 190, y: 460 },  // DGMS Safety Norm
+      { x: 740, y: 30 },   // Borehole BH-204
+      { x: 740, y: 170 },  // Dr. S. K. Mukherjee
+      { x: 1000, y: 30 },  // Seam-XVIII
+      { x: 1000, y: 170 }, // Seam-XVII
+      { x: 1000, y: 310 }, // Seam-XVI
+      { x: 1240, y: 100 }  // Barakar Sandstone
     ];
 
     return filtered.map((entity, index) => {
       const pos = positions[index] || { x: 100 + (index % 3) * 280, y: 50 + Math.floor(index / 3) * 160 };
+      const entityId = entity._id || `ent_${index}`;
+      const isSelected = entityId === selectedNodeId;
+      const isNeighbor = neighborNodeIds.has(entityId);
 
       return {
-        id: entity._id || `ent_${index}`,
+        id: entityId,
         type: 'customNode',
         position: pos,
+        selected: isSelected,
         data: {
-          label: entity.name,
+          _id: entityId,
+          id: entityId,
+          label: entity.name || entity.label,
+          name: entity.name || entity.label,
           type: entity.type,
           description: entity.description,
+          sourceDoc: entity.sourceDoc || (
+            (entity.type || '').includes('Seam') || (entity.name || '').includes('Borehole') || (entity.name || '').includes('Mukherjee')
+              ? 'cmpdi_borehole_scanned.pdf (Page 1)'
+              : (entity.name || '').includes('Gevra') || (entity.name || '').includes('Dragline') || (entity.name || '').includes('DGMS')
+              ? 'secl_environmental_notice.jpg (Page 1)'
+              : 'parliamentary_coal_inquiry_reply.pdf (Page 2)'
+          ),
           properties: entity.properties || {},
           risk: entity.properties?.riskLevel || entity.risk || 'Verified',
           status: entity.properties?.status || 'Active',
-          connectedDocuments: entity.properties?.connectedDocuments || 3,
-          historicalIncidents: entity.properties?.historicalIncidents || 0,
-          maintenanceStatus: entity.properties?.maintenanceStatus || 'Stable',
-          insight: entity.properties?.insight || 'Entity grounded in official CMPDI/CIL archival records.'
+          insight: entity.insight || entity.properties?.insight || 'Entity grounded in official CMPDI/CIL archival records.',
+          isSelected,
+          isNeighbor,
+          hasSelection: Boolean(selectedNodeId),
+          onSelect: (nodeData) => {
+            setSelectedEntity({
+              ...nodeData,
+              label: nodeData.label || nodeData.name,
+              name: nodeData.name || nodeData.label,
+              id: nodeData._id || nodeData.id
+            });
+            setSelectedEdge(null);
+          }
         }
       };
     });
-  }, [safeEntities, deferredSearchTerm, typeFilter]);
+  }, [safeEntities, deferredSearchTerm, typeFilter, selectedNodeId, neighborNodeIds]);
 
   const handleNodeClick = useCallback((_, node) => {
-    setSelectedEntity(node.data);
+    setSelectedEntity({
+      ...node.data,
+      _id: node.id,
+      id: node.id,
+      label: node.data.label || node.data.name,
+      name: node.data.name || node.data.label
+    });
     setSelectedEdge(null);
   }, []);
 
@@ -437,7 +608,7 @@ export default function Graph() {
   }, []);
 
   const flowEdges = useMemo(() => {
-    const activeNodeIds = new Set(flowNodes.map(n => n.id));
+    const activeNodeIds = new Set(flowNodes.map((n) => n.id));
     return safeRelationships
       .filter((rel) => {
         const fromId = typeof rel.fromEntity === 'object' ? rel.fromEntity._id : rel.fromEntity;
@@ -447,21 +618,30 @@ export default function Graph() {
       .map((rel, index) => {
         const fromId = typeof rel.fromEntity === 'object' ? rel.fromEntity._id : rel.fromEntity;
         const toId = typeof rel.toEntity === 'object' ? rel.toEntity._id : rel.toEntity;
+        const isConnected = selectedNodeId && (fromId === selectedNodeId || toId === selectedNodeId);
 
         return {
           id: rel._id || `rel_${index}`,
           source: fromId,
           target: toId,
           label: (rel.relationshipType || rel.type || 'LINKED').replace(/_/g, ' '),
-          animated: true,
-          style: { stroke: '#94a3b8', strokeWidth: 1.5 },
-          labelStyle: { fill: '#475569', fontSize: 10, fontWeight: 700 },
+          animated: Boolean(isConnected || !selectedNodeId),
+          style: isConnected
+            ? { stroke: '#059669', strokeWidth: 3.5 }
+            : selectedNodeId
+            ? { stroke: '#cbd5e1', strokeWidth: 1, opacity: 0.25 }
+            : { stroke: '#94a3b8', strokeWidth: 1.5 },
+          labelStyle: isConnected
+            ? { fill: '#065f46', fontSize: 11, fontWeight: 800 }
+            : { fill: '#64748b', fontSize: 10, fontWeight: 600, opacity: selectedNodeId ? 0.35 : 1 },
           data: {
+            fromId,
+            toId,
             description: rel.description || 'Verified semantic relationship extracted from archival records.'
           }
         };
       });
-  }, [safeRelationships, flowNodes]);
+  }, [safeRelationships, flowNodes, selectedNodeId]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
@@ -579,6 +759,47 @@ export default function Graph() {
       {/* VIEW 1: INTERACTIVE KNOWLEDGE CANVAS */}
       {activeTab === 'canvas' && (
         <div className="space-y-6">
+          {/* Quick Entity Selector Chips */}
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/70 via-white to-amber-50/40 p-3 shadow-xs">
+            <span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-900 shrink-0 mr-1">
+              <HiOutlineSparkles className="text-emerald-600 text-sm" />
+              Focus Entity:
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {safeEntities.map((ent) => {
+                const entId = ent._id || ent.id;
+                const isEntSelected = entId === selectedNodeId;
+                const isEntNeighbor = neighborNodeIds.has(entId);
+
+                return (
+                  <button
+                    key={entId}
+                    type="button"
+                    onClick={() => {
+                      setSelectedEntity({
+                        ...ent,
+                        label: ent.name || ent.label,
+                        name: ent.name || ent.label,
+                        id: entId,
+                        _id: entId
+                      });
+                      setSelectedEdge(null);
+                    }}
+                    className={`rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
+                      isEntSelected
+                        ? 'bg-emerald-700 text-white shadow-md ring-2 ring-emerald-600 scale-105'
+                        : isEntNeighbor
+                        ? 'border border-emerald-300 bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                    }`}
+                  >
+                    {ent.name || ent.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Filter and Control Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
@@ -597,7 +818,7 @@ export default function Graph() {
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
               >
-                <option value="All">All Types</option>
+                <option value="All">All Types ({safeEntities.length})</option>
                 <option value="Seam">Coal Seams</option>
                 <option value="Borehole">Boreholes</option>
                 <option value="Subsidiary">Subsidiaries</option>
@@ -668,30 +889,81 @@ export default function Graph() {
               </div>
             </div>
 
-            {/* Selected Entity / Edge Detail Panel */}
-            <div className="space-y-6">
+            {/* Selected Entity / Edge Detail Panel (Sticky) */}
+            <div className="space-y-6 lg:sticky lg:top-6 self-start">
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                  <HiOutlineShare className="text-emerald-600 text-lg" />
-                  <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                    {selectedEntity ? 'Selected Geological Entity' : selectedEdge ? 'Selected Semantic Relationship' : 'Knowledge Inspector'}
-                  </h2>
+                {/* Active Entity Inspector Header */}
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
+                    </span>
+                    <h2 className="text-xs font-black uppercase tracking-wider text-emerald-900">
+                      {selectedEntity ? 'Inspecting Active Entity' : selectedEdge ? 'Selected Relationship' : 'Knowledge Inspector'}
+                    </h2>
+                  </div>
+                  {selectedEntity && (
+                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">
+                      {selectedEntity.type || 'Asset'}
+                    </span>
+                  )}
                 </div>
 
                 {selectedEntity ? (
                   <div className="mt-4 space-y-4">
                     <div>
-                      <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 uppercase tracking-wider">
-                        {selectedEntity.type || 'Asset'}
-                      </span>
-                      <h3 className="mt-1.5 text-base font-extrabold text-slate-900">
-                        {selectedEntity.label}
+                      <h3 className="text-lg font-extrabold text-slate-900 leading-snug">
+                        {selectedEntity.label || selectedEntity.name}
                       </h3>
-                      <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                      <div className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                        <span>Source:</span>
+                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800 border border-emerald-200/80">
+                          {selectedEntity.sourceDoc || 'cmpdi_borehole_scanned.pdf (p. 1)'}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                         {selectedEntity.description}
                       </p>
                     </div>
 
+                    {/* Direct Clickable Connected Entities */}
+                    {activeConnections.length > 0 && (
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          <span>Direct Graph Links ({activeConnections.length})</span>
+                          <span className="text-[9px] text-slate-400 font-normal">Click to focus</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {activeConnections.map((conn, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => {
+                                const target = safeEntities.find((e) => (e._id === conn.targetId || e.id === conn.targetId || e.name === conn.targetName));
+                                if (target) {
+                                  setSelectedEntity({
+                                    ...target,
+                                    label: target.name || target.label,
+                                    name: target.name || target.label,
+                                    id: target._id || target.id,
+                                    _id: target._id || target.id
+                                  });
+                                  setSelectedEdge(null);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2 py-1 text-[11px] font-bold text-emerald-950 shadow-2xs hover:bg-emerald-50 hover:border-emerald-500 transition-all cursor-pointer"
+                            >
+                              <span className="text-[9px] font-normal text-slate-400">{conn.relation}:</span>
+                              <span>{conn.targetName}</span>
+                              <span className="text-emerald-700">&rarr;</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Grounded Properties Table */}
                     <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-2 text-xs">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Grounded Properties</p>
                       {Object.entries(selectedEntity.properties || {}).map(([key, val]) => (
@@ -702,19 +974,20 @@ export default function Graph() {
                       ))}
                     </div>
 
+                    {/* AI Grounded Insight */}
                     <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
                       <div className="flex items-center gap-1.5 font-bold mb-1">
                         <HiOutlineSparkles className="text-emerald-700" />
-                        <span>AI Geological Insight</span>
+                        <span className="uppercase text-[10px] tracking-wider text-emerald-800">AI Grounded Insight</span>
                       </div>
-                      <p className="text-[11px] text-emerald-800 leading-relaxed">
-                        {selectedEntity.insight || 'Directly correlated with CMPDI exploration archive and CIL FY 2024-25 parliamentary reply.'}
+                      <p className="text-[11px] text-emerald-800 leading-relaxed font-medium">
+                        {selectedEntity.insight || selectedEntity.properties?.insight || 'Directly correlated with CMPDI exploration archive and CIL FY 2024-25 parliamentary reply.'}
                       </p>
                     </div>
 
-                    {(selectedEntity.label?.includes('Borehole') || selectedEntity.label?.includes('Seam') || (selectedEntity.type || '').toLowerCase().includes('seam') || (selectedEntity.type || '').toLowerCase().includes('geological')) && (
+                    {((selectedEntity.label || selectedEntity.name || '').includes('Borehole') || (selectedEntity.label || selectedEntity.name || '').includes('Seam') || (selectedEntity.type || '').toLowerCase().includes('seam') || (selectedEntity.type || '').toLowerCase().includes('geological')) && (
                       <button
-                        onClick={() => setActiveTab('stratigraphy')}
+                        onClick={() => handleTabSwitch('stratigraphy')}
                         className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-amber-700 transition"
                       >
                         <HiOutlineCube className="text-sm" />
@@ -741,55 +1014,68 @@ export default function Graph() {
                 )}
               </div>
 
-              {/* AI Discoveries & Cross-Correlations */}
+              {/* Dynamic Contextual Cross-Correlations */}
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-                <div className="flex items-center gap-2 text-slate-800 border-b border-slate-100 pb-3">
-                  <HiOutlineAdjustments className="text-base text-emerald-600" />
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">Automated Cross-Correlations</h2>
+                <div className="flex items-center justify-between text-slate-800 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <HiOutlineAdjustments className="text-base text-emerald-600" />
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">Dynamic Cross-Correlations</h2>
+                  </div>
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    Context-Aware
+                  </span>
                 </div>
                 <div className="mt-4 space-y-3">
-                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
-                    <p className="font-bold text-slate-900">Borehole BH-204 &rarr; 14.85 MT Proved Reserves</p>
-                    <p className="mt-1 text-[11px] text-slate-500">Cross-referenced with Seams XIV-XVIII Barakar litholog.</p>
-                    <p className="mt-1.5 font-semibold text-emerald-700 text-[11px]">Recommended: Fast-track mine feasibility dossier.</p>
-                  </div>
-                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
-                    <p className="font-bold text-slate-900">SECL Production &rarr; Gevra Opencast Stripping</p>
-                    <p className="mt-1 text-[11px] text-slate-500">Stripping ratio 1.48 m³/t satisfies statutory clearance condition.</p>
-                    <p className="mt-1.5 font-semibold text-emerald-700 text-[11px]">Action: Schedule biological reclamation for South Dump-3.</p>
-                  </div>
+                  {contextualCorrelations.map((corr, idx) => (
+                    <div key={idx} className="rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs space-y-1">
+                      <p className="font-extrabold text-slate-900">{corr.title}</p>
+                      <p className="text-[11px] text-slate-500">{corr.subtitle}</p>
+                      <p className="font-semibold text-emerald-800 text-[11px]">{corr.recommendation}</p>
+                      <p className="text-[9px] font-medium text-slate-400 pt-0.5">Footnote Citation: {corr.source}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Quick Comparison & KPI Snapshot beneath Canvas */}
+          {/* Contextual Live Comparison & KPI Snapshot beneath Canvas */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
-                  Live KPI Comparison Snapshot
-                </h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+                    Live Contextual KPI Snapshot
+                  </h3>
+                  {selectedEntity && (
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200">
+                      Context: {selectedEntity.label || selectedEntity.name}
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Instant visual summary of key subsidiary yields and stratigraphic borehole metrics.
+                  Instant visual summary correlating operational subsidiary output with stratigraphic borehole quality.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setActiveTab('comparison')}
-                  className="rounded-xl border border-emerald-400 bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-emerald-200 transition"
+                  type="button"
+                  onClick={() => handleTabSwitch('comparison')}
+                  className="rounded-xl border border-emerald-400 bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-950 hover:bg-emerald-200 transition cursor-pointer"
                 >
                   View Full Comparison Matrix &rarr;
                 </button>
                 <button
-                  onClick={() => setActiveTab('kpi')}
-                  className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition"
+                  type="button"
+                  onClick={() => handleTabSwitch('kpi')}
+                  className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 transition cursor-pointer"
                 >
                   View KPI Charts &rarr;
                 </button>
                 <button
-                  onClick={() => setActiveTab('stratigraphy')}
-                  className="rounded-xl border border-amber-400 bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-200 transition"
+                  type="button"
+                  onClick={() => handleTabSwitch('stratigraphy')}
+                  className="rounded-xl border border-amber-400 bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-200 transition cursor-pointer"
                 >
                   View 2D Borehole Core &rarr;
                 </button>
@@ -799,9 +1085,12 @@ export default function Graph() {
             <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Mini Subsidiary Target vs Actual */}
               <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                  Subsidiary Production vs Target (MT)
-                </p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Subsidiary Production vs Target (MT)
+                  </p>
+                  <span className="text-[10px] text-slate-500 font-medium">FY 2024-25 CIL Target</span>
+                </div>
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={SUBSIDIARY_COMPARISON_DATA} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
@@ -832,9 +1121,12 @@ export default function Graph() {
 
               {/* Mini Seam GCV Quality Profile */}
               <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                  Borehole BH-204 Seam GCV Profile (kcal/kg)
-                </p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Borehole BH-204 Seam GCV Profile (kcal/kg)
+                  </p>
+                  <span className="text-[10px] text-slate-500 font-medium">Jharia Block-VII</span>
+                </div>
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={SEAM_STRATIGRAPHY_DATA} margin={{ top: 5, right: 5, left: -10, bottom: 0 }}>
