@@ -74,6 +74,60 @@ function FormattedDispatch({ text }) {
           );
         }
 
+        // Answer section
+        if (trimmed.startsWith('Answer:')) {
+          const ansContent = trimmed.replace(/^Answer:\s*/, '');
+          return (
+            <div key={idx} className="mt-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 block mb-0.5">
+                Official Extracted Answer:
+              </span>
+              {ansContent ? (
+                <p className="text-sm font-extrabold text-slate-900 leading-snug">
+                  {ansContent}
+                </p>
+              ) : null}
+            </div>
+          );
+        }
+
+        // Source section
+        if (trimmed.startsWith('Source:')) {
+          return (
+            <div key={idx} className="mt-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-1.5 text-xs text-slate-700 font-medium flex items-center gap-2 shadow-2xs">
+              <HiOutlineDocumentText className="text-emerald-700 text-sm shrink-0" />
+              <div>
+                <span className="text-[10px] font-bold text-slate-400 uppercase mr-1.5">Primary Source:</span>
+                <span className="font-semibold text-slate-900">{trimmed.replace(/^Source:\s*/, '')}</span>
+              </div>
+            </div>
+          );
+        }
+
+        // Validation section
+        if (trimmed.startsWith('Validation:')) {
+          const valText = trimmed.replace(/^Validation:\s*/, '');
+          const isVerified = valText.includes('✔');
+          const isWarning = valText.includes('⚠️');
+          const isLowConf = valText.includes('❗');
+          return (
+            <div key={idx} className="mt-2 flex items-center gap-2">
+              <span className="text-[10px] font-bold text-slate-400 uppercase">Audit Validation:</span>
+              <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-xs font-bold ${
+                isVerified
+                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  : isWarning
+                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                  : isLowConf
+                  ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                  : 'bg-slate-100 text-slate-700 border border-slate-200'
+              }`}>
+                {valText}
+              </span>
+            </div>
+          );
+        }
+
         // Official Reference Banner at Bottom
         if (trimmed.startsWith('*Source Reference:') || trimmed.startsWith('*स्रोत संदर्भ:')) {
           return (

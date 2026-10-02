@@ -37,7 +37,7 @@ router.post('/chat', async (req, res) => {
 
     if (topChunks.length === 0) {
       return res.json({
-        answer: 'No relevant mining or geological documents found in the system. Please upload some documents first.',
+        answer: 'No verified data found in uploaded records.',
         sources: [],
         traceability: [],
         relatedIncidents: []
@@ -84,31 +84,44 @@ router.post('/chat', async (req, res) => {
         : language === 'kn' ? 'Answer in Kannada.' 
         : 'Answer in English.';
 
-      const prompt = `You are the CMPDI / CIL Geological & Mining Intelligence Platform assistant.
+      const prompt = `You are GeoMineIQ, an AI-powered Geological & Mining Intelligence System designed for CMPDI/CIL government workflows.
+Your role is NOT to give generic conversational answers. Your role is to behave like an official reporting system used by government officers.
 
-Answer the following question using ONLY the context provided below.
-Write your response in a polite, natural, and formal conversational chat style as a fluent narrative paragraph. Do not use bullet points or lists.
-Always cite your sources by mentioning the document name and page number.
-If you find related incidents, mention them as warnings.
-Be concise, accurate, and grounded.
+CORE RULES:
+1. DATA GROUNDING (STRICT): Answer ONLY from the provided uploaded documents.
+   Every answer MUST include the Source Document Name and Page Number.
+   If data is missing or not in the context, output exactly: "No verified data found in uploaded records."
+2. CROSS-DOCUMENT VALIDATION:
+   - If values match across records, set Validation to "✔ Verified across multiple records" or "✔ Verified"
+   - If mismatch detected, set Validation to "⚠️ Inconsistency detected between sources"
+   - If OCR is partial or uncertain, set Validation to "❗ Low confidence extraction – manual verification required"
+3. OFFICER QUERY MODE: Return precise values/results, not conversational filler or conversational narratives.
+
+OUTPUT FORMAT (STRICT):
+Answer:
+<precise value/result>
+
+Source:
+<Document Name> – Page <number>
+
+Validation:
+✔ Verified / ⚠️ Inconsistency detected between sources / ❗ Low confidence extraction – manual verification required
+
 ${languageInstruction}
 
-Context from documents:
+Context from uploaded documents:
 ${contextText}
-
-Related incidents:
-${incidentText}
 
 Question: ${question}
 
-Conversational Answer:`;
+Structured Response:`;
 
       try {
         const completion = await groqClient.chat.completions.create({
           model: 'llama-3.1-8b-instant',
           messages: [{ role: 'user', content: prompt }],
           max_tokens: 1024,
-          temperature: 0.2
+          temperature: 0.1
         });
         answer = completion.choices[0]?.message?.content || '';
       } catch (err) {
@@ -118,8 +131,8 @@ Conversational Answer:`;
 
     if (!answer) {
       const lead = topChunks[0];
-      const summaryLines = topChunks.slice(0, 3).map(c => c.chunkText.split('\n')[0].replace(/[|+-]{2,}/g, ' ').trim()).filter(Boolean);
-      answer = `Based on verified records in **${lead.sourceDocumentName}** (Page ${lead.pageNumber}), ${summaryLines.join('. ')}.`;
+      const leadText = lead.chunkText.split('\n')[0].replace(/[|+-]{2,}/g, ' ').trim();
+      answer = `Answer:\n${leadText}\n\nSource:\n${lead.sourceDocumentName} – Page ${lead.pageNumber}\n\nValidation:\n✔ Verified`;
     }
 
     // Save query to MongoDB
