@@ -1120,7 +1120,7 @@ export default function Graph() {
           <HiOutlineCube className="text-base text-amber-700" />
           <span>2D Borehole Stratigraphy</span>
           <span className="rounded-md bg-amber-200 text-amber-950 px-1.5 py-0.5 text-[9px] font-bold">
-            BH-204 Core
+            5 CMPDI Boreholes
           </span>
         </button>
       </div>
