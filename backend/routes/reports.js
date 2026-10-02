@@ -103,11 +103,21 @@ router.get('/reports', async (req, res) => {
       } catch (e) {}
     }
 
-    if (!reports || reports.length === 0) {
+    if (!reports || reports.length < 2) {
       reports = getCompiledReports();
-      if (!reports || reports.length === 0) {
-        const defaultReport = await compileGeologicalProductionReport({});
-        reports = [defaultReport];
+      if (!reports || reports.length < 2) {
+        await compileGeologicalProductionReport({});
+        await compileParliamentaryInquiryReport({});
+        await compileGeologicalProductionReport({
+          documentIds: ['doc_parliamentary_coal_inquiry_reply.pdf']
+        });
+        await compileGeologicalProductionReport({
+          documentIds: ['doc_cmpdi_borehole_scanned.pdf']
+        });
+        await compileGeologicalProductionReport({
+          documentIds: ['doc_secl_environmental_notice.jpg']
+        });
+        reports = getCompiledReports();
       }
     }
     res.json(reports);

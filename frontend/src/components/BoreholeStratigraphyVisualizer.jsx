@@ -926,9 +926,13 @@ export const BOREHOLE_STRATIGRAPHY_DATA = BOREHOLES_CATALOG['bh-204'].layers;
 export default function BoreholeStratigraphyVisualizer({
   compact = false,
   showTitle = true,
-  onSelectSeam = null
+  onSelectSeam = null,
+  boreholeKey = null,
+  onBoreholeChange = null,
+  selectedSeamId = null
 }) {
-  const [selectedBoreholeKey, setSelectedBoreholeKey] = useState('bh-204');
+  const [internalBoreholeKey, setInternalBoreholeKey] = useState(boreholeKey || 'bh-204');
+  const selectedBoreholeKey = boreholeKey || internalBoreholeKey;
   const activeBorehole = BOREHOLES_CATALOG[selectedBoreholeKey] || BOREHOLES_CATALOG['bh-204'];
   const layers = activeBorehole.layers;
   const totalDepthM = activeBorehole.totalDepthM;
@@ -942,9 +946,30 @@ export default function BoreholeStratigraphyVisualizer({
   const [viewMode, setViewMode] = useState('lithology'); // 'lithology' | 'gcv' | 'ash'
   const [filterCoalOnly, setFilterCoalOnly] = useState(false);
 
+  // Sync internal state when parent props change
+  useEffect(() => {
+    if (boreholeKey && boreholeKey !== internalBoreholeKey) {
+      setInternalBoreholeKey(boreholeKey);
+      const b = BOREHOLES_CATALOG[boreholeKey];
+      if (b) {
+        const firstCoal = b.layers.find((l) => l.isCoal) || b.layers[0];
+        setSelectedLayerId(firstCoal.id);
+      }
+    }
+  }, [boreholeKey, internalBoreholeKey]);
+
+  useEffect(() => {
+    if (selectedSeamId) {
+      setSelectedLayerId(selectedSeamId);
+    }
+  }, [selectedSeamId]);
+
   // When borehole changes, auto-select its first coal seam
   const handleBoreholeSwitch = useCallback((bKey) => {
-    setSelectedBoreholeKey(bKey);
+    setInternalBoreholeKey(bKey);
+    if (onBoreholeChange) {
+      onBoreholeChange(bKey);
+    }
     const b = BOREHOLES_CATALOG[bKey];
     if (b) {
       const firstCoal = b.layers.find((l) => l.isCoal) || b.layers[0];
@@ -953,7 +978,7 @@ export default function BoreholeStratigraphyVisualizer({
         onSelectSeam(firstCoal);
       }
     }
-  }, [onSelectSeam]);
+  }, [onBoreholeChange, onSelectSeam]);
 
   const selectedLayer = useMemo(() => {
     return layers.find((l) => l.id === selectedLayerId) || firstCoalSeam;
