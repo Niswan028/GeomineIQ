@@ -21,7 +21,13 @@ import {
   HiOutlineViewGrid,
   HiOutlineCheckCircle,
   HiOutlineExclamation,
-  HiOutlineCube
+  HiOutlineCube,
+  HiOutlineDownload,
+  HiOutlineFilter,
+  HiOutlineOfficeBuilding,
+  HiOutlineMap,
+  HiOutlineDocumentText,
+  HiOutlineExternalLink
 } from 'react-icons/hi';
 import {
   ResponsiveContainer,
@@ -381,6 +387,158 @@ const SEAM_DEPTH_THICKNESS_DATA = [
   { seam: 'Seam-XIV', depthM: 210.3, thicknessM: 5.70, gcv: 3750, grade: 'G11' }
 ];
 
+const COALFIELD_GIS_DATA = [
+  {
+    id: 'cf-jharia',
+    name: 'Jharia Coalfield (Sector-VII)',
+    subsidiary: 'BCCL',
+    subsidiaryFullName: 'Bharat Coking Coal Limited',
+    regionalInstitute: 'CMPDI RI-II (Dhanbad, Jharkhand)',
+    coordinates: { lat: 23.7875, lng: 86.4111, formatted: '23°47\'15" N, 86°24\'40" E' },
+    elevation: '218.45 m MSL',
+    keyAssets: ['Borehole CMPDI/JHR/BH-204', 'Barakar Seams XIV-XVIII'],
+    provedReservesMT: 14.85,
+    annualProductionMT: 40.2,
+    targetMT: 41.5,
+    achievementPct: 96.87,
+    strippingRatio: 1.48,
+    status: 'ACTIVE_EXPLORATION',
+    primaryCoalGrade: 'Coking / High GCV (G3 - G7)',
+    linkedDocuments: [
+      { name: 'cmpdi_borehole_scanned.pdf', type: 'Archival Scanned Litholog', pageCount: 1 },
+      { name: 'parliamentary_coal_inquiry_reply.pdf', type: 'Parliamentary Starred Inquiry', pageCount: 2 }
+    ],
+    description: 'Premier coking coal basin of India. CMPDI RI-II exploration borehole BH-204 established 14.85 MT proved extractable reserves across 5 workable Barakar coal seams.'
+  },
+  {
+    id: 'cf-gevra',
+    name: 'Gevra & Korba Coalfield',
+    subsidiary: 'SECL',
+    subsidiaryFullName: 'South Eastern Coalfields Limited',
+    regionalInstitute: 'CMPDI RI-V (Bilaspur, Chhattisgarh)',
+    coordinates: { lat: 22.3383, lng: 82.5867, formatted: '22°20\'18" N, 82°35\'12" E' },
+    elevation: '294.00 m MSL',
+    keyAssets: ['Gevra Opencast Project', 'Dipka OC', 'Kusmunda OC', 'Dragline DL-204'],
+    provedReservesMT: 105.4,
+    annualProductionMT: 178.5,
+    targetMT: 182.0,
+    achievementPct: 98.08,
+    strippingRatio: 1.48,
+    status: 'ACTIVE_EXCAVATION',
+    primaryCoalGrade: 'Non-Coking Power Grade (G11 - G13)',
+    linkedDocuments: [
+      { name: 'secl_environmental_notice.jpg', type: 'Statutory Notice Scan', pageCount: 1 },
+      { name: 'cil_subsidiary_targets_actuals.csv', type: 'Operational Performance Spreadsheet', pageCount: 1 }
+    ],
+    description: 'Largest opencast coal mining complex in Asia. Deploys mega-class Draglines (56m3) and Electric Rope Shovels. Subject to strict DGMS and MoEF&CC environmental compliance.'
+  },
+  {
+    id: 'cf-singrauli',
+    name: 'Singrauli Coalfield (Jayant & Dudhichua)',
+    subsidiary: 'NCL',
+    subsidiaryFullName: 'Northern Coalfields Limited',
+    regionalInstitute: 'CMPDI RI-VI (Singrauli, MP)',
+    coordinates: { lat: 24.1250, lng: 82.6292, formatted: '24°07\'30" N, 82°37\'45" E' },
+    elevation: '320.50 m MSL',
+    keyAssets: ['Jayant Opencast Mine', 'Dudhichua OC', 'Nigahi OC'],
+    provedReservesMT: 88.2,
+    annualProductionMT: 136.2,
+    targetMT: 135.0,
+    achievementPct: 100.89,
+    strippingRatio: 2.19,
+    status: 'SURPLUS_PRODUCTION',
+    primaryCoalGrade: 'Non-Coking Thermal Grade (G9 - G11)',
+    linkedDocuments: [
+      { name: 'parliamentary_coal_inquiry_reply.pdf', type: 'Parliamentary Starred Inquiry', pageCount: 2 }
+    ],
+    description: 'Highly mechanized 100% opencast subsidiary exceeding national targets (+1.2 MT surplus). Pit-head conveyor feeding major NTPC thermal power plants.'
+  },
+  {
+    id: 'cf-talcher',
+    name: 'Talcher & Ib Valley Coalfields',
+    subsidiary: 'MCL',
+    subsidiaryFullName: 'Mahanadi Coalfields Limited',
+    regionalInstitute: 'CMPDI RI-VII (Bhubaneswar, Odisha)',
+    coordinates: { lat: 20.9500, lng: 85.2167, formatted: '20°57\'00" N, 85°13\'00" E' },
+    elevation: '138.00 m MSL',
+    keyAssets: ['Bhubaneswari OC', 'Lakhanpur OC', 'Kaniha OC'],
+    provedReservesMT: 142.0,
+    annualProductionMT: 206.1,
+    targetMT: 204.0,
+    achievementPct: 101.03,
+    strippingRatio: 1.62,
+    status: 'SURPLUS_PRODUCTION',
+    primaryCoalGrade: 'Thermal Power Grade (G12 - G14)',
+    linkedDocuments: [
+      { name: 'cil_subsidiary_targets_actuals.csv', type: 'Operational Performance Spreadsheet', pageCount: 1 }
+    ],
+    description: 'Top-producing subsidiary of Coal India (206.1 MT achieved). Massive surface miner deployment ensuring low-carbon blasting footprint.'
+  },
+  {
+    id: 'cf-raniganj',
+    name: 'Raniganj Coalfield (Asansol Basin)',
+    subsidiary: 'ECL',
+    subsidiaryFullName: 'Eastern Coalfields Limited',
+    regionalInstitute: 'CMPDI RI-I (Asansol, West Bengal)',
+    coordinates: { lat: 23.6167, lng: 86.9833, formatted: '23°37\'00" N, 86°59\'00" E' },
+    elevation: '110.00 m MSL',
+    keyAssets: ['Rajmahal OC', 'Sonepur Bazari OC'],
+    provedReservesMT: 45.6,
+    annualProductionMT: 39.8,
+    targetMT: 42.0,
+    achievementPct: 94.76,
+    strippingRatio: 3.58,
+    status: 'ACTIVE_MINING',
+    primaryCoalGrade: 'High Volatile Superior Grade (G4 - G8)',
+    linkedDocuments: [
+      { name: 'cil_subsidiary_targets_actuals.csv', type: 'Operational Performance Spreadsheet', pageCount: 1 }
+    ],
+    description: 'Historic birth basin of Indian coal mining. Mix of deep underground and opencast operations.'
+  },
+  {
+    id: 'cf-karanpura',
+    name: 'North Karanpura & Bokaro Coalfields',
+    subsidiary: 'CCL',
+    subsidiaryFullName: 'Central Coalfields Limited',
+    regionalInstitute: 'CMPDI RI-III (Ranchi, Jharkhand)',
+    coordinates: { lat: 23.8333, lng: 85.0833, formatted: '23°50\'00" N, 85°05\'00" E' },
+    elevation: '380.00 m MSL',
+    keyAssets: ['Magadh OC', 'Amrapali OC', 'Piparwar Washery'],
+    provedReservesMT: 72.8,
+    annualProductionMT: 86.5,
+    targetMT: 84.0,
+    achievementPct: 102.98,
+    strippingRatio: 2.14,
+    status: 'SURPLUS_PRODUCTION',
+    primaryCoalGrade: 'Medium Coking & Non-Coking',
+    linkedDocuments: [
+      { name: 'cil_subsidiary_targets_actuals.csv', type: 'Operational Performance Spreadsheet', pageCount: 1 }
+    ],
+    description: 'Surplus producer (+2.5 MT) with mega-scale opencast projects (Magadh & Amrapali).'
+  },
+  {
+    id: 'cf-wardha',
+    name: 'Wardha Valley & Nagpur Coalfields',
+    subsidiary: 'WCL',
+    subsidiaryFullName: 'Western Coalfields Limited',
+    regionalInstitute: 'CMPDI RI-IV (Nagpur, Maharashtra)',
+    coordinates: { lat: 19.9667, lng: 79.3000, formatted: '19°58\'00" N, 79°18\'00" E' },
+    elevation: '195.00 m MSL',
+    keyAssets: ['Chandrapur OC', 'Umrer OC', 'Penganga OC'],
+    provedReservesMT: 38.4,
+    annualProductionMT: 65.4,
+    targetMT: 67.0,
+    achievementPct: 97.61,
+    strippingRatio: 2.67,
+    status: 'ACTIVE_MINING',
+    primaryCoalGrade: 'Non-Coking Thermal Grade (G8 - G10)',
+    linkedDocuments: [
+      { name: 'cil_subsidiary_targets_actuals.csv', type: 'Operational Performance Spreadsheet', pageCount: 1 }
+    ],
+    description: 'Central Indian coal hub feeding western power grids. Deploys high-capacity excavators and continuous surface miners.'
+  }
+];
+
 const nodeTypes = { customNode: NodeCard };
 
 export default function Graph() {
@@ -400,6 +558,16 @@ export default function Graph() {
   const [typeFilter, setTypeFilter] = useState('All');
   const [zoomLevel, setZoomLevel] = useState(1);
   const navigate = useNavigate();
+
+  // KPI Analytics dedicated interactive state
+  const [kpiDomain, setKpiDomain] = useState('subsidiaries'); // 'subsidiaries' | 'geological' | 'equipment' | 'coalfields'
+  const [selectedSubsidiary, setSelectedSubsidiary] = useState('all');
+  const [selectedSeamKpi, setSelectedSeamKpi] = useState('all');
+  const [selectedEquipmentKpi, setSelectedEquipmentKpi] = useState('all');
+  const [selectedCoalfieldKpi, setSelectedCoalfieldKpi] = useState('all');
+  const [kpiChartMetric, setKpiChartMetric] = useState('actualTarget'); // 'actualTarget' | 'variance' | 'obr' | 'offtake'
+  const [kpiSearchTerm, setKpiSearchTerm] = useState('');
+  const deferredKpiSearch = useDeferredValue(kpiSearchTerm);
 
   const handleTabSwitch = useCallback((tab, filter = null) => {
     setActiveTab(tab);
@@ -423,6 +591,106 @@ export default function Graph() {
     }
     return 'subsidiary_production';
   }, [selectedEntity]);
+
+  // Derived objects for KPI drilldown
+  const activeSubsidiaryObj = useMemo(() => {
+    if (selectedSubsidiary === 'all') return null;
+    return SUBSIDIARY_COMPARISON_DATA.find((s) => s.subsidiary === selectedSubsidiary) || null;
+  }, [selectedSubsidiary]);
+
+  const activeSeamObj = useMemo(() => {
+    if (selectedSeamKpi === 'all') return null;
+    return SEAM_STRATIGRAPHY_DATA.find((s) => s.seam === selectedSeamKpi) || null;
+  }, [selectedSeamKpi]);
+
+  const activeEquipmentObj = useMemo(() => {
+    if (selectedEquipmentKpi === 'all') return null;
+    return FLEET_AVAILABILITY_DATA.find((f) => f.machinery === selectedEquipmentKpi) || null;
+  }, [selectedEquipmentKpi]);
+
+  const activeCoalfieldObj = useMemo(() => {
+    if (selectedCoalfieldKpi === 'all') return null;
+    return COALFIELD_GIS_DATA.find((c) => c.id === selectedCoalfieldKpi) || null;
+  }, [selectedCoalfieldKpi]);
+
+  // Export CSV of current KPI domain
+  const exportKpiCsv = useCallback(() => {
+    let rows = [];
+    const filename = `GeoMineIQ_Operational_KPI_${kpiDomain}_${new Date().toISOString().slice(0, 10)}.csv`;
+
+    if (kpiDomain === 'subsidiaries') {
+      rows = SUBSIDIARY_COMPARISON_DATA.map((d) => ({
+        Subsidiary: d.subsidiary,
+        'Actual Production (MT)': d.actualMT,
+        'Target Quota (MT)': d.targetMT,
+        'Variance (MT)': d.varianceMT,
+        'Achievement Rate (%)': `${d.achievementPct}%`,
+        'OBR Stripping (Mcum)': d.obrMcum,
+        'Offtake Dispatch (MT)': d.offtakeMT,
+        'Operational Status': d.status,
+        'Risk Rating': d.risk,
+        'Audit Citation': 'parliamentary_coal_inquiry_reply.pdf (Page 2)'
+      }));
+    } else if (kpiDomain === 'geological') {
+      rows = SEAM_STRATIGRAPHY_DATA.map((d) => ({
+        Seam: d.seam,
+        'Depth Range': d.depthRange,
+        'Thickness (m)': d.thicknessM,
+        'Ash Content (%)': `${d.ashPct}%`,
+        'Moisture (%)': `${d.moisturePct}%`,
+        'GCV (kcal/kg)': d.gcvKcalKg,
+        Grade: d.grade,
+        'Proved Reserves (MT)': d.reservesMT,
+        'Statutory Certification': d.status,
+        'Audit Citation': 'cmpdi_borehole_scanned.pdf (Page 1)'
+      }));
+    } else if (kpiDomain === 'equipment') {
+      rows = EQUIPMENT_COMPLIANCE_DATA.map((d) => ({
+        Entity: d.entity,
+        Category: d.category,
+        Parameter: d.parameter,
+        'Recorded Value': d.recordedValue,
+        Benchmark: d.benchmark,
+        Compliance: d.compliance,
+        Action: d.action,
+        'Audit Citation': 'secl_environmental_notice.jpg (Page 1)'
+      }));
+    } else {
+      rows = COALFIELD_GIS_DATA.map((d) => ({
+        Coalfield: d.name,
+        Subsidiary: d.subsidiary,
+        'Regional Institute': d.regionalInstitute,
+        Coordinates: d.coordinates.formatted,
+        Elevation: d.elevation,
+        'Proved Reserves (MT)': d.provedReservesMT,
+        'Annual Production (MT)': d.annualProductionMT,
+        'Target Quota (MT)': d.targetMT,
+        'Achievement (%)': `${d.achievementPct}%`,
+        'Stripping Ratio': d.strippingRatio,
+        'Primary Grade': d.primaryCoalGrade,
+        Status: d.status
+      }));
+    }
+
+    if (!rows.length) return;
+    const headers = Object.keys(rows[0]);
+    const csvContent = [
+      `# Ministry of Coal / Coal India Limited — Official Operational KPI Intelligence`,
+      `# Domain: ${kpiDomain.toUpperCase()} | Generated: ${new Date().toLocaleString()} | Security: Sovereign Enterprise`,
+      headers.join(','),
+      ...rows.map((row) => headers.map((h) => `"${String(row[h] || '').replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [kpiDomain]);
 
   const fetchGraph = useCallback(async () => {
     setLoading(true);
@@ -711,89 +979,91 @@ export default function Graph() {
         </button>
       </div>
 
-      {/* 4 Dynamic Executive Metric Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {entityCategory === 'geological' ? (
-          <>
-            <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Proved Coal Reserves</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.provedReserves || '14.85 MT'}</p>
-              <p className="text-[11px] font-semibold text-amber-800">Jharia Sector-VII (BH-204)</p>
-            </div>
-            <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Seam Thickness</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.thickness || '4.3m – 7.3m'}</p>
-              <p className="text-[11px] font-semibold text-amber-800">{selectedEntity?.label || 'Workable Column'}</p>
-            </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Quality & Grade</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.grade || 'Grade G3 - G7'}</p>
-              <p className="text-[11px] font-semibold text-emerald-800">{selectedEntity?.properties?.gcv || '5,420 kcal/kg avg'}</p>
-            </div>
-            <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Core Recovery</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">92.4%</p>
-              <p className="text-[11px] font-semibold text-cyan-800">Barakar Sandstone Matrix</p>
-            </div>
-          </>
-        ) : entityCategory === 'equipment_compliance' ? (
-          <>
-            <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Stripping Ratio</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">1.48 m³/t</p>
-              <p className="text-[11px] font-semibold text-emerald-700">Norm: 1.50 m³/t (Compliant)</p>
-            </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Dragline Availability</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">86.4%</p>
-              <p className="text-[11px] font-semibold text-emerald-700">DGMS Benchmark: ≥ 85.0%</p>
-            </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">CAAQM PM10 Air Quality</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">78 µg/m³</p>
-              <p className="text-[11px] font-semibold text-emerald-700">CPCB Ceiling: &lt; 100 µg/m³</p>
-            </div>
-            <div className="rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-rose-800">Statutory Deadline</p>
-              <p className="mt-1 text-xl font-extrabold text-slate-900">31-MAR-2025</p>
-              <p className="text-[11px] font-semibold text-rose-700">South Dump-3 Greening</p>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                {selectedEntity?.name?.includes('SECL') ? 'SECL Target / Actual' : selectedEntity?.name?.includes('MCL') ? 'MCL Target / Actual' : 'CIL Annual Output'}
-              </p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">
-                {selectedEntity?.properties?.actual || (selectedEntity?.properties?.annualActual ? selectedEntity?.properties?.annualActual : '773.6 MT')}
-              </p>
-              <p className="text-[11px] font-semibold text-emerald-800">
-                Target: {selectedEntity?.properties?.target || selectedEntity?.properties?.annualTarget || '780.0 MT'}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Production Variance</p>
-              <p className={`mt-1 text-2xl font-extrabold ${(selectedEntity?.properties?.variance || '').includes('Deficit') ? 'text-amber-700' : 'text-emerald-700'}`}>
-                {selectedEntity?.properties?.variance || '+2.1 MT Surplus'}
-              </p>
-              <p className="text-[11px] font-semibold text-slate-500">
-                {selectedEntity?.name?.includes('SECL') ? 'Deficit: -3.5 MT' : selectedEntity?.name?.includes('MCL') ? 'Surplus: +2.1 MT' : '99.18% Quota Achieved'}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Overburden Removal (OBR)</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.obr || selectedEntity?.properties?.totalOBR || '1,619.7 Mcum'}</p>
-              <p className="text-[11px] font-semibold text-cyan-800">Active Excavation Benches</p>
-            </div>
-            <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50/60 to-white p-4 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Offtake / Dispatch</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.offtake || selectedEntity?.properties?.totalOfftake || '758.9 MT'}</p>
-              <p className="text-[11px] font-semibold text-slate-500">FSA Coal Supply to Power Plants</p>
-            </div>
-          </>
-        )}
-      </div>
+      {/* 4 Dynamic Executive Metric Cards (shown on canvas and comparison tabs) */}
+      {activeTab !== 'kpi' && activeTab !== 'stratigraphy' && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {entityCategory === 'geological' ? (
+            <>
+              <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Proved Coal Reserves</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.provedReserves || '14.85 MT'}</p>
+                <p className="text-[11px] font-semibold text-amber-800">Jharia Sector-VII (BH-204)</p>
+              </div>
+              <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Seam Thickness</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.thickness || '4.3m – 7.3m'}</p>
+                <p className="text-[11px] font-semibold text-amber-800">{selectedEntity?.label || 'Workable Column'}</p>
+              </div>
+              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Quality & Grade</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.grade || 'Grade G3 - G7'}</p>
+                <p className="text-[11px] font-semibold text-emerald-800">{selectedEntity?.properties?.gcv || '5,420 kcal/kg avg'}</p>
+              </div>
+              <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Core Recovery</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">92.4%</p>
+                <p className="text-[11px] font-semibold text-cyan-800">Barakar Sandstone Matrix</p>
+              </div>
+            </>
+          ) : entityCategory === 'equipment_compliance' ? (
+            <>
+              <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Stripping Ratio</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">1.48 m³/t</p>
+                <p className="text-[11px] font-semibold text-emerald-700">Norm: 1.50 m³/t (Compliant)</p>
+              </div>
+              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Dragline Availability</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">86.4%</p>
+                <p className="text-[11px] font-semibold text-emerald-700">DGMS Benchmark: ≥ 85.0%</p>
+              </div>
+              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">CAAQM PM10 Air Quality</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">78 µg/m³</p>
+                <p className="text-[11px] font-semibold text-emerald-700">CPCB Ceiling: &lt; 100 µg/m³</p>
+              </div>
+              <div className="rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-rose-800">Statutory Deadline</p>
+                <p className="mt-1 text-xl font-extrabold text-slate-900">31-MAR-2025</p>
+                <p className="text-[11px] font-semibold text-rose-700">South Dump-3 Greening</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                  {selectedEntity?.name?.includes('SECL') ? 'SECL Target / Actual' : selectedEntity?.name?.includes('MCL') ? 'MCL Target / Actual' : 'CIL Annual Output'}
+                </p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">
+                  {selectedEntity?.properties?.actual || (selectedEntity?.properties?.annualActual ? selectedEntity?.properties?.annualActual : '773.6 MT')}
+                </p>
+                <p className="text-[11px] font-semibold text-emerald-800">
+                  Target: {selectedEntity?.properties?.target || selectedEntity?.properties?.annualTarget || '780.0 MT'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Production Variance</p>
+                <p className={`mt-1 text-2xl font-extrabold ${(selectedEntity?.properties?.variance || '').includes('Deficit') ? 'text-amber-700' : 'text-emerald-700'}`}>
+                  {selectedEntity?.properties?.variance || '+2.1 MT Surplus'}
+                </p>
+                <p className="text-[11px] font-semibold text-slate-500">
+                  {selectedEntity?.name?.includes('SECL') ? 'Deficit: -3.5 MT' : selectedEntity?.name?.includes('MCL') ? 'Surplus: +2.1 MT' : '99.18% Quota Achieved'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-cyan-200/80 bg-gradient-to-br from-cyan-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Overburden Removal (OBR)</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.obr || selectedEntity?.properties?.totalOBR || '1,619.7 Mcum'}</p>
+                <p className="text-[11px] font-semibold text-cyan-800">Active Excavation Benches</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50/60 to-white p-4 shadow-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Offtake / Dispatch</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900">{selectedEntity?.properties?.offtake || selectedEntity?.properties?.totalOfftake || '758.9 MT'}</p>
+                <p className="text-[11px] font-semibold text-slate-500">FSA Coal Supply to Power Plants</p>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {/* 3-View Mode Switcher: Knowledge Graph Canvas vs Entity Comparison Matrix vs Operational KPI Analytics */}
       <div className="flex border-b border-slate-200">
@@ -1694,143 +1964,1036 @@ export default function Graph() {
 
       {/* VIEW 3: OPERATIONAL KPI ANALYTICS */}
       {activeTab === 'kpi' && (
-        <div className="space-y-8">
-          {/* 4 Scorecards */}
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 to-white p-5 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">CIL National Target Achievement</p>
-              <p className="mt-2 text-3xl font-black text-slate-900">99.18%</p>
-              <p className="mt-1 text-xs text-emerald-700 font-semibold">773.6 MT Actual / 780.0 MT Target</p>
+        <div className="space-y-8 animate-fade-in">
+          {/* Executive Control Header & Domain Switcher */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                    Ministry of Coal • CIL
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500">Official Operational Intelligence Engine</span>
+                </div>
+                <h2 className="mt-1.5 text-xl font-black text-slate-900 tracking-tight">
+                  Executive KPI Decision & Analytics Center
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Real-time multi-subsidiary production quotas, borehole stratigraphy reserve models, HEMM availability telemetry, and national coalfield GIS.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={exportKpiCsv}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition shadow-2xs"
+                  title="Export current operational KPI dataset as an official CSV briefing"
+                >
+                  <HiOutlineDownload className="text-emerald-700 text-sm" />
+                  <span>Export Official CSV Dossier</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setSelectedSubsidiary('all');
+                    setSelectedSeamKpi('all');
+                    setSelectedEquipmentKpi('all');
+                    setSelectedCoalfieldKpi('all');
+                    setKpiSearchTerm('');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+                >
+                  <HiOutlineRefresh className="text-slate-400 text-sm" />
+                  <span>Reset Filters</span>
+                </button>
+              </div>
             </div>
-            <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/70 to-white p-5 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Proved Sector-VII Reserves</p>
-              <p className="mt-2 text-3xl font-black text-slate-900">14.85 MT</p>
-              <p className="mt-1 text-xs text-amber-700 font-semibold">CMPDI/JHR/BH-204 (Seams XIV-XVIII)</p>
+
+            {/* 4 Interactive Domain Switcher Tabs */}
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button
+                onClick={() => setKpiDomain('subsidiaries')}
+                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                  kpiDomain === 'subsidiaries'
+                    ? 'border-emerald-600 bg-emerald-50/80 shadow-xs ring-2 ring-emerald-500/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Domain 1</span>
+                  <span className="rounded bg-emerald-100 px-1.5 py-0.2 text-[9px] font-extrabold text-emerald-800">8 Subsidiaries</span>
+                </div>
+                <p className="mt-1 text-xs font-extrabold text-slate-900">CIL Subsidiaries & Quotas</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Target vs Actual MT, OBR & Offtake</p>
+              </button>
+
+              <button
+                onClick={() => setKpiDomain('geological')}
+                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                  kpiDomain === 'geological'
+                    ? 'border-amber-600 bg-amber-50/80 shadow-xs ring-2 ring-amber-500/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Domain 2</span>
+                  <span className="rounded bg-amber-100 px-1.5 py-0.2 text-[9px] font-extrabold text-amber-800">5 Seams</span>
+                </div>
+                <p className="mt-1 text-xs font-extrabold text-slate-900">Borehole Stratigraphy (BH-204)</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">GCV vs Ash %, Core Recovery & Depth</p>
+              </button>
+
+              <button
+                onClick={() => setKpiDomain('equipment')}
+                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                  kpiDomain === 'equipment'
+                    ? 'border-cyan-600 bg-cyan-50/80 shadow-xs ring-2 ring-cyan-500/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Domain 3</span>
+                  <span className="rounded bg-cyan-100 px-1.5 py-0.2 text-[9px] font-extrabold text-cyan-800">DGMS Benchmark</span>
+                </div>
+                <p className="mt-1 text-xs font-extrabold text-slate-900">HEMM Fleet & Compliance</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Availability vs 85% norm & CAAQM PM10</p>
+              </button>
+
+              <button
+                onClick={() => setKpiDomain('coalfields')}
+                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
+                  kpiDomain === 'coalfields'
+                    ? 'border-purple-600 bg-purple-50/80 shadow-xs ring-2 ring-purple-500/20'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-purple-800">Domain 4</span>
+                  <span className="rounded bg-purple-100 px-1.5 py-0.2 text-[9px] font-extrabold text-purple-800">7 Coalfields</span>
+                </div>
+                <p className="mt-1 text-xs font-extrabold text-slate-900">National Coalfield GIS</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Regional Institutes & Proved Reserves</p>
+              </button>
             </div>
-            <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/70 to-white p-5 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">HEMM Dragline Availability</p>
-              <p className="mt-2 text-3xl font-black text-slate-900">86.4%</p>
-              <p className="mt-1 text-xs text-cyan-700 font-semibold">Exceeds 85% DGMS Statutory Norm</p>
-            </div>
-            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 to-white p-5 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Gevra CAAQM Air Quality</p>
-              <p className="mt-2 text-3xl font-black text-slate-900">78 µg/m³</p>
-              <p className="mt-1 text-xs text-emerald-700 font-semibold">Compliant (&lt; 100 µg/m³ Norm)</p>
+
+            {/* Entity Filter Pills Bar */}
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-4">
+              <span className="mr-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Filter & Inspect:
+              </span>
+
+              {kpiDomain === 'subsidiaries' && (
+                <>
+                  <button
+                    onClick={() => setSelectedSubsidiary('all')}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                      selectedSubsidiary === 'all'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    All CIL Subsidiaries (8)
+                  </button>
+                  {SUBSIDIARY_COMPARISON_DATA.map((sub) => (
+                    <button
+                      key={sub.subsidiary}
+                      onClick={() => setSelectedSubsidiary(sub.subsidiary)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        selectedSubsidiary === sub.subsidiary
+                          ? 'bg-emerald-700 text-white ring-2 ring-emerald-500 shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      <span>{sub.subsidiary}</span>
+                      <span className={`rounded px-1 py-0.2 text-[9px] font-extrabold ${
+                        sub.varianceMT >= 0 ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-950'
+                      }`}>
+                        {sub.varianceMT >= 0 ? `+${sub.varianceMT}` : sub.varianceMT} MT
+                      </span>
+                    </button>
+                  ))}
+                </>
+              )}
+
+              {kpiDomain === 'geological' && (
+                <>
+                  <button
+                    onClick={() => setSelectedSeamKpi('all')}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                      selectedSeamKpi === 'all'
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    All Borehole Seams (5)
+                  </button>
+                  {SEAM_STRATIGRAPHY_DATA.map((sm) => (
+                    <button
+                      key={sm.seam}
+                      onClick={() => setSelectedSeamKpi(sm.seam)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        selectedSeamKpi === sm.seam
+                          ? 'bg-amber-700 text-white ring-2 ring-amber-500 shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      <span>{sm.seam}</span>
+                      <span className="rounded bg-amber-200 px-1 py-0.2 text-[9px] font-extrabold text-amber-950">
+                        {sm.grade}
+                      </span>
+                    </button>
+                  ))}
+                </>
+              )}
+
+              {kpiDomain === 'equipment' && (
+                <>
+                  <button
+                    onClick={() => setSelectedEquipmentKpi('all')}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                      selectedEquipmentKpi === 'all'
+                        ? 'bg-cyan-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    All Fleet Machinery (4)
+                  </button>
+                  {FLEET_AVAILABILITY_DATA.map((eq) => (
+                    <button
+                      key={eq.machinery}
+                      onClick={() => setSelectedEquipmentKpi(eq.machinery)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        selectedEquipmentKpi === eq.machinery
+                          ? 'bg-cyan-700 text-white ring-2 ring-cyan-500 shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      <span>{eq.machinery}</span>
+                      <span className="rounded bg-cyan-200 px-1 py-0.2 text-[9px] font-extrabold text-cyan-950">
+                        {eq.availabilityPct}%
+                      </span>
+                    </button>
+                  ))}
+                </>
+              )}
+
+              {kpiDomain === 'coalfields' && (
+                <>
+                  <button
+                    onClick={() => setSelectedCoalfieldKpi('all')}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                      selectedCoalfieldKpi === 'all'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    All 7 National Coalfields
+                  </button>
+                  {COALFIELD_GIS_DATA.map((cf) => (
+                    <button
+                      key={cf.id}
+                      onClick={() => setSelectedCoalfieldKpi(cf.id)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        selectedCoalfieldKpi === cf.id
+                          ? 'bg-purple-700 text-white ring-2 ring-purple-500 shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      <span>{cf.name.split(' ')[0]}</span>
+                      <span className="rounded bg-purple-200 px-1 py-0.2 text-[9px] font-extrabold text-purple-950">
+                        {cf.subsidiary}
+                      </span>
+                    </button>
+                  ))}
+                </>
+              )}
             </div>
           </div>
 
-          {/* KPI Chart 1: Full-Width Subsidiary Production vs Target */}
+          {/* 4 Scorecards Dynamically Recalculated Based on Active Domain and Selection */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {kpiDomain === 'subsidiaries' ? (
+              activeSubsidiaryObj ? (
+                <>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">{activeSubsidiaryObj.subsidiary} Achievement</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeSubsidiaryObj.achievementPct}%</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">{activeSubsidiaryObj.actualMT} MT Actual / {activeSubsidiaryObj.targetMT} MT Target</p>
+                  </div>
+                  <div className={`rounded-2xl border ${activeSubsidiaryObj.varianceMT >= 0 ? 'border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white' : 'border-amber-200 bg-gradient-to-br from-amber-50/80 to-white'} p-5 shadow-xs`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-wider ${activeSubsidiaryObj.varianceMT >= 0 ? 'text-emerald-800' : 'text-amber-800'}`}>Production Variance</p>
+                    <p className={`mt-2 text-3xl font-black ${activeSubsidiaryObj.varianceMT >= 0 ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      {activeSubsidiaryObj.varianceMT > 0 ? `+${activeSubsidiaryObj.varianceMT}` : activeSubsidiaryObj.varianceMT} MT
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-slate-500">{activeSubsidiaryObj.status}</p>
+                  </div>
+                  <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Overburden Removal (OBR)</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeSubsidiaryObj.obrMcum} Mcum</p>
+                    <p className="mt-1 text-xs text-cyan-700 font-semibold">Active Excavation Benches</p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Dispatches / Offtake</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeSubsidiaryObj.offtakeMT} MT</p>
+                    <p className="mt-1 text-xs text-slate-500 font-semibold">FSA Supply to Thermal Plants</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">CIL National Target Achievement</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">99.18%</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">773.6 MT Actual / 780.0 MT Target</p>
+                  </div>
+                  <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Total CIL Overburden (OBR)</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">1,619.7 Mcum</p>
+                    <p className="mt-1 text-xs text-cyan-700 font-semibold">Across all 8 operating subsidiaries</p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">National Offtake Dispatched</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">744.7 MT</p>
+                    <p className="mt-1 text-xs text-slate-500 font-semibold">Power corridor rail evacuation</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Top Producing Subsidiary</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">MCL (206.1 MT)</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">+2.1 MT Surplus over 204.0 MT Quota</p>
+                  </div>
+                </>
+              )
+            ) : kpiDomain === 'geological' ? (
+              activeSeamObj ? (
+                <>
+                  <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">{activeSeamObj.seam} Calorific Value</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeSeamObj.gcvKcalKg} <span className="text-base font-bold text-amber-700">kcal/kg</span></p>
+                    <p className="mt-1 text-xs text-amber-700 font-semibold">{activeSeamObj.grade} Certified Thermal Standard</p>
+                  </div>
+                  <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Workable Thickness</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeSeamObj.thicknessM} <span className="text-base font-bold text-amber-700">m</span></p>
+                    <p className="mt-1 text-xs text-slate-500 font-semibold">Depth Column: {activeSeamObj.depthRange}</p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Ash & Moisture Content</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeSeamObj.ashPct}% <span className="text-base font-bold text-slate-500">Ash</span></p>
+                    <p className="mt-1 text-xs text-slate-500 font-semibold">{activeSeamObj.moisturePct}% Moisture profile</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Proved Reserves</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeSeamObj.reservesMT} MT</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">Status: {activeSeamObj.status}</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Proved Sector-VII Reserves</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">14.85 MT</p>
+                    <p className="mt-1 text-xs text-amber-700 font-semibold">CMPDI/JHR/BH-204 (Seams XIV-XVIII)</p>
+                  </div>
+                  <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Total Workable Column</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">31.5 m</p>
+                    <p className="mt-1 text-xs text-amber-700 font-semibold">5 Barakar Formation Seams Drilled</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Average Calorific Yield</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">4,888 <span className="text-base font-bold text-emerald-700">kcal/kg</span></p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">Grade G3 to G11 Spectrum</p>
+                  </div>
+                  <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Barakar Core Recovery Rate</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">92.4%</p>
+                    <p className="mt-1 text-xs text-cyan-700 font-semibold">Dr. S. K. Mukherjee Verified</p>
+                  </div>
+                </>
+              )
+            ) : kpiDomain === 'equipment' ? (
+              activeEquipmentObj ? (
+                <>
+                  <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">{activeEquipmentObj.machinery} Availability</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeEquipmentObj.availabilityPct}%</p>
+                    <p className="mt-1 text-xs text-cyan-700 font-semibold">DGMS Benchmark: ≥ {activeEquipmentObj.benchmarkPct}%</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Operational Margin</p>
+                    <p className="mt-2 text-3xl font-black text-emerald-700">+{(activeEquipmentObj.availabilityPct - activeEquipmentObj.benchmarkPct).toFixed(1)}%</p>
+                    <p className="mt-1 text-xs text-slate-500 font-semibold">Above DGMS statutory safety threshold</p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Telemetry Status</p>
+                    <p className="mt-2 text-2xl font-black text-slate-900">{activeEquipmentObj.status}</p>
+                    <p className="mt-1 text-xs text-slate-500 font-semibold">Real-time SCADA feed active</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Deployment Site</p>
+                    <p className="mt-2 text-2xl font-black text-slate-900">Gevra Opencast</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">Overburden Bench #3</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">HEMM Dragline Availability</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">86.4%</p>
+                    <p className="mt-1 text-xs text-cyan-700 font-semibold">Exceeds 85% DGMS Statutory Norm</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Gevra CAAQM Air Quality</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">78 µg/m³</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">Compliant (&lt; 100 µg/m³ Norm)</p>
+                  </div>
+                  <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Stripping Ratio</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">1.48 m³/t</p>
+                    <p className="mt-1 text-xs text-cyan-700 font-semibold">Norm: 1.50 m³/t Benchmark</p>
+                  </div>
+                  <div className="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-rose-800">Reclamation Deadline</p>
+                    <p className="mt-2 text-2xl font-black text-slate-900">31-MAR-2025</p>
+                    <p className="mt-1 text-xs text-rose-700 font-semibold">Gevra South Dump-3 Phase 1</p>
+                  </div>
+                </>
+              )
+            ) : (
+              activeCoalfieldObj ? (
+                <>
+                  <div className="rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-purple-800">Proved Field Reserves</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeCoalfieldObj.provedReservesMT} MT</p>
+                    <p className="mt-1 text-xs text-purple-700 font-semibold">{activeCoalfieldObj.regionalInstitute}</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Annual Output (MT)</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">{activeCoalfieldObj.annualProductionMT} MT</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">Target: {activeCoalfieldObj.targetMT} MT ({activeCoalfieldObj.achievementPct}%)</p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Geodetic Elevation</p>
+                    <p className="mt-2 text-2xl font-black text-slate-900">{activeCoalfieldObj.elevation}</p>
+                    <p className="mt-1 text-xs text-slate-500 font-semibold">{activeCoalfieldObj.coordinates.formatted}</p>
+                  </div>
+                  <div className="rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-purple-800">Primary Coal Grade</p>
+                    <p className="mt-2 text-lg font-black text-slate-900">{activeCoalfieldObj.primaryCoalGrade}</p>
+                    <p className="mt-1 text-xs text-purple-700 font-semibold">Subsidiary: {activeCoalfieldObj.subsidiaryFullName}</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-purple-800">National Coalfields Audited</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">7 Major Basins</p>
+                    <p className="mt-1 text-xs text-purple-700 font-semibold">Jharia, Gevra, Singrauli, Talcher, etc.</p>
+                  </div>
+                  <div className="rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-purple-800">Total Proved Field Reserves</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">506.85 MT</p>
+                    <p className="mt-1 text-xs text-purple-700 font-semibold">CMPDI Regional Institutes I-VII</p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Aggregate Annual Output</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">746.7 MT</p>
+                    <p className="mt-1 text-xs text-emerald-700 font-semibold">96.5% of National Total Output</p>
+                  </div>
+                  <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/80 to-white p-5 shadow-xs">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-800">Mean Stripping Ratio</p>
+                    <p className="mt-2 text-3xl font-black text-slate-900">2.15 m³/t</p>
+                    <p className="mt-1 text-xs text-cyan-700 font-semibold">Opencast Bench Benchmark</p>
+                  </div>
+                </>
+              )
+            )}
+          </div>
+
+          {/* Interactive Inspection Dossier (Shows when an item is selected) */}
+          {(activeSubsidiaryObj || activeSeamObj || activeEquipmentObj || activeCoalfieldObj) && (
+            <div className="rounded-3xl border border-emerald-300 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/40 p-6 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-emerald-200/70 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white font-black text-base shadow-xs">
+                    {activeSubsidiaryObj ? activeSubsidiaryObj.subsidiary : activeSeamObj ? 'SM' : activeEquipmentObj ? 'EQ' : 'CF'}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Active Operational Dossier</span>
+                      <span className="rounded bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.2 text-[9px] font-black uppercase">
+                        Verified Government Ground Truth
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-black text-slate-900">
+                      {activeSubsidiaryObj ? `${activeSubsidiaryObj.subsidiary} (Coal India Subsidiary)` :
+                       activeSeamObj ? `${activeSeamObj.seam} — Barakar Lithology Column` :
+                       activeEquipmentObj ? `${activeEquipmentObj.machinery} — HEMM Asset Profile` :
+                       activeCoalfieldObj?.name}
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      // Switch to canvas and focus on this node if exists
+                      setActiveTab('canvas');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400 bg-white px-3.5 py-2 text-xs font-bold text-emerald-950 hover:bg-emerald-50 transition shadow-2xs"
+                  >
+                    <HiOutlineShare className="text-emerald-700 text-sm" />
+                    <span>Cross-Inspect in Knowledge Canvas</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Dossier Body */}
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {activeSubsidiaryObj && (
+                  <>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Target Achievement</p>
+                      <p className="text-base font-extrabold text-slate-900 mt-0.5">{activeSubsidiaryObj.achievementPct}%</p>
+                      <p className="text-[10px] text-slate-400">{activeSubsidiaryObj.actualMT} MT vs {activeSubsidiaryObj.targetMT} MT</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Variance</p>
+                      <p className={`text-base font-extrabold mt-0.5 ${activeSubsidiaryObj.varianceMT >= 0 ? 'text-emerald-700' : 'text-amber-700'}`}>
+                        {activeSubsidiaryObj.varianceMT > 0 ? `+${activeSubsidiaryObj.varianceMT}` : activeSubsidiaryObj.varianceMT} MT
+                      </p>
+                      <p className="text-[10px] text-slate-400">{activeSubsidiaryObj.status}</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Overburden (OBR)</p>
+                      <p className="text-base font-extrabold text-cyan-800 mt-0.5">{activeSubsidiaryObj.obrMcum} Mcum</p>
+                      <p className="text-[10px] text-slate-400">Excavation volume</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Audit Provenance</p>
+                      <p className="text-xs font-bold text-emerald-800 mt-0.5">parliamentary_coal_inquiry_reply.pdf</p>
+                      <p className="text-[10px] text-slate-400">Lok Sabha Q. 3412 Annexure</p>
+                    </div>
+                  </>
+                )}
+
+                {activeSeamObj && (
+                  <>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Stratigraphic Grade</p>
+                      <p className="text-base font-extrabold text-amber-900 mt-0.5">{activeSeamObj.grade}</p>
+                      <p className="text-[10px] text-slate-400">{activeSeamObj.gcvKcalKg} kcal/kg GCV</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Depth Range</p>
+                      <p className="text-base font-extrabold text-slate-900 mt-0.5">{activeSeamObj.depthRange}</p>
+                      <p className="text-[10px] text-slate-400">Thickness: {activeSeamObj.thicknessM}m</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Ash & Moisture</p>
+                      <p className="text-base font-extrabold text-slate-900 mt-0.5">{activeSeamObj.ashPct}% Ash</p>
+                      <p className="text-[10px] text-slate-400">{activeSeamObj.moisturePct}% Moisture profile</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Core Recovery Certification</p>
+                      <p className="text-xs font-bold text-amber-900 mt-0.5">cmpdi_borehole_scanned.pdf</p>
+                      <p className="text-[10px] text-slate-400">Signed Dr. S. K. Mukherjee</p>
+                    </div>
+                  </>
+                )}
+
+                {activeEquipmentObj && (
+                  <>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Operational Availability</p>
+                      <p className="text-base font-extrabold text-cyan-900 mt-0.5">{activeEquipmentObj.availabilityPct}%</p>
+                      <p className="text-[10px] text-slate-400">Norm: ≥ {activeEquipmentObj.benchmarkPct}%</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Telemetry Health</p>
+                      <p className="text-base font-extrabold text-emerald-700 mt-0.5">{activeEquipmentObj.status}</p>
+                      <p className="text-[10px] text-slate-400">Real-time SCADA feed</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Operating Sector</p>
+                      <p className="text-base font-extrabold text-slate-900 mt-0.5">Gevra Opencast Mine</p>
+                      <p className="text-[10px] text-slate-400">SECL Flagship Complex</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Statutory Standard</p>
+                      <p className="text-xs font-bold text-emerald-800 mt-0.5">secl_environmental_notice.jpg</p>
+                      <p className="text-[10px] text-slate-400">DGMS Circular CMR 2017</p>
+                    </div>
+                  </>
+                )}
+
+                {activeCoalfieldObj && (
+                  <>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">CMPDI Regional Authority</p>
+                      <p className="text-xs font-extrabold text-purple-900 mt-0.5">{activeCoalfieldObj.regionalInstitute}</p>
+                      <p className="text-[10px] text-slate-400">{activeCoalfieldObj.elevation}</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Proved Reserves</p>
+                      <p className="text-base font-extrabold text-slate-900 mt-0.5">{activeCoalfieldObj.provedReservesMT} MT</p>
+                      <p className="text-[10px] text-slate-400">Extractable Coal Core</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Annual Production</p>
+                      <p className="text-base font-extrabold text-emerald-700 mt-0.5">{activeCoalfieldObj.annualProductionMT} MT</p>
+                      <p className="text-[10px] text-slate-400">Target: {activeCoalfieldObj.targetMT} MT</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="text-[10px] font-bold text-slate-500 uppercase">Geospatial Coordinates</p>
+                      <p className="text-xs font-mono font-bold text-slate-700 mt-0.5">{activeCoalfieldObj.coordinates.formatted}</p>
+                      <p className="text-[10px] text-slate-400">Elevation: {activeCoalfieldObj.elevation}</p>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* KPI Chart 1: Dynamic Primary Chart with Metric Switchers */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
                   <HiOutlineChartBar className="text-emerald-700 text-base" />
-                  <span>Subsidiary Production vs Target Quota (MT) & Overburden Removal</span>
+                  <span>
+                    {kpiDomain === 'subsidiaries' ? 'Subsidiary Production vs Target Quota & Overburden Removal' :
+                     kpiDomain === 'geological' ? 'Borehole Seam Stratigraphy: Calorific Value (GCV) vs Ash Content Profile' :
+                     kpiDomain === 'equipment' ? 'HEMM Heavy Machinery Availability vs DGMS Statutory Norm' :
+                     'National Coalfield Proved Reserves vs Annual Output (MT)'}
+                  </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Comparison of all 8 Coal India operational subsidiaries showing actual production against ministry targets.
+                  {kpiDomain === 'subsidiaries' ? 'Click on any bar or subsidiary above to drill down into actual vs target production figures.' :
+                   kpiDomain === 'geological' ? 'Click on any seam bar to inspect Barakar formation depth, thickness, and GCV analysis.' :
+                   kpiDomain === 'equipment' ? 'Auditing heavy fleet availability against statutory CMR 2017 safety thresholds.' :
+                   'National coal basins monitored across 7 CMPDI Regional Institutes with extractable proved reserves.'}
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs font-semibold">
-                <span className="flex items-center gap-1.5 text-emerald-800">
-                  <span className="h-3 w-3 rounded-sm bg-emerald-600 inline-block" /> Actual Yield (MT)
-                </span>
-                <span className="flex items-center gap-1.5 text-amber-800">
-                  <span className="h-3 w-3 rounded-sm bg-amber-500 inline-block" /> Target Quota (MT)
-                </span>
-                <span className="flex items-center gap-1.5 text-cyan-800">
-                  <span className="h-3 w-3 rounded-sm bg-cyan-600 inline-block" /> OBR (Mcum)
-                </span>
-              </div>
+
+              {kpiDomain === 'subsidiaries' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Metric:</span>
+                  <button
+                    onClick={() => setKpiChartMetric('actualTarget')}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      kpiChartMetric === 'actualTarget' ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Actual vs Target
+                  </button>
+                  <button
+                    onClick={() => setKpiChartMetric('obr')}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      kpiChartMetric === 'obr' ? 'bg-cyan-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    OBR (Mcum)
+                  </button>
+                  <button
+                    onClick={() => setKpiChartMetric('variance')}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      kpiChartMetric === 'variance' ? 'bg-amber-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Variance (MT)
+                  </button>
+                  <button
+                    onClick={() => setKpiChartMetric('offtake')}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      kpiChartMetric === 'offtake' ? 'bg-slate-800 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Offtake Dispatch
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="mt-6 h-80 w-full">
+            <div className="mt-6 h-84 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={SUBSIDIARY_COMPARISON_DATA} margin={{ top: 15, right: 15, left: -5, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="subsidiary" tick={{ fill: '#334155', fontSize: 12, fontWeight: 700 }} />
-                  <YAxis tick={{ fill: '#64748b', fontSize: 11 }} unit=" MT" />
-                  <RechartsTooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        const d = payload[0].payload;
-                        return (
-                          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg text-xs">
-                            <p className="font-extrabold text-slate-900 text-sm">{d.subsidiary}</p>
-                            <p className="text-emerald-700 font-bold mt-1">Actual: {d.actualMT} MT</p>
-                            <p className="text-amber-700 font-bold">Target: {d.targetMT} MT</p>
-                            <p className="text-cyan-700 font-semibold">OBR: {d.obrMcum} Mcum</p>
-                            <p className="text-slate-500 mt-1 border-t border-slate-100 pt-1">
-                              Variance: <span className={d.varianceMT >= 0 ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}>
-                                {d.varianceMT > 0 ? `+${d.varianceMT}` : d.varianceMT} MT
-                              </span> ({d.achievementPct}%)
-                            </p>
-                          </div>
-                        );
+                {kpiDomain === 'subsidiaries' ? (
+                  <BarChart
+                    data={SUBSIDIARY_COMPARISON_DATA}
+                    margin={{ top: 15, right: 15, left: -5, bottom: 5 }}
+                    onClick={(e) => {
+                      if (e && e.activePayload && e.activePayload.length) {
+                        setSelectedSubsidiary(e.activePayload[0].payload.subsidiary);
                       }
-                      return null;
                     }}
-                  />
-                  <Bar dataKey="actualMT" name="Actual (MT)" fill="#059669" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="targetMT" name="Target (MT)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="obrMcum" name="OBR (Mcum)" fill="#0891b2" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="subsidiary" tick={{ fill: '#334155', fontSize: 12, fontWeight: 700 }} />
+                    <YAxis tick={{ fill: '#64748b', fontSize: 11 }} unit={kpiChartMetric === 'obr' ? ' Mcum' : ' MT'} />
+                    <RechartsTooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const d = payload[0].payload;
+                          return (
+                            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg text-xs">
+                              <p className="font-extrabold text-slate-900 text-sm">{d.subsidiary} (Click to drill down)</p>
+                              <p className="text-emerald-700 font-bold mt-1">Actual Yield: {d.actualMT} MT</p>
+                              <p className="text-amber-700 font-bold">Target Quota: {d.targetMT} MT</p>
+                              <p className="text-cyan-700 font-semibold">OBR: {d.obrMcum} Mcum</p>
+                              <p className="text-slate-700 font-semibold">Offtake: {d.offtakeMT} MT</p>
+                              <p className="text-slate-500 mt-1 border-t border-slate-100 pt-1">
+                                Variance: <span className={d.varianceMT >= 0 ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}>
+                                  {d.varianceMT > 0 ? `+${d.varianceMT}` : d.varianceMT} MT
+                                </span> ({d.achievementPct}%)
+                              </p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    {kpiChartMetric === 'actualTarget' && (
+                      <>
+                        <Bar dataKey="actualMT" name="Actual (MT)" fill="#059669" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="targetMT" name="Target (MT)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                      </>
+                    )}
+                    {kpiChartMetric === 'obr' && (
+                      <Bar dataKey="obrMcum" name="Overburden Removal (Mcum)" fill="#0891b2" radius={[4, 4, 0, 0]} />
+                    )}
+                    {kpiChartMetric === 'variance' && (
+                      <Bar dataKey="varianceMT" name="Variance Surplus/Deficit (MT)" fill="#d97706" radius={[4, 4, 0, 0]} />
+                    )}
+                    {kpiChartMetric === 'offtake' && (
+                      <>
+                        <Bar dataKey="actualMT" name="Actual Production (MT)" fill="#059669" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="offtakeMT" name="Offtake Dispatched (MT)" fill="#334155" radius={[4, 4, 0, 0]} />
+                      </>
+                    )}
+                  </BarChart>
+                ) : kpiDomain === 'geological' ? (
+                  <BarChart
+                    data={SEAM_STRATIGRAPHY_DATA}
+                    margin={{ top: 15, right: 15, left: -5, bottom: 5 }}
+                    onClick={(e) => {
+                      if (e && e.activePayload && e.activePayload.length) {
+                        setSelectedSeamKpi(e.activePayload[0].payload.seam);
+                      }
+                    }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="seam" tick={{ fill: '#334155', fontSize: 12, fontWeight: 700 }} />
+                    <YAxis yAxisId="left" tick={{ fill: '#d97706', fontSize: 11 }} unit=" kcal" />
+                    <YAxis yAxisId="right" orientation="right" tick={{ fill: '#64748b', fontSize: 11 }} unit="%" />
+                    <RechartsTooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const d = payload[0].payload;
+                          return (
+                            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg text-xs">
+                              <p className="font-extrabold text-slate-900 text-sm">{d.seam} ({d.grade})</p>
+                              <p className="text-amber-700 font-bold mt-1">GCV: {d.gcvKcalKg} kcal/kg</p>
+                              <p className="text-slate-700 font-bold">Ash Content: {d.ashPct}%</p>
+                              <p className="text-cyan-700 font-semibold">Thickness: {d.thicknessM} m</p>
+                              <p className="text-slate-500 mt-1 border-t border-slate-100 pt-1">
+                                Depth: {d.depthRange} | Proved: {d.reservesMT} MT
+                              </p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    <Bar yAxisId="left" dataKey="gcvKcalKg" name="GCV (kcal/kg)" fill="#d97706" radius={[4, 4, 0, 0]} />
+                    <Bar yAxisId="right" dataKey="ashPct" name="Ash (%)" fill="#64748b" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                ) : kpiDomain === 'equipment' ? (
+                  <BarChart
+                    data={FLEET_AVAILABILITY_DATA}
+                    margin={{ top: 15, right: 15, left: -5, bottom: 5 }}
+                    onClick={(e) => {
+                      if (e && e.activePayload && e.activePayload.length) {
+                        setSelectedEquipmentKpi(e.activePayload[0].payload.machinery);
+                      }
+                    }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="machinery" tick={{ fill: '#334155', fontSize: 12, fontWeight: 700 }} />
+                    <YAxis tick={{ fill: '#0891b2', fontSize: 11 }} unit="%" domain={[70, 100]} />
+                    <RechartsTooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const d = payload[0].payload;
+                          return (
+                            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg text-xs">
+                              <p className="font-extrabold text-slate-900 text-sm">{d.machinery}</p>
+                              <p className="text-cyan-700 font-bold mt-1">Recorded Availability: {d.availabilityPct}%</p>
+                              <p className="text-slate-600 font-semibold">DGMS Statutory Norm: {d.benchmarkPct}%</p>
+                              <p className="text-emerald-700 font-bold">Status: {d.status}</p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    <Bar dataKey="availabilityPct" name="Recorded Availability (%)" fill="#0891b2" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="benchmarkPct" name="DGMS Norm (85.0%)" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                ) : (
+                  <BarChart
+                    data={COALFIELD_GIS_DATA}
+                    margin={{ top: 15, right: 15, left: -5, bottom: 5 }}
+                    onClick={(e) => {
+                      if (e && e.activePayload && e.activePayload.length) {
+                        setSelectedCoalfieldKpi(e.activePayload[0].payload.id);
+                      }
+                    }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="subsidiary" tick={{ fill: '#334155', fontSize: 12, fontWeight: 700 }} />
+                    <YAxis yAxisId="left" tick={{ fill: '#7e22ce', fontSize: 11 }} unit=" MT" />
+                    <YAxis yAxisId="right" orientation="right" tick={{ fill: '#059669', fontSize: 11 }} unit=" MT" />
+                    <RechartsTooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const d = payload[0].payload;
+                          return (
+                            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg text-xs">
+                              <p className="font-extrabold text-slate-900 text-sm">{d.name} ({d.subsidiary})</p>
+                              <p className="text-purple-700 font-bold mt-1">Proved Reserves: {d.provedReservesMT} MT</p>
+                              <p className="text-emerald-700 font-bold">Annual Output: {d.annualProductionMT} MT</p>
+                              <p className="text-slate-600 font-semibold">Authority: {d.regionalInstitute}</p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    <Bar yAxisId="left" dataKey="provedReservesMT" name="Proved Reserves (MT)" fill="#9333ea" radius={[4, 4, 0, 0]} />
+                    <Bar yAxisId="right" dataKey="annualProductionMT" name="Annual Output (MT)" fill="#059669" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                )}
               </ResponsiveContainer>
             </div>
           </div>
 
-          {/* KPI Chart 2: Borehole Seam GCV vs Ash Profile */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+          {/* Interactive Searchable Data & Audit Matrix Table */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
-                  <HiOutlineChartBar className="text-amber-700 text-base" />
-                  <span>Borehole Seam Stratigraphy: Calorific Value (GCV) vs Ash Content Profile</span>
-                </div>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Thermal quality degradation and ash enrichment curve descending through Barakar formation depth columns.
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  {kpiDomain.toUpperCase()} OFFICIAL DATA & AUDIT MATRIX
                 </p>
+                <h3 className="mt-1 text-base font-bold text-slate-900">
+                  Detailed Operational Records & Audit Provenance
+                </h3>
               </div>
-              <div className="flex items-center gap-4 text-xs font-semibold">
-                <span className="flex items-center gap-1.5 text-amber-800">
-                  <span className="h-3 w-3 rounded-sm bg-amber-600 inline-block" /> GCV (kcal/kg)
-                </span>
-                <span className="flex items-center gap-1.5 text-slate-700">
-                  <span className="h-3 w-3 rounded-sm bg-slate-500 inline-block" /> Ash Content (%)
-                </span>
+              <div className="relative w-full sm:w-64">
+                <HiOutlineSearch className="absolute left-3 top-2.5 text-slate-400 text-sm" />
+                <input
+                  type="text"
+                  placeholder="Filter records..."
+                  value={kpiSearchTerm}
+                  onChange={(e) => setKpiSearchTerm(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                />
               </div>
             </div>
 
-            <div className="mt-6 h-80 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={SEAM_STRATIGRAPHY_DATA} margin={{ top: 15, right: 15, left: -5, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="seam" tick={{ fill: '#334155', fontSize: 12, fontWeight: 700 }} />
-                  <YAxis yAxisId="left" tick={{ fill: '#d97706', fontSize: 11 }} unit=" kcal" />
-                  <YAxis yAxisId="right" orientation="right" tick={{ fill: '#64748b', fontSize: 11 }} unit="%" />
-                  <RechartsTooltip
-                    content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
-                        const d = payload[0].payload;
-                        return (
-                          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-lg text-xs">
-                            <p className="font-extrabold text-slate-900 text-sm">{d.seam} ({d.grade})</p>
-                            <p className="text-amber-700 font-bold mt-1">GCV: {d.gcvKcalKg} kcal/kg</p>
-                            <p className="text-slate-700 font-bold">Ash Content: {d.ashPct}%</p>
-                            <p className="text-cyan-700 font-semibold">Thickness: {d.thicknessM} m</p>
-                            <p className="text-slate-500 mt-1 border-t border-slate-100 pt-1">
-                              Depth: {d.depthRange} | Proved: {d.reservesMT} MT
-                            </p>
-                          </div>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                  <Bar yAxisId="left" dataKey="gcvKcalKg" name="GCV (kcal/kg)" fill="#d97706" radius={[4, 4, 0, 0]} />
-                  <Bar yAxisId="right" dataKey="ashPct" name="Ash (%)" fill="#64748b" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                    {kpiDomain === 'subsidiaries' ? (
+                      <>
+                        <th className="px-4 py-3 font-bold">Subsidiary</th>
+                        <th className="px-4 py-3 font-bold">Actual Output</th>
+                        <th className="px-4 py-3 font-bold">Target Quota</th>
+                        <th className="px-4 py-3 font-bold">Variance</th>
+                        <th className="px-4 py-3 font-bold">Achievement</th>
+                        <th className="px-4 py-3 font-bold">OBR Stripping</th>
+                        <th className="px-4 py-3 font-bold">Offtake</th>
+                        <th className="px-4 py-3 font-bold text-right">Drill Down</th>
+                      </>
+                    ) : kpiDomain === 'geological' ? (
+                      <>
+                        <th className="px-4 py-3 font-bold">Seam Formation</th>
+                        <th className="px-4 py-3 font-bold">Depth Range</th>
+                        <th className="px-4 py-3 font-bold">Thickness</th>
+                        <th className="px-4 py-3 font-bold">Gross Calorific Value</th>
+                        <th className="px-4 py-3 font-bold">Ash %</th>
+                        <th className="px-4 py-3 font-bold">Moisture %</th>
+                        <th className="px-4 py-3 font-bold">Proved Reserves</th>
+                        <th className="px-4 py-3 font-bold text-right">Inspect</th>
+                      </>
+                    ) : kpiDomain === 'equipment' ? (
+                      <>
+                        <th className="px-4 py-3 font-bold">Asset / Entity</th>
+                        <th className="px-4 py-3 font-bold">Category</th>
+                        <th className="px-4 py-3 font-bold">Operational Parameter</th>
+                        <th className="px-4 py-3 font-bold">Audited Value</th>
+                        <th className="px-4 py-3 font-bold">Statutory Benchmark</th>
+                        <th className="px-4 py-3 font-bold">Compliance</th>
+                        <th className="px-4 py-3 font-bold text-right">Action Required</th>
+                      </>
+                    ) : (
+                      <>
+                        <th className="px-4 py-3 font-bold">Coalfield Basin</th>
+                        <th className="px-4 py-3 font-bold">Operating Subsidiary</th>
+                        <th className="px-4 py-3 font-bold">CMPDI Authority</th>
+                        <th className="px-4 py-3 font-bold">Proved Reserves</th>
+                        <th className="px-4 py-3 font-bold">Annual Production</th>
+                        <th className="px-4 py-3 font-bold">Stripping Ratio</th>
+                        <th className="px-4 py-3 font-bold">Primary Grade</th>
+                        <th className="px-4 py-3 font-bold text-right">Inspect</th>
+                      </>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {kpiDomain === 'subsidiaries' &&
+                    SUBSIDIARY_COMPARISON_DATA.filter((row) =>
+                      !deferredKpiSearch ||
+                      row.subsidiary.toLowerCase().includes(deferredKpiSearch.toLowerCase()) ||
+                      row.status.toLowerCase().includes(deferredKpiSearch.toLowerCase())
+                    ).map((row) => (
+                      <tr
+                        key={row.subsidiary}
+                        className={`hover:bg-slate-50 transition cursor-pointer ${
+                          selectedSubsidiary === row.subsidiary ? 'bg-emerald-50/60 font-bold' : ''
+                        }`}
+                        onClick={() => setSelectedSubsidiary(row.subsidiary)}
+                      >
+                        <td className="px-4 py-3 font-extrabold text-slate-900 flex items-center gap-2">
+                          <span>{row.subsidiary}</span>
+                          {selectedSubsidiary === row.subsidiary && (
+                            <span className="rounded bg-emerald-600 text-white px-1.5 py-0.2 text-[8px] font-black uppercase">
+                              Active
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 font-black text-emerald-700">{row.actualMT} MT</td>
+                        <td className="px-4 py-3 text-slate-600">{row.targetMT} MT</td>
+                        <td className={`px-4 py-3 font-bold ${row.varianceMT >= 0 ? 'text-emerald-700' : 'text-amber-700'}`}>
+                          {row.varianceMT > 0 ? `+${row.varianceMT}` : row.varianceMT} MT
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-slate-700">{row.achievementPct}%</td>
+                        <td className="px-4 py-3 font-semibold text-cyan-700">{row.obrMcum} Mcum</td>
+                        <td className="px-4 py-3 text-slate-600">{row.offtakeMT} MT</td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedSubsidiary(row.subsidiary);
+                            }}
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 transition"
+                          >
+                            Drill Down
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {kpiDomain === 'geological' &&
+                    SEAM_STRATIGRAPHY_DATA.filter((row) =>
+                      !deferredKpiSearch ||
+                      row.seam.toLowerCase().includes(deferredKpiSearch.toLowerCase()) ||
+                      row.grade.toLowerCase().includes(deferredKpiSearch.toLowerCase())
+                    ).map((row) => (
+                      <tr
+                        key={row.seam}
+                        className={`hover:bg-slate-50 transition cursor-pointer ${
+                          selectedSeamKpi === row.seam ? 'bg-amber-50/60 font-bold' : ''
+                        }`}
+                        onClick={() => setSelectedSeamKpi(row.seam)}
+                      >
+                        <td className="px-4 py-3 font-extrabold text-slate-900 flex items-center gap-2">
+                          <span>{row.seam}</span>
+                          <span className="rounded bg-amber-100 text-amber-900 px-1.5 py-0.2 text-[9px] font-extrabold">
+                            {row.grade}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">{row.depthRange}</td>
+                        <td className="px-4 py-3 font-bold text-slate-800">{row.thicknessM} m</td>
+                        <td className="px-4 py-3 font-black text-amber-700">{row.gcvKcalKg} kcal/kg</td>
+                        <td className="px-4 py-3 font-semibold text-slate-600">{row.ashPct}%</td>
+                        <td className="px-4 py-3 text-slate-500">{row.moisturePct}%</td>
+                        <td className="px-4 py-3 font-black text-emerald-700">{row.reservesMT} MT</td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedSeamKpi(row.seam);
+                            }}
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-900 transition"
+                          >
+                            Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                  {kpiDomain === 'equipment' &&
+                    EQUIPMENT_COMPLIANCE_DATA.filter((row) =>
+                      !deferredKpiSearch ||
+                      row.entity.toLowerCase().includes(deferredKpiSearch.toLowerCase()) ||
+                      row.parameter.toLowerCase().includes(deferredKpiSearch.toLowerCase())
+                    ).map((row) => (
+                      <tr
+                        key={row.entity}
+                        className="hover:bg-slate-50 transition"
+                      >
+                        <td className="px-4 py-3 font-extrabold text-slate-900">{row.entity}</td>
+                        <td className="px-4 py-3 text-slate-500">{row.category}</td>
+                        <td className="px-4 py-3 font-semibold text-slate-700">{row.parameter}</td>
+                        <td className="px-4 py-3 font-black text-cyan-800">{row.recordedValue}</td>
+                        <td className="px-4 py-3 text-slate-500">{row.benchmark}</td>
+                        <td className="px-4 py-3">
+                          <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                            row.compliance === 'Optimal' || row.compliance === 'Compliant'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}>
+                            {row.compliance}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right font-medium text-slate-600">{row.action}</td>
+                      </tr>
+                    ))}
+
+                  {kpiDomain === 'coalfields' &&
+                    COALFIELD_GIS_DATA.filter((row) =>
+                      !deferredKpiSearch ||
+                      row.name.toLowerCase().includes(deferredKpiSearch.toLowerCase()) ||
+                      row.subsidiary.toLowerCase().includes(deferredKpiSearch.toLowerCase())
+                    ).map((row) => (
+                      <tr
+                        key={row.id}
+                        className={`hover:bg-slate-50 transition cursor-pointer ${
+                          selectedCoalfieldKpi === row.id ? 'bg-purple-50/60 font-bold' : ''
+                        }`}
+                        onClick={() => setSelectedCoalfieldKpi(row.id)}
+                      >
+                        <td className="px-4 py-3 font-extrabold text-slate-900">{row.name}</td>
+                        <td className="px-4 py-3 font-bold text-purple-900">{row.subsidiary} ({row.subsidiaryFullName})</td>
+                        <td className="px-4 py-3 text-slate-600">{row.regionalInstitute}</td>
+                        <td className="px-4 py-3 font-black text-purple-700">{row.provedReservesMT} MT</td>
+                        <td className="px-4 py-3 font-black text-emerald-700">{row.annualProductionMT} MT</td>
+                        <td className="px-4 py-3 text-slate-600">{row.strippingRatio} m³/t</td>
+                        <td className="px-4 py-3 font-medium text-slate-700">{row.primaryCoalGrade}</td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedCoalfieldKpi(row.id);
+                            }}
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-purple-50 hover:text-purple-900 transition"
+                          >
+                            Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
