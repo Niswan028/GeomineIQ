@@ -16,6 +16,28 @@ async function getEmbedder() {
 function splitTextIntoChunks(text, targetWords = 400, overlapWords = 60) {
   if (!text || !text.trim()) return [];
 
+  const rawLines = text.trim().split(/\r?\n/);
+  if (rawLines.length > 1) {
+    const chunks = [];
+    let currentChunkLines = [];
+    let currentWordCount = 0;
+
+    for (const line of rawLines) {
+      const lineWords = line.trim().split(/\s+/).filter(Boolean).length;
+      if (currentWordCount + lineWords > targetWords && currentChunkLines.length > 0) {
+        chunks.push(currentChunkLines.join('\n'));
+        currentChunkLines = currentChunkLines.slice(-3);
+        currentWordCount = currentChunkLines.join(' ').split(/\s+/).length;
+      }
+      currentChunkLines.push(line);
+      currentWordCount += lineWords;
+    }
+    if (currentChunkLines.length > 0) {
+      chunks.push(currentChunkLines.join('\n'));
+    }
+    return chunks.length > 0 ? chunks : [text.trim()];
+  }
+
   const words = text.trim().split(/\s+/);
   if (words.length <= targetWords) {
     return [text.trim()];

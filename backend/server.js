@@ -118,14 +118,14 @@ async function bootstrapCorpus() {
     ];
     for (const testDir of possibleDirs) {
       if (fs.existsSync(testDir)) {
-        const diskFiles = fs.readdirSync(testDir).filter(f => !f.startsWith('.') && (f.endsWith('.pdf') || f.endsWith('.jpg') || f.endsWith('.png')));
+        const diskFiles = fs.readdirSync(testDir).filter(f => !f.startsWith('.') && (f.endsWith('.pdf') || f.endsWith('.jpg') || f.endsWith('.png') || f.endsWith('.txt')));
         for (const fname of diskFiles) {
           const docId = 'doc_' + fname;
           const fullPath = path.join(testDir, fname);
           const already = SEED_DOCUMENTS.some(d => d._id === docId || d.originalName === fname);
           if (!already && fs.existsSync(fullPath)) {
             try {
-              const mime = fname.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg';
+              const mime = fname.endsWith('.pdf') ? 'application/pdf' : fname.endsWith('.txt') ? 'text/plain' : 'image/jpeg';
               const docResult = await extractDocument(fullPath, mime, fname);
               const docType = fname.includes('borehole') ? 'borehole_litholog' : fname.includes('parliamentary') ? 'parliamentary_inquiry' : 'environmental_clearance';
               await chunkAndEmbed(docId, docResult.pages, fname);
