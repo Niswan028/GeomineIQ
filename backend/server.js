@@ -111,10 +111,10 @@ async function bootstrapCorpus() {
     }
     console.log(`[Bootstrap] Successfully indexed ${SEED_DOCUMENTS.length} baseline documents & knowledge graph.`);
 
-    // Also inspect test_documents folder if present on local disk for any additional files
+    // Also inspect sample_documents folder if present on local disk for any additional files
     const possibleDirs = [
-      path.resolve(__dirname, '..', 'test_documents'),
-      path.resolve(__dirname, 'test_documents')
+      path.resolve(__dirname, '..', 'sample_documents'),
+      path.resolve(__dirname, 'sample_documents')
     ];
     for (const testDir of possibleDirs) {
       if (fs.existsSync(testDir)) {

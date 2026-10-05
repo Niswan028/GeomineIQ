@@ -5,9 +5,9 @@ backend/*.log
 *.log
 sample.pdf
 *.traineddata
-test_documents/temp*
-test_documents/temp_*
-test_documents/prep_*
+sample_documents/temp*
+sample_documents/temp_*
+sample_documents/prep_*
 frontend/dist/
 dist/
 __pycache__/

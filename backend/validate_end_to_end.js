@@ -19,7 +19,7 @@ const { compileGeologicalProductionReport, verifyReportIntegrity } = require('./
 const { getSIHMetrics, runLiveBenchmark } = require('./middleware/metricsInstrumentation');
 const { registerInMemoryDocument, getInMemoryChunks } = require('./middleware/memoryStore');
 
-const TEST_DOCS_DIR = path.join(__dirname, '..', 'test_documents');
+const TEST_DOCS_DIR = path.join(__dirname, '..', 'sample_documents');
 
 async function runSuite() {
   console.log('================================================================');
