@@ -2,22 +2,48 @@ import React, { Component, useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 
-// Lazy-loaded page chunks for instant initial render and minimal bundle footprint
-const Landing = lazy(() => import('./pages/Landing'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const ReportGenerator = lazy(() => import('./pages/ReportGenerator'));
-const TopicsWordCloud = lazy(() => import('./pages/TopicsWordCloud'));
-const Upload = lazy(() => import('./pages/Upload'));
-const Chat = lazy(() => import('./pages/Chat'));
-const Graph = lazy(() => import('./pages/Graph'));
-const EquipmentProfile = lazy(() => import('./pages/EquipmentProfile'));
-const EquipmentIntelligencePage = lazy(() => import('./pages/EquipmentIntelligence'));
-const Compliance = lazy(() => import('./pages/Compliance'));
-const IncidentIntelligence = lazy(() => import('./pages/IncidentIntelligence'));
-const BlockchainAudit = lazy(() => import('./pages/BlockchainAudit'));
-const AIMetrics = lazy(() => import('./pages/AIMetrics'));
-const IndustrialVision = lazy(() => import('./pages/IndustrialVision'));
-const PlantTwin = lazy(() => import('./pages/PlantTwin'));
+// Robust lazy loading with automatic retry on new deployments (stale chunk hashes)
+function lazyWithRetry(componentImport) {
+  return lazy(async () => {
+    try {
+      return await componentImport();
+    } catch (error) {
+      const isChunkError =
+        error?.message?.includes('Failed to fetch dynamically imported module') ||
+        error?.message?.includes('Importing a module script failed') ||
+        error?.message?.includes('dynamically imported module');
+
+      if (isChunkError && typeof window !== 'undefined') {
+        const lastReload = window.sessionStorage.getItem('chunk_reload_ts');
+        const now = Date.now();
+        // Prevent infinite reload loops (only reload once per 15s)
+        if (!lastReload || now - parseInt(lastReload, 10) > 15000) {
+          window.sessionStorage.setItem('chunk_reload_ts', now.toString());
+          window.location.reload();
+          return new Promise(() => {}); // hold until reload completes
+        }
+      }
+      throw error;
+    }
+  });
+}
+
+// Lazy-loaded page chunks with automatic deployment recovery
+const Landing = lazyWithRetry(() => import('./pages/Landing'));
+const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
+const ReportGenerator = lazyWithRetry(() => import('./pages/ReportGenerator'));
+const TopicsWordCloud = lazyWithRetry(() => import('./pages/TopicsWordCloud'));
+const Upload = lazyWithRetry(() => import('./pages/Upload'));
+const Chat = lazyWithRetry(() => import('./pages/Chat'));
+const Graph = lazyWithRetry(() => import('./pages/Graph'));
+const EquipmentProfile = lazyWithRetry(() => import('./pages/EquipmentProfile'));
+const EquipmentIntelligencePage = lazyWithRetry(() => import('./pages/EquipmentIntelligence'));
+const Compliance = lazyWithRetry(() => import('./pages/Compliance'));
+const IncidentIntelligence = lazyWithRetry(() => import('./pages/IncidentIntelligence'));
+const BlockchainAudit = lazyWithRetry(() => import('./pages/BlockchainAudit'));
+const AIMetrics = lazyWithRetry(() => import('./pages/AIMetrics'));
+const IndustrialVision = lazyWithRetry(() => import('./pages/IndustrialVision'));
+const PlantTwin = lazyWithRetry(() => import('./pages/PlantTwin'));
 
 function PageFallback() {
   return (
@@ -44,15 +70,52 @@ class ErrorBoundary extends Component {
     return { hasError: true, error };
   }
 
+  componentDidCatch(error) {
+    const isChunkError =
+      error?.message?.includes('Failed to fetch dynamically imported module') ||
+      error?.message?.includes('Importing a module script failed') ||
+      error?.message?.includes('dynamically imported module');
+
+    if (isChunkError && typeof window !== 'undefined') {
+      const lastReload = window.sessionStorage.getItem('chunk_reload_ts');
+      const now = Date.now();
+      if (!lastReload || now - parseInt(lastReload, 10) > 15000) {
+        window.sessionStorage.setItem('chunk_reload_ts', now.toString());
+        window.location.reload();
+      }
+    }
+  }
+
   render() {
     if (this.state.hasError) {
+      const isChunkError =
+        this.state.error?.message?.includes('Failed to fetch dynamically imported module') ||
+        this.state.error?.message?.includes('Importing a module script failed') ||
+        this.state.error?.message?.includes('dynamically imported module');
+
       return (
-        <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #f7f7f7 100%)', color: '#111827', padding: '2rem', minHeight: '100vh' }}>
-          <h1 style={{ color: '#10b981' }}>GeoMineIQ</h1>
-          <p>Something went wrong. Please refresh the page.</p>
-          <pre style={{ color: '#ef4444', fontSize: '12px', marginTop: '1rem' }}>
-            {this.state.error?.message}
-          </pre>
+        <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-center">
+          <div className="max-w-md rounded-3xl border border-emerald-300 bg-white p-8 shadow-xl">
+            <span className="inline-block h-3.5 w-3.5 animate-ping rounded-full bg-emerald-500 mb-4" />
+            <h1 className="text-xl font-bold text-slate-900">
+              {isChunkError ? 'Updating to Latest Deployment' : 'GeoMineIQ Notice'}
+            </h1>
+            <p className="mt-2 text-sm text-slate-600">
+              {isChunkError
+                ? 'A new system update was applied. Refreshing to load latest modules...'
+                : 'A module requires reloading to restore session integrity.'}
+            </p>
+            <button
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.location.reload();
+                }
+              }}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 transition"
+            >
+              Refresh Page
+            </button>
+          </div>
         </div>
       );
     }
