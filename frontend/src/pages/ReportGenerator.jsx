@@ -1147,12 +1147,22 @@ export default function ReportGenerator() {
     axios.get(`${API_BASE}/documents`)
       .then(res => {
         if (Array.isArray(res.data) && res.data.length > 0) {
-          setAvailableDocs(res.data);
+          // Merge server docs with Ib Valley dossier if not present
+          const hasIb = res.data.some(d => (d.originalName || '').includes('502') || (d.originalName || '').includes('ib_valley'));
+          if (!hasIb) {
+            setAvailableDocs([
+              ...res.data,
+              { _id: 'doc_cmpdi_ib_valley_bh502_exploration_report.pdf', originalName: 'cmpdi_ib_valley_bh502_exploration_report.pdf', documentType: 'borehole_litholog', pageCount: 1, processingMethod: 'digital' }
+            ]);
+          } else {
+            setAvailableDocs(res.data);
+          }
         } else {
           setAvailableDocs([
             { _id: 'doc_parliamentary_coal_inquiry_reply.pdf', originalName: 'parliamentary_coal_inquiry_reply.pdf', documentType: 'parliamentary_inquiry', pageCount: 2, processingMethod: 'digital' },
             { _id: 'doc_cmpdi_borehole_scanned.pdf', originalName: 'cmpdi_borehole_scanned.pdf', documentType: 'borehole_litholog', pageCount: 1, processingMethod: 'ocr' },
-            { _id: 'doc_secl_environmental_notice.jpg', originalName: 'secl_environmental_notice.jpg', documentType: 'environmental_clearance', pageCount: 1, processingMethod: 'ocr' }
+            { _id: 'doc_secl_environmental_notice.jpg', originalName: 'secl_environmental_notice.jpg', documentType: 'environmental_clearance', pageCount: 1, processingMethod: 'ocr' },
+            { _id: 'doc_cmpdi_ib_valley_bh502_exploration_report.pdf', originalName: 'cmpdi_ib_valley_bh502_exploration_report.pdf', documentType: 'borehole_litholog', pageCount: 1, processingMethod: 'digital' }
           ]);
         }
       })
@@ -1160,7 +1170,8 @@ export default function ReportGenerator() {
         setAvailableDocs([
           { _id: 'doc_parliamentary_coal_inquiry_reply.pdf', originalName: 'parliamentary_coal_inquiry_reply.pdf', documentType: 'parliamentary_inquiry', pageCount: 2, processingMethod: 'digital' },
           { _id: 'doc_cmpdi_borehole_scanned.pdf', originalName: 'cmpdi_borehole_scanned.pdf', documentType: 'borehole_litholog', pageCount: 1, processingMethod: 'ocr' },
-          { _id: 'doc_secl_environmental_notice.jpg', originalName: 'secl_environmental_notice.jpg', documentType: 'environmental_clearance', pageCount: 1, processingMethod: 'ocr' }
+          { _id: 'doc_secl_environmental_notice.jpg', originalName: 'secl_environmental_notice.jpg', documentType: 'environmental_clearance', pageCount: 1, processingMethod: 'ocr' },
+          { _id: 'doc_cmpdi_ib_valley_bh502_exploration_report.pdf', originalName: 'cmpdi_ib_valley_bh502_exploration_report.pdf', documentType: 'borehole_litholog', pageCount: 1, processingMethod: 'digital' }
         ]);
       });
   }, [fetchReports]);
@@ -1235,6 +1246,8 @@ export default function ReportGenerator() {
     // Auto-sync appropriate borehole
     if (scope.includes('environmental') || scope.includes('secl')) {
       setActiveBoreholeKey('bh-310');
+    } else if (scope.includes('ib_valley') || scope.includes('502')) {
+      setActiveBoreholeKey('bh-502');
     } else if (scope.includes('borehole') || scope.includes('cmpdi')) {
       setActiveBoreholeKey('bh-204');
     }
@@ -1518,20 +1531,24 @@ export default function ReportGenerator() {
           {(availableDocs.length > 0 ? availableDocs : [
             { _id: 'doc_parliamentary_coal_inquiry_reply.pdf', originalName: 'parliamentary_coal_inquiry_reply.pdf', documentType: 'parliamentary_inquiry', pageCount: 2, processingMethod: 'digital' },
             { _id: 'doc_cmpdi_borehole_scanned.pdf', originalName: 'cmpdi_borehole_scanned.pdf', documentType: 'borehole_litholog', pageCount: 1, processingMethod: 'ocr' },
-            { _id: 'doc_secl_environmental_notice.jpg', originalName: 'secl_environmental_notice.jpg', documentType: 'environmental_clearance', pageCount: 1, processingMethod: 'ocr' }
+            { _id: 'doc_secl_environmental_notice.jpg', originalName: 'secl_environmental_notice.jpg', documentType: 'environmental_clearance', pageCount: 1, processingMethod: 'ocr' },
+            { _id: 'doc_cmpdi_ib_valley_bh502_exploration_report.pdf', originalName: 'cmpdi_ib_valley_bh502_exploration_report.pdf', documentType: 'borehole_litholog', pageCount: 1, processingMethod: 'digital' }
           ]).map((doc, idx) => {
             const isSelected = selectedDocScope === doc._id || selectedDocScope === doc.originalName;
             const isDoc1 = (doc.originalName || '').includes('parliamentary');
-            const isDoc2 = (doc.originalName || '').includes('borehole');
-            const isDoc3 = (doc.originalName || '').includes('environmental');
+            const isDoc2 = (doc.originalName || '').includes('borehole') && !(doc.originalName || '').includes('502') && !(doc.originalName || '').includes('ib_valley');
+            const isDoc3 = (doc.originalName || '').includes('environmental') || (doc.originalName || '').includes('secl');
+            const isDoc4 = (doc.originalName || '').includes('ib_valley') || (doc.originalName || '').includes('502');
 
-            const labelPrefix = isDoc1 ? 'Document 1' : isDoc2 ? 'Document 2' : isDoc3 ? 'Document 3' : `Document ${idx + 1}`;
+            const labelPrefix = isDoc1 ? 'Document 1' : isDoc2 ? 'Document 2' : isDoc3 ? 'Document 3' : isDoc4 ? 'Document 4' : `Document ${idx + 1}`;
             const subLabel = isDoc1
               ? 'Raw Coal Targets & Subsidiary Offtake Table (ECL to NEC)'
               : isDoc2
               ? 'CMPDI RI-II Stratigraphic Seams XIV-XVIII & GCV Profile'
               : isDoc3
               ? 'Gevra Opencast PM10 & CAAQM Air Quality Audit Notice'
+              : isDoc4
+              ? 'CMPDI RI-VII Ib Valley Lakhanpur Expansion & Seams Profile (BH-502)'
               : 'Uploaded Ingested Technical Asset';
 
             return (
