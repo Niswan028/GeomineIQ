@@ -164,8 +164,8 @@ export default function Chat() {
     setRecordingError('');
 
     try {
-      // First try the /query endpoint
-      let response = await api.post('/query', {
+      // Call /api/chat first (strict officer reporting format with zero-match guard)
+      let response = await api.post('/chat', {
         question: trimmed,
         language: selectedLanguage,
         filter: {
@@ -174,24 +174,42 @@ export default function Chat() {
         }
       }).catch(() => null);
 
-      // Fallback to /chat if /query had an issue
+      // Fallback to /query if /chat had a network issue
       if (!response || !response.data) {
-        response = await api.post('/chat', {
+        response = await api.post('/query', {
           question: trimmed,
-          language: selectedLanguage
+          language: selectedLanguage,
+          filter: {
+            verifiedOnly,
+            subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined
+          }
         });
       }
 
       const resData = response.data || {};
+      const answerText = resData.answer || 'No response returned.';
+      const isUnverified = resData.grounded === false ||
+        /no verified data found|not found in the indexed|unverified|out of scope|no record found/i.test(answerText);
+      const isClarification = /Clarification Required|is broad/i.test(answerText);
+
+      let conf = '96%';
+      if (isUnverified) {
+        conf = '0%';
+      } else if (isClarification) {
+        conf = '50%';
+      } else if (resData.confidenceScore !== undefined && resData.confidenceScore !== null) {
+        conf = `${Math.round(resData.confidenceScore * 100)}%`;
+      }
+
       const aiMessage = {
         id: Date.now() + 1,
         role: 'assistant',
-        content: resData.answer || 'No response returned.',
-        sources: Array.isArray(resData.sources) ? resData.sources : [],
-        traceability: Array.isArray(resData.traceability) ? resData.traceability : [],
-        extractedFacts: Array.isArray(resData.extractedFacts) ? resData.extractedFacts : [],
-        confidence: resData.confidenceScore ? `${Math.round(resData.confidenceScore * 100)}%` : '94%',
-        grounded: resData.grounded !== false,
+        content: answerText,
+        sources: isUnverified ? [] : (Array.isArray(resData.sources) ? resData.sources : []),
+        traceability: isUnverified ? [] : (Array.isArray(resData.traceability) ? resData.traceability : []),
+        extractedFacts: isUnverified ? [] : (Array.isArray(resData.extractedFacts) ? resData.extractedFacts : []),
+        confidence: conf,
+        grounded: !isUnverified && !isClarification,
         dataMode: 'Grounded RAG'
       };
 

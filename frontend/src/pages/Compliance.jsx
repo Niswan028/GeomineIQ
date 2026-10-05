@@ -819,10 +819,10 @@ export default function Compliance() {
             <div>
               <h3 className="font-black text-slate-900 text-base flex items-center gap-2">
                 <HiOutlineDocumentMagnifyingGlass className="w-5 h-5 text-emerald-700" />
-                Air-Gapped Sovereign Statutory Notice Auditor
+                Secure Offline-Ready Statutory Notice Auditor
               </h3>
               <p className="text-xs text-slate-600 mt-0.5">
-                Upload new environmental notices, DGMS inspection letters, or mine closure reports (.pdf, .jpg, .png) for instant sovereign compliance gap checking without cloud leakage.
+                Upload new environmental notices, DGMS inspection letters, or mine closure reports (.pdf, .jpg, .png) for instant on-premise compliance gap checking with zero external data sharing.
               </p>
             </div>
 

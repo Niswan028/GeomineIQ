@@ -203,14 +203,19 @@ function AIResponseCard({
         </div>
 
         <div className="flex items-center gap-2">
-          {grounded && (
+          {grounded ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               <HiOutlineShieldCheck className="text-sm text-emerald-600" />
               100% Grounded
             </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+              <HiOutlineExclamationCircle className="text-sm text-rose-600" />
+              Ungrounded / No Verified Records
+            </span>
           )}
           <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
-            Confidence: <strong className="text-emerald-700">{confidence}</strong>
+            Confidence: <strong className={grounded ? "text-emerald-700" : "text-rose-700"}>{confidence}</strong>
           </span>
         </div>
       </div>
@@ -336,7 +341,8 @@ function AIResponseCard({
       )}
 
       {/* Source Traceability & Verification Layer (Statutory Archive Index) */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 shadow-2xs">
+      {grounded && (traceability.length > 0 || sources.length > 0) && (
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 shadow-2xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <HiOutlineDocumentText className="text-base text-emerald-700" />
@@ -434,6 +440,7 @@ function AIResponseCard({
           )}
         </div>
       </div>
+      )}
 
       {/* Side-by-Side Slide-Over Citation Drawer */}
       {selectedCitation && (

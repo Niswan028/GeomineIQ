@@ -958,7 +958,7 @@ export default function AIMetrics() {
                   Cryptographic Integrity & Local Security
                 </h4>
                 <p className="text-xs text-zinc-600 leading-relaxed">
-                  Designed for sovereign, high-security Ministry of Coal air-gapped deployments:
+                  Designed for secure, privacy-preserving Ministry of Coal on-premise & offline-ready deployments:
                 </p>
                 <ul className="space-y-2 text-xs text-zinc-700">
                   <li className="flex items-center gap-2">

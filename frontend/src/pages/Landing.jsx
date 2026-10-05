@@ -140,7 +140,7 @@ export default function Landing() {
                   <HiOutlineShieldCheck className="text-emerald-700 text-sm" /> SHA-256 Tamper-Proof
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-emerald-800 font-semibold">
-                  <HiOutlineCpuChip className="text-emerald-600 text-sm" /> Local Transformers (Air-Gapped)
+                  <HiOutlineCpuChip className="text-emerald-600 text-sm" /> Local Transformers (Offline-Ready)
                 </span>
               </div>
             </div>

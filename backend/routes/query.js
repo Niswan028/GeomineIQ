@@ -42,15 +42,46 @@ function extractDeterministicGroundedAnswer(question, topChunksInput, language =
 
   const qLower = (question || '').toLowerCase();
 
-  // Out-of-scope check: if query has no substantive match in any retrieved chunk or asks about out-of-corpus topics
-  const hasDomainKeyword = /secl|mcl|bccl|ccl|ecl|ncl|wcl|nec|cil|bh-?\d+|seam|pm10|caaqm|gevra|gcv|depth|calorific|ash|borehole|reserves|stripping|target|actual|production|overburden|obr|offtake|moisture/i.test(qLower) || /एसईसीएल|कोयला|उत्पादन|लक्ष्य|वास्तविक/.test(question);
-  const isExplicitlyOut = /russia|ukraine|australia|usa|china|gold|silver|petroleum|oil|cryptocurrency|bitcoin/i.test(qLower) && !topChunks.some(c => c.chunkText.toLowerCase().includes('russia'));
+  const allTerms = qLower.split(/[\s,?.!;:()]+/).filter(w => w.length >= 2);
+  const STOP_WORDS_SET = new Set([
+    'what', 'when', 'where', 'which', 'who', 'how', 'the', 'for', 'and', 'was', 'were',
+    'is', 'are', 'in', 'of', 'to', 'at', 'by', 'on', 'with', 'from', 'this', 'that',
+    'total', 'any', 'all', 'can', 'you', 'give', 'me', 'tell', 'show', 'report', 'details',
+    'level', 'measured', 'rate', 'value', 'figure', 'figures', 'status', 'data'
+  ]);
+  const METRIC_WORDS_SET = new Set([
+    'depth', 'drilled', 'reserve', 'reserves', 'proved', 'indicated', 'inferred',
+    'production', 'actual', 'target', 'output', 'achievement', 'surplus', 'deficit',
+    'gcv', 'ash', 'moisture', 'calorific', 'sulfur', 'grade',
+    'pm10', 'pm2.5', 'emission', 'air', 'quality', 'caaqm'
+  ]);
 
-  if (isExplicitlyOut || (!hasDomainKeyword && Math.max(...topChunks.map(c => c.relevanceScore || 0)) < 0.20)) {
-    if (language === 'hi') {
-      return 'अनुरोधित जानकारी अनुक्रमित भूवैज्ञानिक या खनन अभिलेखों में नहीं मिली है।';
+  const rawTerms = allTerms.filter(w => !STOP_WORDS_SET.has(w));
+  const subjectTerms = rawTerms.filter(w => !METRIC_WORDS_SET.has(w));
+
+  // 0. Broad / vague query detector (e.g. "tell me about coal", "about coal", "coal")
+  const isBroadQuery = (qLower.trim() === 'coal' || qLower.trim() === 'tell me about coal' || qLower.trim() === 'about coal' || qLower.trim() === 'coal details') ||
+    (rawTerms.length <= 2 && rawTerms.every(t => ['coal', 'mining', 'report', 'information', 'details', 'data'].includes(t)));
+
+  if (isBroadQuery) {
+    return `The query "${question}" is broad. The indexed repository contains official verified records across:\n1. Annual Production & Offtake Performance (CIL, SECL, MCL, BCCL targets vs actuals for FY 2024-25)\n2. Geological Exploration & Lithology (Boreholes CMPDI/TLR/BH-405, CMPDI/JHR/BH-204, CMPDI/WCL/BH-310 with seam stratigraphy, GCV, and ash %)\n3. Statutory Environmental & Safety Audits (CAAQM PM10 air quality monitoring and DGMS compliance)\n\nPlease specify a subsidiary (e.g., SECL, MCL), a borehole code (e.g., BH-405), or a metric (e.g., production, reserves, GCV, PM10) for precise retrieval.\n\n*Source Reference: CMPDI/CIL Central Technical Repository – Multi-Basin Index*`;
+  }
+
+  // Strict Grounding check: If query specifies subject entities (e.g. copper, khetri, bauxite, iron, zinc),
+  // reject if no retrieved chunk contains any of those subject terms!
+  if (subjectTerms.length > 0) {
+    const hasAnySubjectMatch = topChunks.some(chunk => {
+      const cText = (chunk.chunkText || '').toLowerCase();
+      const cDoc = (chunk.sourceDocumentName || '').toLowerCase();
+      return subjectTerms.some(st => cText.includes(st) || cDoc.includes(st));
+    });
+
+    if (!hasAnySubjectMatch) {
+      if (language === 'hi') {
+        return 'अनुरोधित जानकारी अनुक्रमित भूवैज्ञानिक या खनन अभिलेखों में नहीं मिली है।';
+      }
+      return 'No verified data found in uploaded records.';
     }
-    return 'The requested information is not found in the indexed geological documents.';
   }
 
   // 1. SPECIFIC SUBSIDIARY QUERY (e.g. SECL, MCL, CCL, NCL, WCL, BCCL, ECL, NEC, Total CIL, एसईसीएल)
@@ -252,17 +283,19 @@ ${refText}`;
 
       const lowerLine = cleanLine.toLowerCase();
       let score = 0;
+      let keywordHits = 0;
 
       // Keyword match score
       for (const token of queryTokens) {
         if (lowerLine.includes(token)) {
           score += 3;
+          keywordHits++;
         }
       }
 
-      // Numerical presence bonus for quantitative questions
+      // Numerical presence bonus ONLY if there are matching keywords
       const hasNumber = /\d+(?:\.\d+)?/.test(cleanLine);
-      if (hasNumber) {
+      if (hasNumber && keywordHits > 0) {
         if (/\b(how much|how many|target|actual|production|gcv|ash|depth|thickness|value|rate|ratio|reserves|pm10)\b/i.test(qLower)) {
           score += 4;
         } else {
@@ -270,15 +303,17 @@ ${refText}`;
         }
       }
 
-      // Interrogative matching
-      if (/\b(who|authorized|signatory|officer|manager|geologist)\b/i.test(qLower) && /\b(dr|shri|director|manager|geologist|engineer|officer)\b/i.test(lowerLine)) {
-        score += 5;
-      }
-      if (/\b(compliance|rule|act|regulation|directive|dgms|moef)\b/i.test(qLower) && /\b(act|regulation|norm|standard|directive|circular|clearance)\b/i.test(lowerLine)) {
-        score += 4;
+      // Interrogative matching ONLY if there are matching keywords
+      if (keywordHits > 0) {
+        if (/\b(who|authorized|signatory|officer|manager|geologist)\b/i.test(qLower) && /\b(dr|shri|director|manager|geologist|engineer|officer)\b/i.test(lowerLine)) {
+          score += 5;
+        }
+        if (/\b(compliance|rule|act|regulation|directive|dgms|moef)\b/i.test(qLower) && /\b(act|regulation|norm|standard|directive|circular|clearance)\b/i.test(lowerLine)) {
+          score += 4;
+        }
       }
 
-      if (score > 0 || isSummaryQuery) {
+      if ((score > 0 && keywordHits > 0) || isSummaryQuery) {
         candidateSentences.push({
           sentence: cleanLine,
           score: isSummaryQuery ? cleanLine.length : score,
@@ -359,8 +394,8 @@ Based on verified records tabled in **${docRef}** (Page ${pageRef}), ${narrative
 ${refText}`;
   }
 
-  // Fallback: If chunks are retrieved, extract the top paragraph rather than saying "not found"
-  if (topChunks && topChunks.length > 0 && topChunks[0].chunkText) {
+  // Fallback for summary queries: If chunks are retrieved, extract the top paragraph
+  if (isSummaryQuery && topChunks && topChunks.length > 0 && topChunks[0].chunkText) {
     const excerpt = topChunks[0].chunkText
       .split('\n')
       .map(l => l.trim())
@@ -373,7 +408,10 @@ ${refText}`;
     }
   }
 
-  return 'The requested information is not found in the indexed geological documents.';
+  if (language === 'hi') {
+    return 'अनुरोधित जानकारी अनुक्रमित भूवैज्ञानिक या खनन अभिलेखों में नहीं मिली है।';
+  }
+  return 'No verified data found in uploaded records.';
 }
 
 /**
@@ -381,11 +419,12 @@ ${refText}`;
  */
 function generateGroundedAnswer(question, topChunks, language = 'en') {
   const answer = extractDeterministicGroundedAnswer(question, topChunks, language);
-  const isUngrounded = /not found|unverified|out of scope|no verified records|नहीं मिले|नहीं मिली/i.test(answer);
+  const isUngrounded = /not found|unverified|out of scope|no verified data found|no verified records|नहीं मिले|नहीं मिली/i.test(answer);
+  const isClarification = /Clarification Required|is broad/i.test(answer);
   return {
     answer,
-    grounded: !isUngrounded,
-    confidenceScore: isUngrounded ? 0.0 : 0.95
+    grounded: !isUngrounded && !isClarification,
+    confidenceScore: isUngrounded ? 0.0 : (isClarification ? 0.50 : 0.95)
   };
 }
 
@@ -403,7 +442,10 @@ function isValidAtomicFact(text) {
   // 2. Reject pure punctuation, separators, or border strings
   if (/^[-+|=_\s~*#.:/\\<>]+$/.test(clean)) return false;
 
-  // 3. Reject transmission stamps, fax artifacts, or disclaimer boilerplate
+  // 3. Reject headers, labels, section titles, stamps, or boilerplate
+  if (/^(SECTION\s*\d+|DOCUMENT\s*CLASSIFICATION|ARCHIVE\s*REFERENCE|DATE\s*OF\s*RECORD|GOVERNMENT\s*OF\s*INDIA|CENTRAL\s*MINE\s*PLANNING|ANNEXURE|TABLE|SUBJECT:)/i.test(clean)) {
+    return false;
+  }
   if (/FROM:\s*CMPDI|TO:\s*MOC|P\.\d+\/\d+|SYNTHETIC DEMONSTRATION|FICTIONAL DATA|CHECKED DGM|RECEIVED CMPDI|DOCUMENT FOR TEST REFERENCE/i.test(clean)) {
     return false;
   }
@@ -500,6 +542,8 @@ function extractTraceableFacts(topChunks, query = '') {
  */
 function computeGroundedConfidence(topChunks, isGrounded, query = '', answer = '') {
   if (!isGrounded || !topChunks || topChunks.length === 0) return 0.0;
+  if (/not found|unverified|out of scope|no verified data found|no verified records|नहीं मिले|नहीं मिली/i.test(answer)) return 0.0;
+  if (/Clarification Required|is broad/i.test(answer)) return 0.50;
   
   // Rank 1 chunk is the primary ground-truth source
   const top1 = topChunks[0]?.relevanceScore || 0.75;
@@ -649,6 +693,14 @@ GROUNDED CONVERSATIONAL ANSWER:`;
       const groundObj = generateGroundedAnswer(question, topChunks, language);
       answer = groundObj.answer;
       isGrounded = groundObj.grounded;
+    } else {
+      if (/not found|unverified|out of scope|no verified data found|no verified records|not available in the records|cannot find/i.test(answer)) {
+        isGrounded = false;
+      }
+    }
+
+    if (/not found|unverified|out of scope|no verified data found|no verified records|Clarification Required|is broad/i.test(answer)) {
+      isGrounded = false;
     }
 
     // 4. Save to Query audit collection if MongoDB is connected
@@ -656,8 +708,8 @@ GROUNDED CONVERSATIONAL ANSWER:`;
       await Query.create({
         question,
         answer,
-        sources: [...new Set(topChunks.map(c => c.sourceDocumentName))],
-        traceability,
+        sources: isGrounded ? [...new Set(topChunks.map(c => c.sourceDocumentName))] : [],
+        traceability: isGrounded ? traceability : [],
         timestamp: new Date()
       });
     } catch (saveErr) {
@@ -671,8 +723,9 @@ GROUNDED CONVERSATIONAL ANSWER:`;
       answer,
       grounded: isGrounded,
       confidenceScore,
-      traceability,
-      extractedFacts,
+      sources: isGrounded ? [...new Set(topChunks.map(c => c.sourceDocumentName))] : [],
+      traceability: isGrounded ? traceability : [],
+      extractedFacts: isGrounded ? extractedFacts : [],
       metrics: {
         retrievalTimeMs: retrievalResult.elapsedMs,
         totalTimeMs: Date.now() - queryStart,

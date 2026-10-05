@@ -90,7 +90,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
           <div className="mt-2.5 flex items-center justify-between border-t border-slate-200 pt-2 text-[10px] text-slate-500">
             <span className="flex items-center gap-1 font-medium text-slate-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Sovereign Air-Gapped
+              Offline-Ready In-Memory
             </span>
             <span className="font-mono text-slate-400">Gov of India</span>
           </div>

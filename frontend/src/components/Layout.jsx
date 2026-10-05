@@ -66,7 +66,7 @@ export default function Layout() {
           <div className="flex items-center gap-3">
             <div className="hidden md:flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-700 border border-slate-200">
               <HiOutlineShieldCheck className="text-emerald-700 text-sm" />
-              <span>Air-Gapped Sovereign Engine</span>
+              <span>Offline-Ready / In-Memory Engine</span>
             </div>
             <div className="flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-800 border border-slate-200">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -77,7 +77,7 @@ export default function Layout() {
 
         {!online && (
           <div className="bg-amber-500 px-4 py-1.5 text-center text-xs font-semibold text-slate-950">
-            Offline mode active. Sovereign local embeddings & cached intelligence remain available.
+            Offline mode active. Local embeddings & in-memory intelligence remain available.
           </div>
         )}
 

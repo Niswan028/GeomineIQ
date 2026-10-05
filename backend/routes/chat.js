@@ -40,6 +40,20 @@ function extractPreciseField(question, topChunks) {
   const rawTerms = allTerms.filter(w => !stopWords.has(w));
   const subjectTerms = rawTerms.filter(w => !metricWords.has(w));
 
+  // Broad / vague query detector (e.g. "tell me about coal", "about coal", "coal")
+  const isBroadQuery = (q.trim() === 'coal' || q.trim() === 'tell me about coal' || q.trim() === 'about coal' || q.trim() === 'coal details') ||
+    (rawTerms.length <= 2 && rawTerms.every(t => ['coal', 'mining', 'report', 'information', 'details', 'data'].includes(t)));
+
+  if (isBroadQuery) {
+    return {
+      value: `The query "${question}" is broad. The indexed repository contains official records across:\n1. Annual Production & Offtake Performance (CIL, SECL, MCL, BCCL targets vs actuals for FY 2024-25)\n2. Geological Exploration & Lithology (Boreholes CMPDI/TLR/BH-405, CMPDI/JHR/BH-204, CMPDI/WCL/BH-310 with seam stratigraphy, GCV, and ash %)\n3. Statutory Environmental & Safety Audits (CAAQM PM10 air quality monitoring and DGMS compliance)\n\nPlease specify a subsidiary (e.g., SECL, MCL), a borehole code (e.g., BH-405), or a metric (e.g., production, reserves, GCV, PM10) for exact retrieval.`,
+      docName: 'CMPDI/CIL Central Technical Repository – Multi-Basin Index',
+      page: 1,
+      validation: 'ℹ️ Clarification Required',
+      isClarification: true
+    };
+  }
+
   // Grounding check: If query specifies subject entities (e.g. copper, khetri),
   // reject if no retrieved chunk contains any of those subject terms
   if (subjectTerms.length > 0) {
@@ -382,12 +396,17 @@ Structured Response:`;
       });
     } catch (e) {}
 
+    const isUnverified = answer.includes('No verified data found in uploaded records');
+    const isClarification = answer.includes('Clarification Required');
+
     res.json({
       answer,
-      sources,
-      traceability,
-      relatedIncidents: incidents,
-      topChunks: topChunks.map(c => ({
+      grounded: !isUnverified,
+      confidenceScore: isUnverified ? 0.0 : (isClarification ? 0.50 : 0.96),
+      sources: isUnverified ? [] : sources,
+      traceability: isUnverified ? [] : traceability,
+      relatedIncidents: isUnverified ? [] : incidents,
+      topChunks: isUnverified ? [] : topChunks.map(c => ({
         text: c.chunkText.substring(0, 140),
         score: c.relevanceScore,
         pageNumber: c.pageNumber,
