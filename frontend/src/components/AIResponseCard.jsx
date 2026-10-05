@@ -220,9 +220,6 @@ function AIResponseCard({
               Ungrounded / No Verified Records
             </span>
           )}
-          <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
-            Confidence: <strong className={grounded ? "text-emerald-700" : "text-rose-700"}>{confidence}</strong>
-          </span>
         </div>
       </div>
 
