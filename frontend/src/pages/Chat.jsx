@@ -11,6 +11,7 @@ import {
 import api from '../api/client';
 import AIResponseCard from '../components/AIResponseCard';
 import SuggestedQuestions from '../components/SuggestedQuestions';
+import { executeOfflineRagQuery } from '../utils/offlineRag';
 
 const VOICE_PRESETS = [
   {
@@ -72,6 +73,7 @@ const AIMessageItem = React.memo(function AIMessageItem({ msg }) {
         extractedFacts={msg.extractedFacts}
         confidence={msg.confidence}
         grounded={msg.grounded}
+        dataMode={msg.dataMode}
       />
     </div>
   );
@@ -153,6 +155,19 @@ export default function Chat() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
+  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
   const handleSend = useCallback(async () => {
     const trimmed = input.trim();
     if (!trimmed || isLoading) return;
@@ -164,31 +179,71 @@ export default function Chat() {
     setRecordingError('');
 
     try {
-      // Call /api/chat first (strict officer reporting format with zero-match guard)
-      let response = await api.post('/chat', {
-        question: trimmed,
-        language: selectedLanguage,
-        filter: {
-          verifiedOnly,
-          subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined
-        }
-      }).catch(() => null);
+      let resData = null;
+      let usedOfflineEngine = false;
 
-      // Fallback to /query if /chat had a network issue
-      if (!response || !response.data) {
-        response = await api.post('/query', {
-          question: trimmed,
+      // 1. If strictly offline, use client-side sovereign in-memory engine immediately
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        resData = executeOfflineRagQuery(trimmed, {
           language: selectedLanguage,
-          filter: {
-            verifiedOnly,
-            subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined
-          }
+          subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined,
+          verifiedOnly
         });
+        usedOfflineEngine = true;
+      } else {
+        // 2. Try online backend endpoints with 5s timeout guard
+        try {
+          const chatRes = await api.post(
+            '/chat',
+            {
+              question: trimmed,
+              language: selectedLanguage,
+              filter: {
+                verifiedOnly,
+                subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined
+              }
+            },
+            { timeout: 5000 }
+          );
+          if (chatRes && chatRes.data) {
+            resData = chatRes.data;
+          }
+        } catch (chatErr) {
+          // Fallback to /query if /chat had a network issue
+          try {
+            const queryRes = await api.post(
+              '/query',
+              {
+                question: trimmed,
+                language: selectedLanguage,
+                filter: {
+                  verifiedOnly,
+                  subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined
+                }
+              },
+              { timeout: 5000 }
+            );
+            if (queryRes && queryRes.data) {
+              resData = queryRes.data;
+            }
+          } catch (queryErr) {
+            resData = null;
+          }
+        }
+
+        // 3. If online endpoints failed or backend is down/unreachable, seamlessly invoke sovereign offline RAG
+        if (!resData) {
+          resData = executeOfflineRagQuery(trimmed, {
+            language: selectedLanguage,
+            subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined,
+            verifiedOnly
+          });
+          usedOfflineEngine = true;
+        }
       }
 
-      const resData = response.data || {};
-      const answerText = resData.answer || 'No response returned.';
-      const isUnverified = resData.grounded === false ||
+      const answerText = resData?.answer || 'No response returned.';
+      const isUnverified = resData?.grounded === false ||
         /no verified data found|not found in the indexed|unverified|out of scope|no record found/i.test(answerText);
       const isClarification = /Clarification Required|is broad/i.test(answerText);
 
@@ -197,7 +252,7 @@ export default function Chat() {
         conf = '0%';
       } else if (isClarification) {
         conf = '50%';
-      } else if (resData.confidenceScore !== undefined && resData.confidenceScore !== null) {
+      } else if (resData?.confidenceScore !== undefined && resData?.confidenceScore !== null) {
         conf = `${Math.round(resData.confidenceScore * 100)}%`;
       }
 
@@ -205,29 +260,53 @@ export default function Chat() {
         id: Date.now() + 1,
         role: 'assistant',
         content: answerText,
-        sources: isUnverified ? [] : (Array.isArray(resData.sources) ? resData.sources : []),
-        traceability: isUnverified ? [] : (Array.isArray(resData.traceability) ? resData.traceability : []),
-        extractedFacts: isUnverified ? [] : (Array.isArray(resData.extractedFacts) ? resData.extractedFacts : []),
+        sources: isUnverified ? [] : (Array.isArray(resData?.sources) ? resData.sources : []),
+        traceability: isUnverified ? [] : (Array.isArray(resData?.traceability) ? resData.traceability : []),
+        extractedFacts: isUnverified ? [] : (Array.isArray(resData?.extractedFacts) ? resData.extractedFacts : []),
         confidence: conf,
         grounded: !isUnverified && !isClarification,
-        dataMode: 'Grounded RAG'
+        dataMode: resData?.dataMode || (usedOfflineEngine ? 'Offline Sovereign Engine' : 'Grounded RAG')
       };
 
       setMessages((prev) => [...prev, aiMessage]);
     } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 2,
-          role: 'assistant',
-          content: 'Unable to connect to the knowledge retrieval engine. Please ensure backend is active.',
-          sources: [],
-          traceability: [],
-          extractedFacts: [],
-          confidence: 'N/A',
-          grounded: false
-        }
-      ]);
+      // Failsafe execution with offline RAG
+      try {
+        const fallbackRes = executeOfflineRagQuery(trimmed, {
+          language: selectedLanguage,
+          subsidiary: filterSubsidiary !== 'all' ? filterSubsidiary : undefined
+        });
+        const isUnverified = fallbackRes.grounded === false;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 2,
+            role: 'assistant',
+            content: fallbackRes.answer,
+            sources: fallbackRes.sources,
+            traceability: fallbackRes.traceability,
+            extractedFacts: fallbackRes.extractedFacts,
+            confidence: isUnverified ? '0%' : `${Math.round(fallbackRes.confidenceScore * 100)}%`,
+            grounded: fallbackRes.grounded,
+            dataMode: 'Offline Sovereign Engine'
+          }
+        ]);
+      } catch (e) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 2,
+            role: 'assistant',
+            content: 'No verified data found in uploaded records.',
+            sources: [],
+            traceability: [],
+            extractedFacts: [],
+            confidence: '0%',
+            grounded: false,
+            dataMode: 'Offline Sovereign Engine'
+          }
+        ]);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -335,6 +414,23 @@ export default function Chat() {
             <HiOutlineShieldCheck className="text-sm" />
             {verifiedOnly ? 'Verified Only [ON]' : 'Verified Only [OFF]'}
           </button>
+
+          {/* Engine Status Indicator */}
+          <div
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-2xs ${
+              isOnline
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-amber-300 bg-amber-50 text-amber-900'
+            }`}
+            title={isOnline ? 'Operating in live hybrid retrieval mode' : 'Air-gapped offline in-memory RAG mode active'}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                isOnline ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
+              }`}
+            />
+            <span>{isOnline ? 'Online / Grounded RAG' : 'Offline In-Memory RAG'}</span>
+          </div>
         </div>
       </header>
 

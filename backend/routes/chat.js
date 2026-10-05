@@ -384,17 +384,19 @@ Structured Response:`;
       }
     }
 
-    // Save query to MongoDB
-    try {
-      await Query.create({
-        question,
-        answer,
-        sources,
-        traceability,
-        relatedIncidents: incidents.map(i => i.title),
-        timestamp: new Date()
-      });
-    } catch (e) {}
+    // Save query to MongoDB if connected
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        await Query.create({
+          question,
+          answer,
+          sources,
+          traceability,
+          relatedIncidents: incidents.map(i => i.title),
+          timestamp: new Date()
+        });
+      } catch (e) {}
+    }
 
     const isUnverified = answer.includes('No verified data found in uploaded records');
     const isClarification = answer.includes('Clarification Required');

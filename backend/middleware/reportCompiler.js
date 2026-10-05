@@ -368,8 +368,16 @@ function extractDynamicScalarMetrics(chunks) {
 async function compileGeologicalProductionReport({
   title = 'CMPDI / CIL Comprehensive Geological & Production Performance Dossier',
   reportingPeriod = 'FY 2024-25',
+  templateId,
   documentIds = []
 }) {
+  if (templateId === 'parliamentary_qa' || templateId === 'parliamentary_starred_question') {
+    return compileParliamentaryInquiryReport({
+      title,
+      reportingPeriod,
+      documentIds
+    });
+  }
   const startTime = performance.now();
   console.log(`[reportCompiler] Initiating auto-compilation for template: geological_production_summary`);
 
@@ -1246,7 +1254,7 @@ async function compileParliamentaryInquiryReport({
 
   md.push(`# GOVERNMENT OF INDIA / भारत सरकार`);
   md.push(`## MINISTRY OF COAL / कोयला मंत्रालय`);
-  md.push(`### ${houseOfParliament.toUpperCase()}`);
+  md.push(`### ${houseOfParliament} (${houseOfParliament.toUpperCase()})`);
   md.push(`**STARRED QUESTION NO. ${questionNumber}**`);
   md.push(`TO BE ANSWERED ON: ${sittingDate} / 23 MAGHA, 1946 (SAKA)\n`);
   md.push(`**SUBJECT: ${subject.toUpperCase()}**\n`);

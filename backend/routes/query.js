@@ -704,16 +704,18 @@ GROUNDED CONVERSATIONAL ANSWER:`;
     }
 
     // 4. Save to Query audit collection if MongoDB is connected
-    try {
-      await Query.create({
-        question,
-        answer,
-        sources: isGrounded ? [...new Set(topChunks.map(c => c.sourceDocumentName))] : [],
-        traceability: isGrounded ? traceability : [],
-        timestamp: new Date()
-      });
-    } catch (saveErr) {
-      // Non-fatal if database is in audit-only mode
+    if (mongoose.connection && mongoose.connection.readyState === 1) {
+      try {
+        await Query.create({
+          question,
+          answer,
+          sources: isGrounded ? [...new Set(topChunks.map(c => c.sourceDocumentName))] : [],
+          traceability: isGrounded ? traceability : [],
+          timestamp: new Date()
+        });
+      } catch (saveErr) {
+        // Non-fatal if database is in audit-only mode
+      }
     }
 
     const confidenceScore = computeGroundedConfidence(topChunks, isGrounded, question, answer);
