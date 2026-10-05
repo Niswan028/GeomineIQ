@@ -1,23 +1,19 @@
 # GeoMineIQ — Automated Geological & Mining Document Intelligence Platform
 
-> **🌐 Live Production Application:** [https://geomineiq.netlify.app/dashboard](https://geomineiq.netlify.app/dashboard)  
-> **API Services (Render):** [https://plantiq-1.onrender.com](https://plantiq-1.onrender.com)
-
 <div align="center">
 
-[![Live Web Application](https://img.shields.io/badge/LIVE%20PORTAL-geomineiq.netlify.app-059669?style=for-the-badge&logo=google-chrome&logoColor=white)](https://geomineiq.netlify.app/dashboard)
+[![Live Application](https://img.shields.io/badge/LIVE%20APPLICATION-geomineiq.netlify.app-059669?style=for-the-badge&logo=google-chrome&logoColor=white)](https://geomineiq.netlify.app/dashboard)
 [![Government of India](https://img.shields.io/badge/Government%20of%20India-Ministry%20of%20Coal-059669?style=for-the-badge)](https://geomineiq.netlify.app/dashboard)
 [![CMPDI / CIL](https://img.shields.io/badge/Enterprise-CMPDI%20%2F%20Coal%20India%20Limited-1e293b?style=for-the-badge)](https://geomineiq.netlify.app/dashboard)
 [![Production Status](https://img.shields.io/badge/System%20Status-Operational%20%5B%E2%9C%94%5D-10b981?style=for-the-badge)](https://geomineiq.netlify.app/dashboard)
-[![Data Sovereignty](https://img.shields.io/badge/Data%20Governance-100%25%20On--Premise%20%2F%20Sovereign-blue?style=for-the-badge)](https://geomineiq.netlify.app/dashboard)
-[![Extraction Accuracy](https://img.shields.io/badge/Audited%20F1--Score-96.7%25%20(31%20Ground%20Truths)-amber?style=for-the-badge)](https://geomineiq.netlify.app/dashboard)
+[![Audited Accuracy](https://img.shields.io/badge/Audited%20F1--Score-96.7%25-amber?style=for-the-badge)](https://geomineiq.netlify.app/dashboard)
 
 **Official Technical Architecture & System Documentation Dossier**  
 *Central Mine Planning & Design Institute (CMPDI) & Coal India Limited (CIL) Subsidiaries*
 
-### 🚀 [Click Here to Open Live Application (https://geomineiq.netlify.app/dashboard)](https://geomineiq.netlify.app/dashboard)
+### 🌐 Live Platform: [https://geomineiq.netlify.app/dashboard](https://geomineiq.netlify.app/dashboard)
 
-[Command Dashboard](https://geomineiq.netlify.app/dashboard) • [Report Generator](https://geomineiq.netlify.app/reports) • [Topics & Word Cloud](https://geomineiq.netlify.app/topics) • [Grounded Copilot](https://geomineiq.netlify.app/chat) • [Knowledge Graph](https://geomineiq.netlify.app/graph) • [Statutory Compliance](https://geomineiq.netlify.app/compliance)
+[System Architecture](#2-system-architecture) • [Core Capabilities](#3-core-system-capabilities) • [Enterprise Deployment](#4-enterprise-deployment--on-premise-infrastructure) • [Empirical Audit](#5-empirical-validation--accuracy-benchmarks) • [Statutory Compliance](#6-statutory-compliance--regulatory-framework)
 
 </div>
 
