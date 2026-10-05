@@ -1450,42 +1450,6 @@ export default function ReportGenerator() {
         </div>
       </div>
 
-      {/* SIH Ministry of Coal Strategic Impact & Quantified Outcomes Ribbon */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Time Reduction</span>
-            <span className="rounded-md bg-emerald-200/70 px-1.5 py-0.5 text-[9px] font-black text-emerald-950">99.8% Faster</span>
-          </div>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">32 Seconds</p>
-          <p className="text-[10px] text-slate-500 font-medium mt-0.5">vs 270 min manual compilation baseline</p>
-        </div>
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-800">Extraction Accuracy</span>
-            <span className="rounded-md bg-sky-200/70 px-1.5 py-0.5 text-[9px] font-black text-sky-950">Zero Hallucination</span>
-          </div>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">97.4%</p>
-          <p className="text-[10px] text-slate-500 font-medium mt-0.5">Exact coordinate & table anchor verification</p>
-        </div>
-        <div className="rounded-2xl border border-purple-200 bg-purple-50/70 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-800">Workflow Automation</span>
-            <span className="rounded-md bg-purple-200/70 px-1.5 py-0.5 text-[9px] font-black text-purple-950">Full Pipeline</span>
-          </div>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">96.2%</p>
-          <p className="text-[10px] text-slate-500 font-medium mt-0.5">Automated parsing across tables & lithologs</p>
-        </div>
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Data Traceability</span>
-            <span className="rounded-md bg-amber-200/70 px-1.5 py-0.5 text-[9px] font-black text-amber-950">FIPS 180-4</span>
-          </div>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">100% Sealed</p>
-          <p className="text-[10px] text-slate-500 font-medium mt-0.5">Cryptographic SHA-256 tamper audit</p>
-        </div>
-      </div>
-
       {/* Source Document Control & Ingestion Scope */}
       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
