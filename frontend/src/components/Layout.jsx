@@ -51,14 +51,15 @@ export default function Layout() {
             >
               <HiOutlineMenu className="text-xl" />
             </button>
-            <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100"></span>
-              <span className="text-xs font-semibold text-slate-800 hidden sm:inline">
-                CMPDI / Coal India Limited
-              </span>
-              <span className="text-slate-300 hidden sm:inline">/</span>
-              <span className="text-xs font-medium text-slate-500">
-                Ministry of Coal Portal
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 shadow-xs">
+                <svg className="h-4 w-4 text-white" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 5.5L25.5 11.5V20.5L16 26.5L6.5 20.5V11.5L16 5.5Z" fill="#10B981" stroke="#A7F3D0" strokeWidth="1.5" strokeLinejoin="round"/>
+                  <path d="M16 5.5V26.5M6.5 11.5L16 17L25.5 11.5M6.5 20.5L16 17L25.5 20.5" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <span className="text-sm font-black tracking-tight text-slate-900">
+                GeoMine<span className="text-emerald-600">IQ</span>
               </span>
             </div>
           </div>
