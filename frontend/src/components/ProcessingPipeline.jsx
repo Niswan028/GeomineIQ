@@ -21,7 +21,7 @@ function ProcessingPipeline({ activeStep = 0 }) {
               <div
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold transition-all ${
                   isDone
-                    ? 'bg-emerald-700 text-white shadow-xs'
+                    ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 font-bold shadow-xs'
                     : 'bg-slate-100 text-slate-500 border border-slate-200'
                 }`}
               >

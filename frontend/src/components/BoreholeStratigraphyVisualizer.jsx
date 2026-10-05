@@ -1156,7 +1156,7 @@ export default function BoreholeStratigraphyVisualizer({
             </span>
             <button
               onClick={exportLithologCsv}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-950 hover:bg-emerald-200 transition shadow-xs"
               title="Download official down-hole lithological report as CSV"
             >
               <HiOutlineDownload className="text-sm" />

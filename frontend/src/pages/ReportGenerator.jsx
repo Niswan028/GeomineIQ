@@ -187,7 +187,7 @@ const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
             onClick={() => setMetricMode('actual_vs_target')}
             className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
               metricMode === 'actual_vs_target'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -198,7 +198,7 @@ const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
             onClick={() => setMetricMode('offtake')}
             className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
               metricMode === 'offtake'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -209,7 +209,7 @@ const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
             onClick={() => setMetricMode('obr')}
             className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
               metricMode === 'obr'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -220,7 +220,7 @@ const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
             onClick={() => setMetricMode('achievement')}
             className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
               metricMode === 'achievement'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -239,7 +239,7 @@ const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
           onClick={() => setSelectedSub('ALL')}
           className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
             selectedSub === 'ALL'
-              ? 'bg-emerald-700 text-white shadow-xs'
+              ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
           }`}
         >
@@ -255,7 +255,7 @@ const SubsidiaryKpiChart = React.memo(function SubsidiaryKpiChart({ data }) {
               onClick={() => setSelectedSub(d.subsidiary)}
               className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                 isSelected
-                  ? 'bg-emerald-700 text-white shadow-xs ring-2 ring-emerald-500/30'
+                  ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs ring-2 ring-emerald-300'
                   : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
               }`}
             >
@@ -555,7 +555,7 @@ const EnvironmentalComplianceChart = React.memo(function EnvironmentalCompliance
             onClick={() => setEnvMode('air_quality')}
             className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
               envMode === 'air_quality'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -566,7 +566,7 @@ const EnvironmentalComplianceChart = React.memo(function EnvironmentalCompliance
             onClick={() => setEnvMode('mitigation')}
             className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
               envMode === 'mitigation'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -1424,7 +1424,7 @@ export default function ReportGenerator() {
           <button
             onClick={() => handleGenerateReport()}
             disabled={generating}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 disabled:opacity-50 transition"
           >
             <HiOutlineDocumentReport className={`text-base ${generating ? 'animate-spin' : ''}`} />
             <span>
@@ -1507,7 +1507,7 @@ export default function ReportGenerator() {
               onClick={() => handleScopeSwitch('all')}
               className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 selectedDocScope === 'all'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-100 text-emerald-950 border border-emerald-400 shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -1523,19 +1523,19 @@ export default function ReportGenerator() {
             onClick={() => handleScopeSwitch('all')}
             className={`rounded-2xl border p-4 cursor-pointer transition ${
               selectedDocScope === 'all'
-                ? 'border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/20 shadow-xs'
+                ? 'border-emerald-400 bg-emerald-50/60 ring-2 ring-emerald-300/40 shadow-xs'
                 : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-white'
             }`}
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold">
                   ★
                 </span>
                 <span className="text-xs font-bold text-slate-900">All Ingested Documents</span>
               </div>
               <span className={`h-4 w-4 rounded-full border flex items-center justify-center ${
-                selectedDocScope === 'all' ? 'border-emerald-600 bg-emerald-600 text-white text-[9px] font-bold' : 'border-slate-300 bg-white'
+                selectedDocScope === 'all' ? 'border-emerald-500 bg-emerald-100 text-emerald-900 text-[9px] font-bold' : 'border-slate-300 bg-white'
               }`}>
                 {selectedDocScope === 'all' && '✓'}
               </span>
@@ -1576,7 +1576,7 @@ export default function ReportGenerator() {
                 onClick={() => handleScopeSwitch(doc._id || doc.originalName)}
                 className={`rounded-2xl border p-4 cursor-pointer transition ${
                   isSelected
-                    ? 'border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/20 shadow-xs'
+                    ? 'border-emerald-400 bg-emerald-50/60 ring-2 ring-emerald-300/40 shadow-xs'
                     : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-white'
                 }`}
               >
@@ -1590,7 +1590,7 @@ export default function ReportGenerator() {
                     </h3>
                   </div>
                   <span className={`h-4 w-4 shrink-0 rounded-full border flex items-center justify-center ${
-                    isSelected ? 'border-emerald-600 bg-emerald-600 text-white text-[9px] font-bold' : 'border-slate-300 bg-white'
+                    isSelected ? 'border-emerald-500 bg-emerald-100 text-emerald-900 text-[9px] font-bold' : 'border-slate-300 bg-white'
                   }`}>
                     {isSelected && '✓'}
                   </span>
@@ -1792,7 +1792,7 @@ export default function ReportGenerator() {
           <p className="mt-1 max-w-sm text-xs text-slate-500">{error}</p>
           <button
             onClick={fetchReports}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 transition"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 transition"
           >
             <HiOutlineRefresh className="text-sm" />
             <span>Retry Connection</span>

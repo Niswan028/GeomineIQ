@@ -309,8 +309,8 @@ export default function Compliance() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-800 text-white flex items-center justify-center shadow-sm shrink-0">
-                <HiOutlineShieldCheck className="w-7 h-7 text-emerald-200" />
+              <div className="w-12 h-12 rounded-xl border border-emerald-300 bg-emerald-100 text-emerald-900 flex items-center justify-center shadow-2xs shrink-0">
+                <HiOutlineShieldCheck className="w-7 h-7 text-emerald-700" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -355,7 +355,7 @@ export default function Compliance() {
 
               <button
                 onClick={() => window.print()}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 rounded-xl hover:bg-emerald-800 transition shadow-xs"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-950 bg-emerald-100 border border-emerald-400 rounded-xl hover:bg-emerald-200 transition shadow-xs"
               >
                 <HiOutlineArrowDownTray className="w-3.5 h-3.5" />
                 Export Audit Memo
@@ -791,7 +791,7 @@ export default function Compliance() {
                           className={`px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                             isDone
                               ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                              : 'bg-emerald-700 text-white hover:bg-emerald-800 shadow-xs'
+                              : 'bg-emerald-100 text-emerald-950 border border-emerald-400 hover:bg-emerald-200 shadow-xs'
                           }`}
                         >
                           <HiOutlineCheckCircle className="w-3.5 h-3.5" />
@@ -852,7 +852,7 @@ export default function Compliance() {
                 <button
                   type="submit"
                   disabled={!uploadFile || uploadLoading}
-                  className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-emerald-700 hover:bg-emerald-800 transition disabled:opacity-50 flex items-center gap-2 shadow-xs"
+                  className="px-5 py-2.5 rounded-xl font-bold text-xs text-emerald-950 bg-emerald-100 border border-emerald-400 hover:bg-emerald-200 transition disabled:opacity-50 flex items-center gap-2 shadow-xs"
                 >
                   <HiOutlineShieldCheck className="w-4 h-4" />
                   {uploadLoading ? 'Auditing Regulatory Standards...' : 'Run Sovereign Compliance Audit'}

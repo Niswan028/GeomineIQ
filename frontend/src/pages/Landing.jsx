@@ -80,7 +80,7 @@ export default function Landing() {
         {/* Navigation Header */}
         <header className="flex items-center justify-between rounded-full border border-zinc-200 bg-white px-5 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-white font-bold text-sm shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-300 bg-emerald-100 text-emerald-950 font-bold text-sm shadow-2xs">
               GM
             </div>
             <div>
@@ -96,7 +96,7 @@ export default function Landing() {
             <Link to="/metrics" className="hover:text-slate-900 transition">Performance Metrics</Link>
           </div>
 
-          <Link to="/dashboard" className="rounded-full bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 shadow-sm">
+          <Link to="/dashboard" className="rounded-full border border-emerald-400 bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-emerald-200 shadow-xs">
             Open Platform
           </Link>
         </header>
@@ -106,7 +106,7 @@ export default function Landing() {
           <section className="grid gap-8 rounded-[2rem] border border-zinc-200 bg-white p-8 shadow-[0_24px_80px_rgba(15,23,42,0.06)] lg:grid-cols-[1.1fr_0.9fr] lg:p-12">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-800">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 Ministry of Coal • CMPDI / CIL Enterprise Edition
               </div>
 
@@ -121,7 +121,7 @@ export default function Landing() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/reports" className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800 shadow-md active:scale-95">
+                <Link to="/reports" className="inline-flex items-center gap-2 rounded-full border border-emerald-400 bg-emerald-100 px-6 py-3.5 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200 shadow-xs active:scale-95">
                   Launch Report Generator
                   <HiOutlineArrowRight className="text-base" />
                 </Link>

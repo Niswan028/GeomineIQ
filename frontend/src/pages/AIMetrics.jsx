@@ -1008,7 +1008,7 @@ export default function AIMetrics() {
                 type="button"
                 onClick={handleRunNoiseTest}
                 disabled={runningNoiseTest}
-                className="inline-flex items-center gap-2 self-start md:self-center rounded-xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 self-start md:self-center rounded-xl border border-emerald-400 bg-emerald-100 px-5 py-3 text-xs font-bold text-emerald-950 shadow-xs hover:bg-emerald-200 disabled:opacity-50 transition"
               >
                 <HiOutlineArrowPath className={`text-base ${runningNoiseTest ? 'animate-spin' : ''}`} />
                 <span>{runningNoiseTest ? 'Executing 4-Tier Stress-Test...' : 'Run Synthetic Stress-Test'}</span>

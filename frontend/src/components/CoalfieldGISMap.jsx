@@ -150,7 +150,7 @@ export default function CoalfieldGISMap() {
             onClick={() => setFilterType('all')}
             className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
               filterType === 'all'
-                ? 'bg-emerald-700 text-white shadow-xs'
+                ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 font-bold shadow-xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -160,7 +160,7 @@ export default function CoalfieldGISMap() {
             onClick={() => setFilterType('cmpdi_ri')}
             className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
               filterType === 'cmpdi_ri'
-                ? 'bg-emerald-700 text-white shadow-xs'
+                ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 font-bold shadow-xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -170,7 +170,7 @@ export default function CoalfieldGISMap() {
             onClick={() => setFilterType('subsidiary')}
             className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
               filterType === 'subsidiary'
-                ? 'bg-emerald-700 text-white shadow-xs'
+                ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 font-bold shadow-xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -180,7 +180,7 @@ export default function CoalfieldGISMap() {
             onClick={() => setFilterType('mine_project')}
             className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
               filterType === 'mine_project'
-                ? 'bg-emerald-700 text-white shadow-xs'
+                ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 font-bold shadow-xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -237,7 +237,7 @@ export default function CoalfieldGISMap() {
                     </h4>
                     <p className="text-xs text-slate-600 mt-0.5">{selectedLocation.city}</p>
                   </div>
-                  <span className="rounded-lg bg-emerald-700 text-white px-2.5 py-1 text-xs font-bold">
+                  <span className="rounded-lg border border-emerald-300 bg-emerald-100 text-emerald-950 px-2.5 py-1 text-xs font-bold">
                     {selectedLocation.subsidiary}
                   </span>
                 </div>

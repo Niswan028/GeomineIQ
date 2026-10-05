@@ -118,7 +118,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => navigate('/reports')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500 bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-950 transition hover:bg-emerald-200 shadow-xs"
             >
               <HiOutlineDocumentText className="text-sm" />
               <span>Generate Report</span>

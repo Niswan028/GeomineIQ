@@ -55,7 +55,7 @@ const TypingDots = React.memo(function TypingDots() {
 const UserMessageItem = React.memo(function UserMessageItem({ content }) {
   return (
     <div className="flex justify-end">
-      <div className="max-w-[75%] rounded-2xl bg-emerald-700 px-5 py-3 text-sm text-white shadow-sm font-medium">
+      <div className="max-w-[75%] rounded-2xl border border-emerald-300 bg-emerald-100 px-5 py-3 text-sm text-emerald-950 shadow-2xs font-medium">
         {content}
       </div>
     </div>

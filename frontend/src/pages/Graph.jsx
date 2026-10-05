@@ -1156,7 +1156,7 @@ export default function Graph() {
                     }}
                     className={`rounded-xl px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
                       isEntSelected
-                        ? 'bg-emerald-700 text-white shadow-md ring-2 ring-emerald-600 scale-105'
+                        ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 shadow-xs ring-2 ring-emerald-300 scale-105'
                         : isEntNeighbor
                         ? 'border border-emerald-300 bg-emerald-100/70 text-emerald-950 hover:bg-emerald-200'
                         : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300'
@@ -2087,7 +2087,7 @@ export default function Graph() {
                     onClick={() => setSelectedSubsidiary('all')}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                       selectedSubsidiary === 'all'
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 shadow-xs'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
@@ -2099,7 +2099,7 @@ export default function Graph() {
                       onClick={() => setSelectedSubsidiary(sub.subsidiary)}
                       className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
                         selectedSubsidiary === sub.subsidiary
-                          ? 'bg-emerald-700 text-white ring-2 ring-emerald-500 shadow-xs'
+                          ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 ring-2 ring-emerald-300 shadow-xs'
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
@@ -2413,7 +2413,7 @@ export default function Graph() {
             <div className="rounded-3xl border border-emerald-300 bg-gradient-to-r from-emerald-50/80 via-white to-emerald-50/40 p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-emerald-200/70 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white font-black text-base shadow-xs">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-300 bg-emerald-100 text-emerald-950 font-black text-base shadow-2xs">
                     {activeSubsidiaryObj ? activeSubsidiaryObj.subsidiary : activeSeamObj ? 'SM' : activeEquipmentObj ? 'EQ' : 'CF'}
                   </div>
                   <div>
@@ -2580,7 +2580,7 @@ export default function Graph() {
                   <button
                     onClick={() => setKpiChartMetric('actualTarget')}
                     className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                      kpiChartMetric === 'actualTarget' ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      kpiChartMetric === 'actualTarget' ? 'border border-emerald-400 bg-emerald-100 text-emerald-950 font-bold shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
                     Actual vs Target

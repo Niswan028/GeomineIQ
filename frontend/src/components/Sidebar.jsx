@@ -67,7 +67,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
         {/* Executive Government Brand Header */}
         <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-100 text-emerald-950 shadow-xs">
               <span className="font-extrabold text-sm tracking-wider">GM</span>
               <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-amber-400 ring-2 ring-white text-[7px] font-black text-amber-950">
                 ★

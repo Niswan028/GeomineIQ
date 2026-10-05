@@ -445,7 +445,7 @@ export default function CrossDocumentReconciliationCard() {
                     <button
                       onClick={() => handleResolve(item.id)}
                       disabled={resolvingId === item.id}
-                      className="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-xs flex items-center gap-1 shrink-0"
+                      className="px-3 py-1 rounded-xl text-xs font-bold border border-emerald-400 bg-emerald-100 text-emerald-950 hover:bg-emerald-200 transition shadow-xs flex items-center gap-1 shrink-0"
                     >
                       <HiOutlineCheck className="w-3.5 h-3.5" />
                       {resolvingId === item.id ? 'Certifying...' : 'Certify Variance'}

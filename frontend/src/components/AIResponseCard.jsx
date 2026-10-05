@@ -549,7 +549,7 @@ function AIResponseCard({
               <span className="text-xs text-slate-500 font-mono">GeoMineIQ Grounded Drawer</span>
               <button
                 onClick={() => setSelectedCitation(null)}
-                className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition"
+                className="rounded-xl border border-emerald-400 bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-950 hover:bg-emerald-200 transition shadow-xs"
               >
                 Close Drawer
               </button>
